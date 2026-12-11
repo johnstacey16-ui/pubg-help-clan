@@ -74,6 +74,6 @@ test('browser and handlers carry the selected platform through all supported vie
    assert.match(read(f),/PubgMatchPlatform/,f);
  for(const f of ['assets/site.js','assets/survival-view.js'])
    assert.match(read(f),/PubgSelectedPlatform/,f);
- assert.match(read('api/public-matches.js'),/cachedPlayerMatches\(db,name,platform\)/);
+ assert.match(read('api/public-matches.js'),/cachedPlayerMatches\(db,name,platform,req\.query\?\.before,req\.query\?\.beforeId\)/);
  assert.match(read('api/public-insights.js'),/publicInsights\(db,\{name,kind,platform:/);
 });
