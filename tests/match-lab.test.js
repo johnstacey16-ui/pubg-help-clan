@@ -181,3 +181,13 @@ test('advanced match controls exist in both dashboard shells',()=>{
      assert.equal(html.split('id="'+id+'"').length,2,file+': '+id);
  }
 });
+
+test('older loaded reports participate in search and aggregate beyond first 100',()=>{
+ const all=Array.from({length:251},(_,i)=>({id:'archived-'+i,
+   kills:i===250?10:0,playedAt:new Date(Date.UTC(2026,10,30,0,-i)).toISOString(),
+   squad:i>=100?[{name:'OldFriend',isSelf:false}]:[]}));
+ assert.equal(rows(all).length,251);
+ assert.equal(filter(all,{teammate:'oldfriend'}).length,151);
+ assert.equal(summary(filter(all,{minKills:'10'})).kills,10);
+ assert.equal(recentForm(all).latestCount,10);
+});

@@ -29,7 +29,7 @@
     return (Array.isArray(matches)?matches:[]).filter(m=>{
       if(!m||typeof m.id!=='string'||!m.id||seen.has(m.id))return false;
       seen.add(m.id);return true;
-    }).slice(0,100);
+    });
   }
   // Visible names are search labels, not evidence of cross-match account identity.
   function utcDay(stamp){
@@ -245,9 +245,12 @@
   function clearAdvancedFilters(){
     for(const id of advancedFields){const el=$(id);if(el)el.value='';}
   }
-  let source=null,ready=false,knownName=null;
+  const RESULT_PAGE_SIZE=100;
+  let source=null,ready=false,knownName=null,resultPage=0;
   function reset(){
-    source=null;knownName=null;
+    source=null;knownName=null;resultPage=0;
+    for(const id of ['match-result-prev','match-result-next'])if($(id))$(id).disabled=true;
+    if($('match-result-page'))$('match-result-page').textContent='No matches loaded.';
     if(!$('match-lab-summary'))return;
     clearAdvancedFilters();
     $('match-lab-summary').innerHTML='';
@@ -285,7 +288,7 @@
     }
     rerender();
   }
-  function rerender(){
+  function rerender(keepPage=false){
     if(!source)return;
     const all=rows(source.matches);
     const matches=filter(all,{
@@ -296,6 +299,16 @@
       minKills:$('match-min-kills')?.value??'',minDamage:$('match-min-damage')?.value??''
     });
     const s=summary(matches);
+    if(keepPage!==true)resultPage=0;
+    const pages=Math.max(1,Math.ceil(matches.length/RESULT_PAGE_SIZE));
+    resultPage=Math.max(0,Math.min(resultPage,pages-1));
+    const start=resultPage*RESULT_PAGE_SIZE;
+    const visible=matches.slice(start,start+RESULT_PAGE_SIZE);
+    if($('match-result-prev'))$('match-result-prev').disabled=resultPage===0;
+    if($('match-result-next'))$('match-result-next').disabled=resultPage>=pages-1;
+    if($('match-result-page'))$('match-result-page').textContent=matches.length?
+      (start+1)+'–'+(start+visible.length)+' of '+matches.length+' filtered matches':
+      'No matches match these filters.';
     const stats=[
       ['Saved matches shown',s.count],['Known finishes',s.ranked],
       ['Wins',s.ranked?s.wins:null],['Win rate',pct(s.winRate)],
@@ -310,11 +323,12 @@
       escape(figure===null?'—':figure)+'</strong></div>').join('');
     const origin=source.archivedCount?'180-day stored archive':'Temporary saved PUBG match cache';
     $('match-lab-coverage').textContent=matches.length+' of '+all.length+
-      ' unique saved match reports displayed · '+s.ranked+
+      ' loaded unique saved match reports match these filters · '+s.ranked+
       ' known placements · '+s.killsObserved+' match kills records · '+
       s.damageObserved+' match damage records · '+s.survivalObserved+
       ' match survival records. '+origin+
-      '. Search covers the loaded sample (up to 100 archived reports), not the entire archive. Teammate searches match visible names, not verified account identities. These are observed samples, NOT lifetime totals or an estimate of missing games.';
+      (source.nextCursor?'. More archived pages are available.':'. No further archived page reported.')+
+      ' Teammate searches match visible names, not verified account identities. These are observed samples, NOT lifetime totals or an estimate of missing games.';
     renderGroup('match-map-table',groups(matches,'map'));
     renderGroup('match-mode-table',groups(matches,'mode'));
     const trend=recentTrend(matches,$('match-trend-metric').value,12);
@@ -330,7 +344,7 @@
     $('match-trend').querySelectorAll('[data-height]').forEach(el=>{
       el.style.height=el.dataset.height+'%';
     });
-    $('match-results').innerHTML=matches.map(m=>{
+    $('match-results').innerHTML=visible.map(m=>{
       const team=uniqueSquad(m),squad=squadStats(m);
       const stamp=Number.isFinite(Date.parse(m.playedAt))?
         new Date(m.playedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Date unavailable';
@@ -383,6 +397,8 @@
       .forEach(id=>$(id).addEventListener('change',rerender));
     for(const id of advancedFields)$(id)?.addEventListener('input',rerender);
     $('match-advanced-clear')?.addEventListener('click',()=>{clearAdvancedFilters();rerender();});
+    $('match-result-prev')?.addEventListener('click',()=>{resultPage--;rerender(true);});
+    $('match-result-next')?.addEventListener('click',()=>{resultPage++;rerender(true);});
     $('match-results').addEventListener('click',e=>{
       const button=e.target.closest?.('[data-combat-match]');
       const id=button?.dataset.combatMatch;

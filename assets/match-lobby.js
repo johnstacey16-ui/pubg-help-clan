@@ -45,7 +45,7 @@
  let name=null,matches=[],report=null,request=0;
  function matchesChanged(player,records){
   request++;name=player;matches=Array.isArray(records)?records.filter(m=>
-   typeof m?.id==='string'&&/^[0-9a-f-]{36}$/i.test(m.id)).slice(0,100):[];
+   typeof m?.id==='string'&&/^[0-9a-f-]{36}$/i.test(m.id)):[];
   report=null;
   if(!$('lobby-match'))return;
   const select=$('lobby-match'),old=select.value;

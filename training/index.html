@@ -671,6 +671,8 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <button type="button" class="primary" id="match-refresh">↻ Refresh recent from PUBG</button>
         </div>
         <p id="match-note" class="small muted" aria-live="polite">Choose a saved console player to explore existing match records.</p>
+        <div class="filters"><button type="button" class="secondary" id="match-older" disabled>Load older saved matches</button>
+          <span class="small muted" id="match-archive-status" aria-live="polite">Choose a saved player.</span></div>
         <section aria-label="Saved match performance lab">
           <div class="panel-heading"><div>
             <p class="eyebrow subtle">GENUINE SAVED MATCH REPORTS</p>
@@ -703,7 +705,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
             <label>Minimum damage <input id="match-min-damage" type="number" min="0" step="any" placeholder="Any"></label>
             <button type="button" class="secondary" id="match-advanced-clear">Clear advanced filters</button>
           </div>
-          <p class="small muted">Search the loaded sample (up to 100 archived reports). Teammate names are visible match labels, not verified account IDs. Dates include both selected UTC days. Missing values are excluded when a minimum is set.</p>
+          <p class="small muted">Search all loaded archive pages. Load older saved matches to extend your search. Teammate names are visible match labels, not verified account IDs. Dates include both selected UTC days. Missing values are excluded when a minimum is set.</p>
           <section class="recent-form" aria-labelledby="recent-form-heading">
             <div class="recent-form-heading">
               <div><p class="eyebrow subtle">PLAYER PERFORMANCE · SAVED MATCHES</p>
@@ -749,7 +751,12 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <div id="match-trend" class="match-lab-trend" aria-label="Observed recent match trend"></div>
           <h3>Individual saved match reports</h3>
           <p class="small muted">Open Complete official participant stats on any match for survival, kill placement, streaks, road/team kills, movement and equipment. Older archive records may have unavailable fields until their original cached match has been reprocessed.</p>
-          <div id="match-results" class="match-results" aria-live="polite"></div>
+          <div class="filters" aria-label="Filtered match result pages">
+          <button type="button" class="secondary" id="match-result-prev" disabled>Previous results</button>
+          <span class="small muted" id="match-result-page" aria-live="polite">No matches loaded.</span>
+          <button type="button" class="secondary" id="match-result-next" disabled>Next results</button>
+        </div>
+        <div id="match-results" class="match-results" aria-live="polite"></div>
         </section>
       </div>
 

@@ -27,7 +27,7 @@ function fakeDb(opts={}) {
   from(table){
     calls.push(table);
     const query={
-      select(){return this},eq(){return this},ilike(){return this},in(){return this},order(){return this},
+      select(){return this},eq(){return this},ilike(){return this},in(){return this},order(){return this},or(value){calls.push(value);return this},
       async limit(){
         if(table==='player_import_queue')return{data:[{gamertag:'ClanTester',status:opts.status||'matched',is_clan_member:opts.official!==false}],error:null};
         if(table==='players')return{data:[{id:11,gamertag:'ClanTester',platform:'xbox',pubg_account_id:account}],error:null};
@@ -116,4 +116,25 @@ test('archive output strips unknown keys and account IDs',async()=>{
  assert.equal(r.damage,10);
  assert.equal(r.squad[0].kills,3);
  assert.doesNotMatch(JSON.stringify(r),/accountId|playerId|PRIVATE/);
+});
+
+test('archive pages are bounded, expose a safe cursor, and never fall back for older pages',async()=>{
+ const archive=Array.from({length:101},(_,i)=>{
+   const id='00336e4b-d659-4497-bfc4-'+String(i).padStart(12,'0');
+   return {match_id:id,played_at:'2026-11-03T09:50:02.123456+00:00',summary:{id,kills:i}};
+ });
+ const first=await cachedPlayerMatches(fakeDb({archive}),'ClanTester','xbox');
+ assert.equal(first.body.matches.length,100);
+ assert.deepEqual(first.body.nextCursor,{before:archive[99].played_at,beforeId:archive[99].match_id});
+ const db=fakeDb({archive:[]});
+ const older=await cachedPlayerMatches(db,'ClanTester','xbox',first.body.nextCursor.before,first.body.nextCursor.beforeId);
+ assert.equal(older.body.matches.length,0);
+ assert.equal(older.body.nextCursor,null);
+ assert.equal(db.calls.includes('pubg_endpoint_cache'),false);
+ assert.ok(db.calls.some(call=>call.includes('match_id.lt.'+archive[99].match_id)));
+ for(const bad of [['2026-11-03T00:00:00Z,or(x)',ID],['2026-11-03T00:00:00Z','bad'],[undefined,ID],[[],ID]]){
+   const invalid=fakeDb();
+   assert.equal((await cachedPlayerMatches(invalid,'ClanTester','xbox',...bad)).status,400);
+   assert.equal(invalid.calls.length,0);
+ }
 });

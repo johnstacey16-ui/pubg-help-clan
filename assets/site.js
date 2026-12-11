@@ -347,10 +347,53 @@
     $('match-reload').disabled=!matchName;
     if(current==='matches')loadCachedMatches();
   }
+  var matchArchive=null;
+  function archiveControls(message){
+    var button=$('match-older'),status=$('match-archive-status');
+    if(button)button.disabled=!matchArchive?.nextCursor||Boolean(matchArchive.loading);
+    if(status)status.textContent=message||(!matchArchive?'Choose a saved player.':
+      matchArchive.matches.length+' saved reports loaded. '+
+      (matchArchive.nextCursor?'Load older matches to extend this search.':
+        matchArchive.archivedCount?'No further archived page reported.':'No older archive available.'));
+  }
+  function publishMatchArchive(result){
+    if(window.TelemetryView?.matchesChanged)window.TelemetryView.matchesChanged(result.name,result.matches);
+    window.MatchLab?.render(result);
+    window.MatchLobby?.matchesChanged(result.name,result.matches);
+    window.LobbyOpponents?.matchesChanged(result.name,result.matches);
+    archiveControls();
+  }
+  async function loadOlderMatches(){
+    var state=matchArchive,request=matchRequest;
+    if(!state?.nextCursor||state.loading)return;
+    state.loading=true;archiveControls('Reading older saved matches…');
+    try{
+      var cursor=state.nextCursor;
+      var params=new URLSearchParams({name:state.name,platform:state.platform,
+        before:cursor.before,beforeId:cursor.beforeId});
+      var response=await fetch('/api/public-matches?'+params,{cache:'no-store',headers:{Accept:'application/json'}});
+      if(!response.ok)throw Error('Archive HTTP '+response.status);
+      var page=await response.json();
+      if(request!==matchRequest||state!==matchArchive)return;
+      if(page.schemaVersion!==1||!Array.isArray(page.matches)||page.name!==state.name||
+        page.platform!==state.platform||page.matches.length>100||
+        (page.nextCursor&&page.nextCursor.before===cursor.before&&page.nextCursor.beforeId===cursor.beforeId))
+        throw Error('Unexpected archive page');
+      var unique=new Map(state.matches.map(m=>[m.id,m]));
+      for(var item of page.matches)if(item&&typeof item.id==='string'&&!unique.has(item.id))unique.set(item.id,item);
+      state.matches=[...unique.values()];state.archivedCount=state.matches.length;
+      state.availableCount=state.matches.length;state.nextCursor=page.nextCursor||null;
+      state.loading=false;publishMatchArchive(state);
+    }catch(error){
+      if(request!==matchRequest||state!==matchArchive)return;
+      state.loading=false;archiveControls('Older matches could not be loaded. Existing results are retained; try again.');
+    }
+  }
   async function loadCachedMatches() {
     var choice=matchName,p=findPlayer(choice);
     if(!p)return;
     var request=++matchRequest,name=p.name;
+    matchArchive=null;archiveControls('Reading saved match history…');
     $('match-note').textContent='Reading saved console match data for '+name+'…';
     $('match-results').innerHTML='';
     window.MatchLab?.reset();
@@ -367,15 +410,14 @@
       var result=await response.json();
       if(request!==matchRequest || matchName!==choice)return;
       if(result.schemaVersion!==1||!Array.isArray(result.matches))throw Error('Unexpected match schema');
-      if(window.TelemetryView?.matchesChanged)window.TelemetryView.matchesChanged(name,result.matches);
-      window.MatchLab?.render(result);
-      window.MatchLobby?.matchesChanged(name,result.matches);
-      window.LobbyOpponents?.matchesChanged(name,result.matches);
+      matchArchive={...result,name:result.name||name,platform:result.platform||p.platform,loading:false};
+      publishMatchArchive(matchArchive);
       $('match-note').textContent=(result.note||'Saved PUBG matches only')+
         ' · '+result.availableCount+' detailed match(es) stored'+
         (result.archivedCount?' · '+result.archivedCount+' archived':'');
     }catch(error){
       if(request!==matchRequest)return;
+      archiveControls('Saved matches unavailable. Try reloading.');
       $('match-note').textContent='Saved match data is temporarily unavailable.';
       $('match-results').innerHTML='<p class="match-empty">The website could not read saved match records. Try Reload saved matches.</p>';
     }
@@ -941,6 +983,7 @@
   });
   $('match-player').addEventListener('change',function(e){matchName=e.target.value;loadCachedMatches();});
   $('match-reload').addEventListener('click',loadCachedMatches);
+  $('match-older')?.addEventListener('click',loadOlderMatches);
   window.MatchLab?.init();
   window.MatchLobby?.init();
   window.LobbyOpponents?.init();

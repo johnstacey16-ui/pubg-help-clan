@@ -36,7 +36,7 @@ module.exports=async(req,res)=>{
       route==='rivals'?await publicRivalTrends(db,{name,platform,
         days:req.query?.days,map:req.query?.map,mode:req.query?.mode,
         opponent:req.query?.opponent}):
-      await cachedPlayerMatches(db,name,platform);
+      await cachedPlayerMatches(db,name,platform,req.query?.before,req.query?.beforeId);
     if(route)res.setHeader('Cache-Control','private, no-store');
     if(result.body?.retryAfterSeconds)res.setHeader('Retry-After',String(result.body.retryAfterSeconds));
     return res.status(result.status).json(result.body);
