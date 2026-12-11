@@ -38,6 +38,7 @@
 <script defer src="/assets/lobby-opponents.js"></script>
 <script defer src="/assets/personal-rivalries.js"></script>
 <script defer src="/assets/clan-match-board.js"></script>
+<script defer src="/assets/clan-squads.js"></script>
 <script defer src="/assets/clan-activity-pulse.js"></script>
 <script defer src="/assets/squad-chemistry.js"></script>
 <script defer src="/assets/clan-record-book.js"></script>
@@ -456,6 +457,26 @@
             <div id="clan-board-compare" aria-live="polite">Choose saved players to compare.</div>
           </section>
         </div>
+      </section>
+
+      <section class="card panel" id="clan-squad-panel" aria-labelledby="clan-squad-heading">
+        <div class="panel-heading"><div><p class="eyebrow subtle">VERIFIED CLAN ACCOUNTS · SAVED OFFICIAL ROSTERS</p>
+          <h2 id="clan-squad-heading">Clan squad combinations</h2></div><span class="chip">SAVED DATA ONLY</span></div>
+        <p class="small muted">Find pairs, trios and four-member combinations on the same official team. A pair or trio can be part of a larger squad. Kills and damage are the combined selected members' match totals, not the entire squad. Win rate and placement use known team ranks. Load 50 saved lobbies at a time; missing matches are not inferred.</p>
+        <div class="filters">
+          <label>History <select id="clan-squad-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="180">180 days</option></select></label>
+          <button type="button" class="secondary" id="clan-squad-load">Read saved squads</button>
+          <button type="button" class="secondary" id="clan-squad-older" disabled>Load older lobbies</button>
+          <label>Clan members <select id="clan-squad-size"><option value="2">Pair</option><option value="3">Trio</option><option value="4">Four</option></select></label>
+          <label>Map <select id="clan-squad-map"><option value="">All</option></select></label>
+          <label>Mode <select id="clan-squad-mode"><option value="">All</option></select></label>
+          <label>Minimum games <select id="clan-squad-min"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option><option value="10">10</option></select></label>
+          <label>Rank by <select id="clan-squad-sort"><option value="games">Games together</option><option value="winRate">Win rate</option><option value="killsPerGame">Combined kills/game</option><option value="damagePerGame">Combined damage/game</option><option value="averagePlacement">Average placement</option></select></label>
+          <label>Find member <input id="clan-squad-search" type="search" maxlength="100" placeholder="Gamertag"></label>
+        </div>
+        <p class="small muted" id="clan-squad-status" aria-live="polite">Read saved clan squads to begin.</p>
+        <div class="scroll-table"><table><thead><tr><th>#</th><th>CLAN COMBINATION</th><th>GAMES</th><th>WINS / KNOWN</th><th>WIN %</th><th>AVG PLACE</th><th>KILLS/GAME (OBSERVED)</th><th>DAMAGE/GAME (OBSERVED)</th></tr></thead><tbody id="clan-squad-rows"></tbody></table></div>
+        <p class="small muted">Coverage counts in brackets show games with all selected members' metric values present. One game can contribute to several different combinations. Rankings are descriptive samples, not skill-adjusted ratings or lifetime results.</p>
       </section>
 
       <section class="card panel lobby-panel" id="lobby-panel" aria-labelledby="lobby-title">

@@ -993,6 +993,7 @@
   window.ClanRecordBook?.init();
   window.ClanActivityPulse?.init();
   window.ClanMatchBoard?.init();
+  window.ClanSquads?.init();
   $('match-refresh').addEventListener('click',function(){
     refreshFromPubg('matches',matchName,'match-note');
   });

@@ -155,6 +155,8 @@ async function run(){
    await page.locator('#page-matches').waitFor({state:'visible'});
    assert.equal(await page.locator('#clan-board-panel').isVisible(),true);
    assert.equal(await page.locator('#clan-board-coverage').count(),1);
+   assert.equal(await page.locator('#clan-squad-heading').count(),1);
+   assert.equal(await page.locator('#clan-squad-older').isDisabled(),true);
    await page.locator('#clan-board-platform').selectOption('xbox');
    await page.locator('#clan-board-clear').click();
    assert.equal(await page.locator('#clan-board-platform').inputValue(),'');
