@@ -229,6 +229,15 @@
               <option value="placement">Best placement</option>
             </select></label>
           </div>
+          <div class="filters" aria-label="Advanced saved match filters">
+            <label>Teammate name contains <input id="match-teammate-filter" type="search" maxlength="100" placeholder="Gamertag"></label>
+            <label>From (UTC) <input id="match-date-from" type="date"></label>
+            <label>To (UTC) <input id="match-date-to" type="date"></label>
+            <label>Minimum kills <input id="match-min-kills" type="number" min="0" step="1" placeholder="Any"></label>
+            <label>Minimum damage <input id="match-min-damage" type="number" min="0" step="any" placeholder="Any"></label>
+            <button type="button" class="secondary" id="match-advanced-clear">Clear advanced filters</button>
+          </div>
+          <p class="small muted">Search the loaded sample (up to 100 archived reports). Teammate names are visible match labels, not verified account IDs. Dates include both selected UTC days. Missing values are excluded when a minimum is set.</p>
           <section class="recent-form" aria-labelledby="recent-form-heading">
             <div class="recent-form-heading">
               <div><p class="eyebrow subtle">PLAYER PERFORMANCE · SAVED MATCHES</p>

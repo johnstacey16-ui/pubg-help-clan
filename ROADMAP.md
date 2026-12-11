@@ -33,6 +33,7 @@
 ## Next development phases
 
 ### Phase 2 — Complete profiles and discovery
+- [x] Advanced saved player match search: case-insensitive teammate-name filtering, inclusive UTC dates, observed minimum kills/damage, existing map/mode/placement/sort combinations and a clear action. Recalculates summaries and charts over the loaded sample (up to 100 archived matches), without extra PUBG calls. Teammate labels do not establish account identity; full-archive search and production browser acceptance remain outstanding.
 - [ ] Player search across tracked accounts with consent/public visibility policy
 - [x] Add real advanced lifetime profile metrics and per-mode comparisons (damage, headshots, assists, knockdowns, revives and Top 10s)
 - [x] Add real cached weapon-mastery table, level/tier/XP, detailed stats and visual kill bars

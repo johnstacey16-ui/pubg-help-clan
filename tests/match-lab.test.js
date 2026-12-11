@@ -154,3 +154,30 @@ test('declining, mixed and steady form are distinct from improving',()=>{
   kills:i<10?3:2,damage:i<10?100:200,placement:i<10?3:6}));
  assert.equal(recentForm(mixed).verdict,'Mixed form');
 });
+
+test('advanced filters combine teammate, UTC dates and observed thresholds',()=>{
+ const ids=options=>filter(items,options).map(m=>m.id);
+ assert.deepEqual(ids({teammate:'  fRiEnD '}),['two','one']);
+ assert.deepEqual(ids({teammate:'Me'}),[],'self is not a teammate');
+ assert.deepEqual(ids({teammate:'friend',minKills:'1',minDamage:'500',map:'Baltic_Main'}),['one']);
+ assert.deepEqual(ids({minKills:'0'}),['three','two','one'],'zero is observed, missing is not');
+ assert.deepEqual(ids({minDamage:'0'}),['three','two','one']);
+ assert.deepEqual(ids({from:'2026-11-03',to:'2026-11-05'}),['three','two']);
+ assert.deepEqual(ids({from:'2026-11-05',to:'2026-11-03'}),[]);
+ assert.deepEqual(ids({teammate:'friend',outcome:'win',from:'2026-11-02',to:'2026-11-02'}),['one']);
+ assert.equal(summary(filter(items,{teammate:'friend'})).killsPerMatch,2.5);
+ const boundary=[{id:'before',playedAt:'2026-11-02T23:59:59Z'},
+ {id:'start',playedAt:'2026-11-03T00:00:00Z'},
+ {id:'end',playedAt:'2026-11-03T23:59:59Z'},
+ {id:'after',playedAt:'2026-11-04T00:00:00Z'},
+ {id:'unknown',playedAt:null}];
+ assert.deepEqual(filter(boundary,{from:'2026-11-03',to:'2026-11-03'}).map(m=>m.id),['end','start']);
+});
+test('advanced match controls exist in both dashboard shells',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ for(const file of ['index.html','training/index.html']){
+   const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+   for(const id of ['match-teammate-filter','match-date-from','match-date-to','match-min-kills','match-min-damage','match-advanced-clear'])
+     assert.equal(html.split('id="'+id+'"').length,2,file+': '+id);
+ }
+});

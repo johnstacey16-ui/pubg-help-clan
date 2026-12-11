@@ -31,8 +31,22 @@
       seen.add(m.id);return true;
     }).slice(0,100);
   }
-  function filter(items,{map='',mode='',outcome='all',order='newest'}={}){
+  // Visible names are search labels, not evidence of cross-match account identity.
+  function utcDay(stamp){
+    if(typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp)))return '';
+    return new Date(stamp).toISOString().slice(0,10);
+  }
+  function filter(items,{map='',mode='',outcome='all',order='newest',
+    teammate='',from='',to='',minKills='',minDamage=''}={}){
+    const needle=typeof teammate==='string'?teammate.trim().toLowerCase().slice(0,100):'';
+    const start=/^\d{4}-\d{2}-\d{2}$/.test(from)?from:'';
+    const end=/^\d{4}-\d{2}-\d{2}$/.test(to)?to:'';
+    const kills=value(minKills),damage=value(minDamage);
+    const meets=(m,key,min)=>min===null||(value(m[key])!==null&&value(m[key])>=min);
     const matches=rows(items).filter(m=>
+      (!needle||uniqueSquad(m).some(p=>p.isSelf!==true&&p.name.toLowerCase().includes(needle)))&&
+      (!(start||end)||(utcDay(m.playedAt)&&(!start||utcDay(m.playedAt)>=start)&&(!end||utcDay(m.playedAt)<=end)))&&
+      meets(m,'kills',kills)&&meets(m,'damage',damage)&&
       (!map||label(m.map,'Unknown map')===map)&&
       (!mode||label(m.mode,'Unknown mode')===mode)&&
       (outcome==='all'||
@@ -227,10 +241,15 @@
       '</td><td>'+fmt(g.avgPlace,1)+'</td></tr>').join('')||
       '<tr><td colspan="8" class="empty">No observed matches in this selection.</td></tr>';
   }
+  const advancedFields=['match-teammate-filter','match-date-from','match-date-to','match-min-kills','match-min-damage'];
+  function clearAdvancedFilters(){
+    for(const id of advancedFields){const el=$(id);if(el)el.value='';}
+  }
   let source=null,ready=false,knownName=null;
   function reset(){
     source=null;knownName=null;
     if(!$('match-lab-summary'))return;
+    clearAdvancedFilters();
     $('match-lab-summary').innerHTML='';
     if($('recent-form-rows'))$('recent-form-rows').innerHTML='';
     if($('recent-form-status'))$('recent-form-status').textContent='Choose a player to compare their last 20 dated saved games.';
@@ -251,6 +270,7 @@
     const identity=String(source?.platform||'')+':'+String(source?.name||'');
     if(identity!==knownName){
       knownName=identity;
+      clearAdvancedFilters();
       for(const key of ['match-outcome-filter','match-order'])$(key).value=key==='match-order'?'newest':'all';
       for(const key of ['match-map-filter','match-mode-filter'])$(key).value='';
     }
@@ -270,7 +290,10 @@
     const all=rows(source.matches);
     const matches=filter(all,{
       map:$('match-map-filter').value,mode:$('match-mode-filter').value,
-      outcome:$('match-outcome-filter').value,order:$('match-order').value
+      outcome:$('match-outcome-filter').value,order:$('match-order').value,
+      teammate:$('match-teammate-filter')?.value||'',
+      from:$('match-date-from')?.value||'',to:$('match-date-to')?.value||'',
+      minKills:$('match-min-kills')?.value??'',minDamage:$('match-min-damage')?.value??''
     });
     const s=summary(matches);
     const stats=[
@@ -291,7 +314,7 @@
       ' known placements · '+s.killsObserved+' match kills records · '+
       s.damageObserved+' match damage records · '+s.survivalObserved+
       ' match survival records. '+origin+
-      '. These are observed samples, NOT lifetime totals or an estimate of missing games.';
+      '. Search covers the loaded sample (up to 100 archived reports), not the entire archive. Teammate searches match visible names, not verified account identities. These are observed samples, NOT lifetime totals or an estimate of missing games.';
     renderGroup('match-map-table',groups(matches,'map'));
     renderGroup('match-mode-table',groups(matches,'mode'));
     const trend=recentTrend(matches,$('match-trend-metric').value,12);
@@ -358,6 +381,8 @@
     ready=true;
     ['match-map-filter','match-mode-filter','match-outcome-filter','match-order','match-trend-metric']
       .forEach(id=>$(id).addEventListener('change',rerender));
+    for(const id of advancedFields)$(id)?.addEventListener('input',rerender);
+    $('match-advanced-clear')?.addEventListener('click',()=>{clearAdvancedFilters();rerender();});
     $('match-results').addEventListener('click',e=>{
       const button=e.target.closest?.('[data-combat-match]');
       const id=button?.dataset.combatMatch;
