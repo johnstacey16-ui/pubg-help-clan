@@ -413,10 +413,23 @@
             <option value="wins">Recorded wins</option>
             <option value="games">Saved games</option>
             <option value="latest">Latest saved match</option>
+            <option value="averagePlacement">Best average placement</option>
+            <option value="assistsPerGame">Assists per observed game</option>
+            <option value="knocksPerGame">Knocks per observed game</option>
+            <option value="observedKills">Total observed kills</option>
+            <option value="observedDamage">Total observed damage</option>
           </select></label>
           <label>Search clan player <input id="clan-board-search" type="search" placeholder="Gamertag…" autocomplete="off" maxlength="100"></label>
           <button class="secondary" type="button" id="clan-board-refresh">↻ Reload saved board</button>
           <button class="secondary" type="button" id="clan-board-export" disabled>↓ Export filtered CSV</button>
+        </div>
+        <div class="filters" aria-label="Advanced clan performance filters">
+          <label>Console <select id="clan-board-platform"><option value="">Both consoles</option><option value="xbox">Xbox</option><option value="psn">PlayStation</option></select></label>
+          <label>Minimum kills/game <input type="number" id="clan-board-min-kills" min="0" step="0.1" placeholder="Any"></label>
+          <label>Minimum damage/game <input type="number" id="clan-board-min-damage" min="0" step="1" placeholder="Any"></label>
+          <label>Minimum win % <input type="number" id="clan-board-min-win" min="0" max="100" step="0.1" placeholder="Any"></label>
+          <label>Ranking metric coverage <select id="clan-board-coverage"><option value="0">Any coverage</option><option value="50">At least 50%</option><option value="75">At least 75%</option><option value="100">100%</option></select></label>
+          <button class="secondary" type="button" id="clan-board-clear">Clear advanced filters</button>
         </div>
         <p class="small muted" id="clan-board-status" aria-live="polite">Open Match Intelligence to load saved clan history.</p>
         <div class="clan-board-kpis" id="clan-board-kpis" aria-label="Saved clan history coverage"></div>
@@ -424,7 +437,8 @@
         <div class="scroll-table"><table><thead><tr>
           <th>#</th><th>CLAN PLAYER</th><th>GAMES SAVED</th><th>PLACEMENTS</th>
           <th>WINS</th><th>WIN %</th><th>TOP-10 %</th><th>KILLS/GAME</th>
-          <th>AVG DAMAGE</th><th>AVG SURVIVAL</th>
+          <th>AVG DAMAGE</th><th>AVG SURVIVAL</th><th>AVG PLACE</th><th>ASSISTS/GAME</th><th>KNOCKS/GAME</th>
+          <th>OBSERVED KILLS</th><th>OBSERVED DAMAGE</th><th>LAST GAME (UTC)</th><th>RANK METRIC COVERAGE</th>
         </tr></thead><tbody id="clan-board-table"></tbody></table></div>
         <div class="clan-board-grid">
           <section aria-labelledby="clan-board-maps-heading">

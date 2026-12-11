@@ -154,6 +154,10 @@ async function run(){
    await page.locator('.overview-shortcut[data-match-jump="clan-board-panel"]').click();
    await page.locator('#page-matches').waitFor({state:'visible'});
    assert.equal(await page.locator('#clan-board-panel').isVisible(),true);
+   assert.equal(await page.locator('#clan-board-coverage').count(),1);
+   await page.locator('#clan-board-platform').selectOption('xbox');
+   await page.locator('#clan-board-clear').click();
+   assert.equal(await page.locator('#clan-board-platform').inputValue(),'');
    await page.locator('[data-page="overview"]').click();
    const barHeight=await page.locator('#overview-chart .bar-actual').first()
     .evaluate(el=>parseFloat(getComputedStyle(el).height));
