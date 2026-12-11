@@ -751,7 +751,7 @@
   function renderCompare() {
     if(!data)return;
     var options=playerChoices(),names=options.map(x=>x.value);
-    if(!names.length){$('compare-output').textContent='No verified clan players yet.';return;}
+    if(!names.length){window.HeadToHead?.setPlayers(null,null);$('compare-output').textContent='No verified clan players yet.';return;}
     if(!names.includes(compareA))compareA=names[0];
     if(!names.includes(compareB))compareB=names[Math.min(1,names.length-1)];
     [['compare-one',compareA],['compare-two',compareB]].forEach(function(pair){
@@ -762,6 +762,7 @@
       $(pair[0]).value=pair[1];
     });
     var a=findPlayer(compareA),b=findPlayer(compareB),mode=$('compare-mode').value;
+    window.HeadToHead?.setPlayers(a,b);
     var rows=[
       ['Kills','kills'],['Wins','wins'],['Matches','matches'],
       ['Kills per match','kd'],['Win rate (%)','winRate'],
@@ -988,6 +989,7 @@
   window.MatchLobby?.init();
   window.LobbyOpponents?.init();
   window.SquadChemistry?.init();
+  window.HeadToHead?.init();
   window.ClanRecordBook?.init();
   window.ClanActivityPulse?.init();
   window.ClanMatchBoard?.init();

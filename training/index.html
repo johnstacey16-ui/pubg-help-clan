@@ -1246,7 +1246,22 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <option value="solo">Solo TPP</option><option value="duo">Duo TPP</option>
           <option value="squad">Squad TPP</option><option value="solo-fpp">Solo FPP</option>
           <option value="duo-fpp">Duo FPP</option><option value="squad-fpp">Squad FPP</option>
-        </select></label></div><div id="compare-output"></div><div class="cc-radar" id="compare-radar" aria-live="polite"></div></div></section>
+        </select></label></div><div id="compare-output"></div><div class="cc-radar" id="compare-radar" aria-live="polite"></div></div>
+      <section class="card panel" aria-labelledby="h2h-heading">
+        <h2 id="h2h-heading">Shared match history · head to head</h2>
+        <p class="small muted">Uses the two selected saved console accounts. Checks only shared match IDs in both archives (up to 500 per player and the newest 50 shared lobbies). Same/different teams require official roster assignments. Missing games and unknown teams remain unknown. Kills and damage are individual match totals, not direct combat against each other.</p>
+        <div class="filters">
+          <label>Period <select id="h2h-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="180">180 days</option></select></label>
+          <button type="button" class="secondary" id="h2h-load" disabled>Read shared history</button>
+          <label>Relationship <select id="h2h-relation"><option value="">All</option><option value="together">Same team</option><option value="against">Different teams</option><option value="unknown">Unknown team</option></select></label>
+          <label>Map <select id="h2h-map"><option value="">All</option></select></label>
+          <label>Mode <select id="h2h-mode"><option value="">All</option></select></label>
+        </div>
+        <p class="small muted" id="h2h-status" aria-live="polite">Select two saved players.</p>
+        <div class="scroll-table"><table><thead><tr><th>METRIC</th><th>PLAYER ONE</th><th>PLAYER TWO</th><th>PAIRED OBSERVATIONS</th><th>ONE BETTER / TWO BETTER / TIED</th></tr></thead><tbody id="h2h-summary"></tbody></table></div>
+        <p class="small muted">Averages and comparisons use only games with both values recorded. Lower placement is better.</p>
+        <div class="scroll-table"><table><thead><tr><th>PLAYED UTC</th><th>MAP</th><th>MODE</th><th>RELATIONSHIP</th><th>KILLS (ONE / TWO)</th><th>DAMAGE (ONE / TWO)</th><th>PLACE (ONE / TWO)</th></tr></thead><tbody id="h2h-rows"></tbody></table></div>
+      </section></section>
 
     <section class="page" id="page-awards" hidden>
       <div class="page-head"><p class="eyebrow">CLAN ACHIEVEMENTS</p>
