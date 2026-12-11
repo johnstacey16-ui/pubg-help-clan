@@ -740,6 +740,18 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
             <div class="scroll-table"><table><thead><tr><th>RECORD</th><th>VALUE</th><th>OBSERVED</th><th>MATCH START</th><th>MAP</th><th>REPORT</th></tr></thead><tbody id="match-best-rows"></tbody></table></div>
             <p class="small muted" id="match-variation" aria-live="polite"></p>
           </section>
+          <section class="recent-form" aria-labelledby="match-time-heading">
+            <h3 id="match-time-heading">Performance by day and hour</h3>
+            <p class="small muted">Uses filtered, loaded saved matches grouped by recorded match start. UK time automatically handles GMT and BST; the two repeated autumn clock hours are grouped together. A leading period needs the selected minimum number of observed metric values. This is not a prediction or proof that a particular time improves performance.</p>
+            <div class="filters">
+              <label>Time zone <select id="match-time-zone"><option value="UTC">UTC</option><option value="Europe/London">UK local (GMT/BST)</option></select></label>
+              <label>Group by <select id="match-time-group"><option value="day">Day of week</option><option value="hour">Hour of day</option></select></label>
+              <label>Highlight metric <select id="match-time-metric"><option value="count">Saved games</option><option value="winRate">Win rate</option><option value="killsPerMatch">Kills/game</option><option value="damagePerMatch">Damage/game</option><option value="avgPlace">Average placement</option></select></label>
+              <label>Minimum observations <select id="match-time-min"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select></label>
+            </div>
+            <p class="small muted" id="match-time-status" aria-live="polite">Choose a saved player.</p>
+            <div class="scroll-table"><table><thead><tr><th>TIME GROUP</th><th>SAVED GAMES</th><th>WINS / KNOWN</th><th>WIN %</th><th>KILLS/GAME (OBSERVED)</th><th>DAMAGE/GAME (OBSERVED)</th><th>AVG PLACE</th><th>HIGHLIGHT SAMPLE</th></tr></thead><tbody id="match-time-rows"></tbody></table></div>
+          </section>
           <div class="match-lab-grid">
             <section aria-labelledby="match-map-summary-title">
               <h3 id="match-map-summary-title">Performance by map</h3>
@@ -848,6 +860,11 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <th>UTC DATE</th><th>DISTINCT GAMES</th><th>PLAYER-MATCHES</th>
           <th>ACTIVE PLAYERS</th><th>PLAYER WINS</th><th>KILLS</th><th>KILLS OBSERVED</th>
         </tr></thead><tbody id="clan-pulse-table"></tbody></table></div>
+        <section aria-labelledby="clan-weekday-heading">
+          <h3 id="clan-weekday-heading">Clan performance by weekday (UTC)</h3>
+          <p class="small muted">Uses the same saved clan daily records, excluding today's incomplete UTC date. Games per calendar day normalizes unequal weekday counts. A shared game counts once in distinct matches and once per clan member in player-match totals. Performance averages use recorded player values only; numbers in brackets show coverage. No saved games does not prove nobody played.</p>
+          <div class="scroll-table"><table><thead><tr><th>WEEKDAY</th><th>COMPLETE CALENDAR DATES</th><th>DISTINCT SAVED GAMES</th><th>GAMES / DATE</th><th>PLAYER-MATCHES</th><th>PLAYER WIN % (OBSERVED)</th><th>KILLS/GAME (OBSERVED)</th><th>DAMAGE/GAME (OBSERVED)</th></tr></thead><tbody id="clan-weekday-rows"></tbody></table></div>
+        </section>
         <p class="small muted">7- and 30-day charts show individual UTC days. The 180-day chart groups consecutive calendar days in weeks to stay lightweight; selecting a group reveals its daily records. Weekly active-player totals are explicitly <em>player-days</em>, never fabricated unique players.</p>
       </section>
       <section class="card panel clan-board-panel" id="clan-board-panel" aria-labelledby="clan-board-heading">

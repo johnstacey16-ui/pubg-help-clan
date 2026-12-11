@@ -249,7 +249,7 @@
   let source=null,ready=false,knownName=null,resultPage=0;
   function reset(){
     source=null;knownName=null;resultPage=0;
-    if(typeof window!=='undefined')window.MatchSessions?.reset();
+    if(typeof window!=='undefined'){window.MatchSessions?.reset();window.MatchTime?.reset();}
     for(const id of ['match-result-prev','match-result-next'])if($(id))$(id).disabled=true;
     if($('match-result-page'))$('match-result-page').textContent='No matches loaded.';
     if(!$('match-lab-summary'))return;
@@ -330,7 +330,10 @@
       ' match survival records. '+origin+
       (source.nextCursor?'. More archived pages are available.':'. No further archived page reported.')+
       ' Teammate searches match visible names, not verified account identities. These are observed samples, NOT lifetime totals or an estimate of missing games.';
-    if(typeof window!=='undefined')window.MatchSessions?.render(all,matches,{rows,summary,fmt,duration});
+    if(typeof window!=='undefined'){
+      window.MatchSessions?.render(all,matches,{rows,summary,fmt,duration});
+      window.MatchTime?.render(matches,{rows,summary});
+    }
     renderGroup('match-map-table',groups(matches,'map'));
     renderGroup('match-mode-table',groups(matches,'mode'));
     const trend=recentTrend(matches,$('match-trend-metric').value,12);
@@ -395,7 +398,7 @@
   function init(){
     if(ready||!$('match-lab-summary'))return;
     ready=true;
-    if(typeof window!=='undefined')window.MatchSessions?.init();
+    if(typeof window!=='undefined'){window.MatchSessions?.init();window.MatchTime?.init();}
     ['match-map-filter','match-mode-filter','match-outcome-filter','match-order','match-trend-metric']
       .forEach(id=>$(id).addEventListener('change',rerender));
     for(const id of advancedFields)$(id)?.addEventListener('input',rerender);
