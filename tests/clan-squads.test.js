@@ -48,3 +48,9 @@ test('bounded archived lobby query returns only public aggregate rows',async()=>
  assert.deepEqual(calls,['player_import_queue',1000,'pubg_match_lobby_archive',51]);
  assert.doesNotMatch(JSON.stringify(r.body),/account\.|compact_match|SameName/);
 });
+
+test('continuation requires a fixed valid window and rejects expired or future dates',async()=>{
+ const db={from(){throw Error('unexpected query');}},now=Date.parse('2026-12-11T00:00:00Z');
+ for(const opts of [{before:stamp,beforeId:id},{asOf:'2026-12-09T00:00:00.000Z'},{asOf:'2026-12-12T00:00:00.000Z'}])
+  assert.equal((await publicClanSquads(db,opts,now)).status,400);
+});

@@ -27,7 +27,7 @@ module.exports=async(req,res)=>{
     const db=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_KEY,{
       auth:{autoRefreshToken:false,persistSession:false}
     });
-    const result=route==='clan-squads'?await publicClanSquads(db,{days:req.query?.days,before:req.query?.before,beforeId:req.query?.beforeId}):
+    const result=route==='clan-squads'?await publicClanSquads(db,{days:req.query?.days,before:req.query?.before,beforeId:req.query?.beforeId,asOf:req.query?.asOf}):
       route==='head-to-head'?await publicHeadToHead(db,{name,platform,other:req.query?.other,otherPlatform:req.query?.otherPlatform,days:req.query?.days}):
       route==='clan-activity'?await publicClanActivity(db,req.query?.days):
       route==='clan-records'?await publicClanMatchRecords(db,req.query?.days):

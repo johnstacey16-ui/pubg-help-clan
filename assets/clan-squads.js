@@ -67,7 +67,7 @@
    min:Number($('clan-squad-min').value)||3,sort:$('clan-squad-sort').value});
   $('clan-squad-status').textContent=data.lobbiesScanned+' saved lobbies scanned · '+data.lobbiesWithGroups+
    ' contained verified clan combinations · '+data.verifiedMembers+' matched clan accounts · '+rows.length+
-   ' combinations match the filters'+(data.nextCursor?' · More archived lobbies available.':' · No further archive page reported.');
+   ' combinations match the filters · window ending '+data.asOf.slice(0,16).replace('T',' ')+' UTC'+(data.nextCursor?' · More archived lobbies available.':' · No further archive page reported.');
   $('clan-squad-rows').innerHTML=rows.slice(0,100).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+
    r.members.map(m=>esc(m.name)+' <small>('+ (m.platform==='xbox'?'Xbox':'PSN')+')</small>').join('<br>')+
    '</td><td>'+r.games+'</td><td>'+fmt(r.knownPlacements?r.wins:null)+' / '+r.knownPlacements+
@@ -84,15 +84,15 @@
   $('clan-squad-status').textContent='Reading saved official match rosters…';
   try{
    const q=new URLSearchParams({route:'clan-squads',days:String(days)});
-   if(start){q.set('before',start.before);q.set('beforeId',start.beforeId);}
+   if(start){q.set('before',start.before);q.set('beforeId',start.beforeId);q.set('asOf',data.asOf);}
    const response=await fetch('/api/public-matches?'+q,{cache:'no-store',headers:{Accept:'application/json'}});
    if(!response.ok)throw Error('Archive unavailable');
    const p=await response.json();if(token!==generation)return;
    if(p.kind!=='clan-squads'||p.schemaVersion!==1||p.days!==days||!Array.isArray(p.rows)||
-    !Number.isInteger(p.lobbiesScanned)||p.lobbiesScanned<0||p.lobbiesScanned>50||
+    typeof p.asOf!=='string'||typeof p.rosterVersion!=='string'||!Number.isInteger(p.lobbiesScanned)||p.lobbiesScanned<0||p.lobbiesScanned>50||
     start&&p.nextCursor?.before===start.before&&p.nextCursor?.beforeId===start.beforeId)throw Error('Invalid archive page');
-   // Never mix pages when the verified roster has changed count.
-   if(older&&data.verifiedMembers!==p.verifiedMembers)throw Error('Roster changed; reload first');
+   // Fixed date window and identity-set fingerprint prevent mixed-roster results.
+   if(older&&(data.rosterVersion!==p.rosterVersion||data.asOf!==p.asOf))throw Error('Roster or window changed; reload first');
    data={...p,rows:mergeRows(older?data.rows:[],p.rows),
     lobbiesScanned:(older?data.lobbiesScanned:0)+p.lobbiesScanned,
     lobbiesWithGroups:(older?data.lobbiesWithGroups:0)+p.lobbiesWithGroups};
