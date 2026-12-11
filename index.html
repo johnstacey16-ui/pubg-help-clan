@@ -32,6 +32,7 @@
 <script defer src="/assets/weapon-explorer.js"></script>
 <script defer src="/assets/clan-weapon-board.js"></script>
 <script defer src="/assets/match-lab.js"></script>
+<script defer src="/assets/match-sessions.js"></script>
 <script defer src="/assets/match-lobby.js"></script>
 <script defer src="/assets/lobby-opponents.js"></script>
 <script defer src="/assets/personal-rivalries.js"></script>
@@ -256,6 +257,24 @@
           </section>
           <div id="match-lab-summary" class="match-lab-summary" aria-label="Statistics for filtered saved matches"></div>
           <p id="match-lab-coverage" class="small muted match-lab-coverage" aria-live="polite">Choose a player to analyse actual saved matches.</p>
+          <section class="recent-form" aria-labelledby="match-session-heading">
+            <h3 id="match-session-heading">Playing sessions &amp; observed streaks</h3>
+            <p class="small muted">Groups all loaded dated games when consecutive match starts are at most 90 minutes apart. This is a heuristic, not exact online time; missing games may change the groups and apparent streaks. The map, teammate and outcome filters do not alter these sessions.</p>
+            <p class="small muted" id="match-session-status" aria-live="polite">Choose a saved player.</p>
+            <div class="filters">
+              <label>Sort sessions <select id="match-session-sort"><option value="recent">Most recent</option><option value="games">Most games</option><option value="wins">Most observed wins</option><option value="kills">Most observed kills</option><option value="damage">Most observed damage</option></select></label>
+              <button type="button" class="secondary" id="match-session-prev" disabled>Previous sessions</button>
+              <span id="match-session-page" class="small muted" aria-live="polite">No sessions available.</span>
+              <button type="button" class="secondary" id="match-session-next" disabled>Next sessions</button>
+            </div>
+            <div class="scroll-table"><table><thead><tr><th>FIRST → LAST START (UTC)</th><th>GAMES</th><th>WINS / KNOWN FINISHES</th><th>KILLS</th><th>DAMAGE</th><th>AVG DAMAGE</th><th>WIN RUN</th></tr></thead><tbody id="match-session-rows"></tbody></table></div>
+          </section>
+          <section class="recent-form" aria-labelledby="match-best-heading">
+            <h3 id="match-best-heading">Personal bests in filtered saved matches</h3>
+            <p class="small muted">Uses the current search filters across all loaded archive pages. These are observed records, not lifetime records. Equal values prefer the latest dated match. Coverage shows how many matches contain each field.</p>
+            <div class="scroll-table"><table><thead><tr><th>RECORD</th><th>VALUE</th><th>OBSERVED</th><th>MATCH START</th><th>MAP</th><th>REPORT</th></tr></thead><tbody id="match-best-rows"></tbody></table></div>
+            <p class="small muted" id="match-variation" aria-live="polite"></p>
+          </section>
           <div class="match-lab-grid">
             <section aria-labelledby="match-map-summary-title">
               <h3 id="match-map-summary-title">Performance by map</h3>

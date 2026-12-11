@@ -139,6 +139,8 @@ async function run(){
    await page.locator('#page-matches').waitFor({state:'visible'});
    assert.equal(await page.locator('#match-performance-panel').count(),1);
    assert.equal(await page.locator('#recent-form-heading').count(),1);
+   assert.equal(await page.locator('#match-session-heading').count(),1);
+   assert.equal(await page.locator('#match-best-heading').count(),1);
    assert.equal(await page.locator('.match-jump-nav [data-match-jump]').count(),6);
    const playerFirst=await page.evaluate(()=>
     !!(document.getElementById('match-performance-panel')

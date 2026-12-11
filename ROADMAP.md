@@ -33,6 +33,7 @@
 ## Next development phases
 
 ### Phase 2 — Complete profiles and discovery
+- [x] Individual observed playing sessions grouped by a documented 90-minute start-to-start gap, sortable/paginated results, within-session observed win/top-10 runs, filtered personal bests with source-lobby selection and per-field coverage, and descriptive kill/damage variation with five-value minimum. No new API requests; not exact online time, uninterrupted career streaks or lifetime records. Production and hardware acceptance pending.
 - [x] Advanced saved player match search: case-insensitive teammate-name filtering, inclusive UTC dates, observed minimum kills/damage, existing map/mode/placement/sort combinations and a clear action. Recalculates summaries and charts over the loaded sample (up to 100 archived matches), without extra PUBG calls. Teammate labels do not establish account identity; production browser acceptance remains outstanding.
 - [x] Extend saved match search across explicitly loaded archive pages using validated timestamp/match-ID keyset cursors, at most 100 reports per response, no upstream calls, stable console selection, deduplication and 100-card result pages. Full archive coverage requires loading all available pages; newly collected or missing reports are not guaranteed. Production acceptance pending.
 - [ ] Player search across tracked accounts with consent/public visibility policy
