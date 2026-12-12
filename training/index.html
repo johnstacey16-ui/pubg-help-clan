@@ -704,6 +704,8 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
             <label>Minimum kills <input id="match-min-kills" type="number" min="0" step="1" placeholder="Any"></label>
             <label>Minimum damage <input id="match-min-damage" type="number" min="0" step="any" placeholder="Any"></label>
             <button type="button" class="secondary" id="match-advanced-clear">Clear advanced filters</button>
+            <label>CSV report <select id="match-export-kind"><option value="matches">All filtered loaded matches</option><option value="sessions">All loaded playing sessions (ignores filters)</option><option value="bests">Filtered personal bests</option><option value="timing">Filtered day/hour analysis</option></select></label>
+            <button type="button" class="secondary" id="match-export" disabled>Download CSV</button>
           </div>
           <p class="small muted">Search all loaded archive pages. Load older saved matches to extend your search. Teammate names are visible match labels, not verified account IDs. Dates include both selected UTC days. Missing values are excluded when a minimum is set.</p>
           <section class="recent-form" aria-labelledby="recent-form-heading">
@@ -946,6 +948,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <div class="filters">
           <label>History <select id="clan-squad-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="180">180 days</option></select></label>
           <button type="button" class="secondary" id="clan-squad-load">Read saved squads</button>
+          <button type="button" class="secondary" id="clan-squad-export" disabled>Export all filtered combinations CSV</button>
           <button type="button" class="secondary" id="clan-squad-older" disabled>Load older lobbies</button>
           <label>Clan members <select id="clan-squad-size"><option value="2">Pair</option><option value="3">Trio</option><option value="4">Four</option></select></label>
           <label>Map <select id="clan-squad-map"><option value="">All</option></select></label>
@@ -1304,6 +1307,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <div class="filters">
           <label>Period <select id="h2h-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="180">180 days</option></select></label>
           <button type="button" class="secondary" id="h2h-load" disabled>Read shared history</button>
+          <button type="button" class="secondary" id="h2h-export" disabled>Export filtered shared history CSV</button>
           <label>Relationship <select id="h2h-relation"><option value="">All</option><option value="together">Same team</option><option value="against">Different teams</option><option value="unknown">Unknown team</option></select></label>
           <label>Map <select id="h2h-map"><option value="">All</option></select></label>
           <label>Mode <select id="h2h-mode"><option value="">All</option></select></label>

@@ -49,6 +49,7 @@
  function reset(){
   generation++;data=null;loading=false;
   $('clan-squad-older').disabled=true;$('clan-squad-load').disabled=false;
+  if($('clan-squad-export'))$('clan-squad-export').disabled=true;
   $('clan-squad-status').textContent='Read saved clan squads to begin.';
   $('clan-squad-rows').innerHTML='';
   for(const id of ['clan-squad-map','clan-squad-mode'])$(id).innerHTML='<option value="">All</option>';
@@ -60,11 +61,13 @@
    if(values.includes(old))s.value=old;
   }
  }
+ function filters(){return{size:Number($('clan-squad-size').value),map:$('clan-squad-map').value,
+   mode:$('clan-squad-mode').value,search:$('clan-squad-search').value,
+   min:Number($('clan-squad-min').value)||3,sort:$('clan-squad-sort').value};}
  function render(){
   if(!data)return;
-  const rows=rankings(data.rows,{size:Number($('clan-squad-size').value),map:$('clan-squad-map').value,
-   mode:$('clan-squad-mode').value,search:$('clan-squad-search').value,
-   min:Number($('clan-squad-min').value)||3,sort:$('clan-squad-sort').value});
+  const rows=rankings(data.rows,filters());
+  if($('clan-squad-export'))$('clan-squad-export').disabled=!rows.length;
   $('clan-squad-status').textContent=data.lobbiesScanned+' saved lobbies scanned · '+data.lobbiesWithGroups+
    ' contained verified clan combinations · '+data.verifiedMembers+' matched clan accounts · '+rows.length+
    ' combinations match the filters · window ending '+data.asOf.slice(0,16).replace('T',' ')+' UTC'+(data.nextCursor?' · More archived lobbies available.':' · No further archive page reported.');
@@ -103,6 +106,11 @@
  function init(){
   if(ready||!$('clan-squad-load'))return;ready=true;
   $('clan-squad-load').addEventListener('click',()=>load(false));
+  $('clan-squad-export')?.addEventListener('click',()=>{
+   if(!data||!window.StatsExport)return;
+   const settings=filters(),rows=rankings(data.rows,settings);
+   if(rows.length)window.StatsExport.download('pubg-clan-squad-combinations.csv',window.StatsExport.squads(data,rows,settings));
+  });
   $('clan-squad-older').addEventListener('click',()=>load(true));
   $('clan-squad-days').addEventListener('change',reset);
   for(const id of ['clan-squad-size','clan-squad-map','clan-squad-mode','clan-squad-min','clan-squad-sort','clan-squad-search'])

@@ -142,6 +142,9 @@ async function run(){
    assert.equal(await page.locator('#match-session-heading').count(),1);
    assert.equal(await page.locator('#match-best-heading').count(),1);
    assert.equal(await page.locator('#match-time-heading').count(),1);
+   assert.equal(await page.locator('#match-export-kind').count(),1);
+   assert.equal(await page.locator('#h2h-export').count(),1);
+   assert.equal(await page.locator('#clan-squad-export').count(),1);
    assert.equal(await page.locator('#clan-weekday-heading').count(),1);
    assert.equal(await page.locator('#h2h-heading').count(),1);
    assert.equal(await page.locator('.match-jump-nav [data-match-jump]').count(),6);

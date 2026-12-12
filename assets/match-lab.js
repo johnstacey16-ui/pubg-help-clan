@@ -250,6 +250,7 @@
   function reset(){
     source=null;knownName=null;resultPage=0;
     if(typeof window!=='undefined'){window.MatchSessions?.reset();window.MatchTime?.reset();}
+    if($('match-export'))$('match-export').disabled=true;
     for(const id of ['match-result-prev','match-result-next'])if($(id))$(id).disabled=true;
     if($('match-result-page'))$('match-result-page').textContent='No matches loaded.';
     if(!$('match-lab-summary'))return;
@@ -289,16 +290,20 @@
     }
     rerender();
   }
-  function rerender(keepPage=false){
-    if(!source)return;
-    const all=rows(source.matches);
-    const matches=filter(all,{
+  function searchFilters(){
+    return {
       map:$('match-map-filter').value,mode:$('match-mode-filter').value,
       outcome:$('match-outcome-filter').value,order:$('match-order').value,
       teammate:$('match-teammate-filter')?.value||'',
       from:$('match-date-from')?.value||'',to:$('match-date-to')?.value||'',
       minKills:$('match-min-kills')?.value??'',minDamage:$('match-min-damage')?.value??''
-    });
+    };
+  }
+  function rerender(keepPage=false){
+    if(!source)return;
+    const all=rows(source.matches);
+    const matches=filter(all,searchFilters());
+    if($('match-export'))$('match-export').disabled=!all.length;
     const s=summary(matches);
     if(keepPage!==true)resultPage=0;
     const pages=Math.max(1,Math.ceil(matches.length/RESULT_PAGE_SIZE));
@@ -403,6 +408,15 @@
       .forEach(id=>$(id).addEventListener('change',rerender));
     for(const id of advancedFields)$(id)?.addEventListener('input',rerender);
     $('match-advanced-clear')?.addEventListener('click',()=>{clearAdvancedFilters();rerender();});
+    $('match-export')?.addEventListener('click',()=>{
+      if(!source||!window.StatsExport)return;
+      const kind=$('match-export-kind').value,all=rows(source.matches),filters=searchFilters(),filtered=filter(all,filters);
+      const content=window.StatsExport.playerReport(kind,{source,all,filtered,filters,lab:{rows,summary},
+        sessions:window.MatchSessions,timing:window.MatchTime,timeOptions:{
+          zone:$('match-time-zone').value,group:$('match-time-group').value,
+          metric:$('match-time-metric').value,min:Number($('match-time-min').value)||5}});
+      window.StatsExport.download('pubg-player-'+kind+'.csv',content);
+    });
     $('match-result-prev')?.addEventListener('click',()=>{resultPage--;rerender(true);});
     $('match-result-next')?.addEventListener('click',()=>{resultPage++;rerender(true);});
     $('match-results').addEventListener('click',e=>{
