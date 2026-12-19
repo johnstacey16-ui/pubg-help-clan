@@ -1,0 +1,80 @@
+.phone-only { display:none }
+@media (max-width:900px) {
+  :root { --app-topbar-height:64px }
+  #app-topbar { display:flex; padding:8px 12px }
+  #app-topbar .topbar-brand, #app-topbar .topbar-actions,
+  #app-sidebar :is(.sidebar-footer,.sidebar-kicker,.site-mark,.site-brand-sub) { display:none }
+  #app-topbar .topbar-main { gap:12px }
+  #app-topbar .topbar-heading {
+    position:static; width:auto; height:auto; margin:0; clip-path:none; white-space:normal;
+  }
+  #app-topbar .topbar-breadcrumb { font-size:10px; color:#b4c5d6; letter-spacing:.06em }
+  #app-topbar .topbar-title { font-size:17px; line-height:1.15; white-space:normal }
+  #mobile-nav-toggle {
+    flex:0 0 86px; border-radius:8px; background:#e9bc77; color:#101b27;
+    font:700 15px system-ui;
+  }
+  #app-sidebar { width:min(390px,94vw) }
+  #site-masthead { min-height:0; padding:8px 14px; justify-content:space-between }
+  #app-sidebar .sidebar-scroll { padding:10px 14px 32px; overscroll-behavior:contain }
+  #app-sidebar [hidden] { display:none!important }
+  #app-sidebar .phone-only { display:block }
+  #app-sidebar .menu-search { padding:8px 14px; background:#101b28 }
+  #menu-search {
+    width:100%; min-height:46px; background:#09121d; color:white; border:1px solid #657d92;
+    border-radius:8px; padding:8px 12px; font:16px system-ui;
+  }
+  #menu-search::placeholder { color:#b5c6d6 }
+  #menu-status { font:14px/1.8 system-ui; color:#e9bc77 }
+  #menu-sections h3, #app-toolnav .nav-group-label {
+    margin:14px 0 6px; color:#e9bc77; font:700 14px/1.4 system-ui;
+  }
+  #app-toolnav .nav-group-label { margin-top:0 }
+  #menu-sections button, #menu-close, .clan-shortcuts button {
+    min-height:46px; border:1px solid #395168; border-radius:8px;
+    background:#162638; color:#eff5fb; font:600 15px/1.3 system-ui;
+    padding:10px 12px; cursor:pointer;
+  }
+  #menu-sections button { width:100%; text-align:left; margin:3px 0 }
+  #app-toolnav .nav-tool { font-size:15px; color:#eff5fb; min-height:48px }
+  #menu-sections [aria-current], .clan-shortcuts [aria-current] {
+    color:#ffda99; border-color:#daa960; background:#342c22;
+  }
+  #app-sidebar :focus-visible, .clan-shortcuts :focus-visible { outline:2px solid #ffda99 }
+  #panel-clan :is(.clan-kicker,.clan-intro,.clan-tool-subnav-label,.clan-section-tabs,.hero-mark),
+  #panel-clan .clan-tool-heading h1 { display:none }
+  #panel-clan .clan-tool-header { display:block; padding:10px 12px; min-height:0 }
+  #panel-clan .clan-section-current { font-size:14px; margin:0 0 8px }
+  #panel-clan .clan-tool-controls { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+  #panel-clan :is(.clan-return,.clan-reload) {
+    white-space:normal; text-align:center; padding:6px; letter-spacing:0; font-size:12px;
+  }
+  #panel-clan .clan-page-picker { display:flex; flex-direction:column; margin:8px 12px; font-size:14px }
+  .clan-shortcuts {
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:0 12px;
+  }
+  .clan-shortcuts button { padding:6px 0; font-size:clamp(13px,3.5vw,15px) }
+  #panel-clan #content { padding:12px }
+  #panel-clan #page-overview .hero { display:none }
+  #panel-clan label:has(:is(#full-query,#lobby-search)) { min-width:0 }
+  #panel-clan :is(#full-query,#lobby-search) { width:100%; min-width:0 }
+  #panel-sensitivity #tabs a:last-child:nth-child(odd), #panel-combat .quicknav a { grid-column:1/-1 }
+  #panel-clan .console-search-form { display:grid; grid-template-columns:minmax(0,1fr) }
+  #panel-clan :is(.console-search-form,.filters) > * { min-width:0; max-width:100% }
+  #panel-clan :is(.small,.overview-shortcut small,.console-search-result,.muted) {
+    font-size:14px; line-height:1.5; overflow-wrap:anywhere;
+  }
+  #panel-clan .match-jump-nav, #panel-sensitivity .sensitivity-top-tools #tabs {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
+  }
+  .match-jump-intro { grid-column:1/-1 }
+  #panel-clan .match-jump-nav button, #panel-sensitivity #tabs a, #panel-combat .quicknav a {
+    min-height:46px; font-size:14px; white-space:normal; overflow-wrap:anywhere;
+  }
+  #app-workspace :is(select,input:not([type=range],[type=radio],[type=checkbox],[type=color],[type=hidden])) {
+    font-size:16px!important; min-height:44px; max-width:100%; box-sizing:border-box;
+  }
+  #panel-clan :is(.primary,.secondary), #app-workspace summary { min-height:44px; font-size:14px }
+  #panel-clan :is(th,td) { font-size:13px }
+  #panel-clan .table-wrap { overflow-x:auto; max-width:100% }
+}

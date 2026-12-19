@@ -102,7 +102,12 @@ const server=http.createServer(async(req,res)=>{
  }catch(error){reply(res,404,{error:'Asset unavailable'});}
 });
 async function click(page,name){
- await page.locator('[data-page="'+name+'"]').click();
+ if(page.viewportSize().width<=900){
+   await page.locator('#mobile-nav-toggle').click();
+   await page.locator('#menu-sections [data-section="'+name+'"]').click();
+ }else{
+   await page.locator('[data-page="'+name+'"]').click();
+ }
  await page.locator('#page-'+name).waitFor({state:'visible',timeout:5000});
 }
 async function run(){
@@ -155,7 +160,7 @@ async function run(){
    assert.equal(playerFirst,true,'player form must precede clan reports');
    await page.locator('.match-jump-nav [data-match-jump="personal-rivals-panel"]').click();
    assert.equal(await page.locator('#personal-rivals-panel').isVisible(),true);
-   await page.locator('[data-page="overview"]').click();
+   await click(page,'overview');
    await page.locator('.overview-shortcut[data-match-jump="clan-board-panel"]').click();
    await page.locator('#page-matches').waitFor({state:'visible'});
    assert.equal(await page.locator('#clan-board-panel').isVisible(),true);
@@ -165,7 +170,7 @@ async function run(){
    await page.locator('#clan-board-platform').selectOption('xbox');
    await page.locator('#clan-board-clear').click();
    assert.equal(await page.locator('#clan-board-platform').inputValue(),'');
-   await page.locator('[data-page="overview"]').click();
+   await click(page,'overview');
    const barHeight=await page.locator('#overview-chart .bar-actual').first()
     .evaluate(el=>parseFloat(getComputedStyle(el).height));
    assert.ok(barHeight>2,'Chart bars must render at real numeric heights under strict CSP');
