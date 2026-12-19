@@ -108,6 +108,22 @@ async function main(){
    await page.waitForTimeout(1450);
    assert.match(page.url(),/\/#panel-backpack$/);
    assert.ok(await page.locator('#panel-backpack').evaluate(el=>el.classList.contains('active')));
+   if(width<=900){
+     await page.locator('#mobile-nav-toggle').click();
+     assert.equal(await page.locator('#menu-sections button').count(),19);
+     await page.locator('#menu-search').fill('rivals');
+     assert.equal(await page.locator('#menu-sections button:visible').count(),1);
+     await page.locator('#menu-sections button:visible').click();
+     await page.locator('#page-matches').waitFor({state:'visible'});
+     assert.equal(await page.locator('#clan-page-select').inputValue(),'matches');
+     assert.equal(await page.locator('#mobile-nav-toggle').getAttribute('aria-expanded'),'false');
+     await page.locator('.clan-shortcuts [data-section="overview"]').click();
+     await page.locator('#console-gamertag').waitFor({state:'visible'});
+     await page.locator('#mobile-nav-toggle').click();
+     assert.equal(await page.locator('#menu-search').inputValue(),'');
+     await page.locator('#menu-close').click();
+     assert.equal(await page.locator('#app-main').evaluate(el=>el.inert),false);
+   }
    assert.deepEqual(notFound,[],'Unresolved training assets at '+width+'px');
    assert.deepEqual(errors,[],'JavaScript errors at '+width+'px');
    console.log('UNIFIED HELP CHROME PASS: '+width+'px; 7 shared tools, root and dashboard navigation');

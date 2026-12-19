@@ -33,13 +33,92 @@
       anchor.scrollIntoView({behavior:id==='damage-guide'||id.startsWith('dg_')?'instant':'auto',block:'start'});
   }
 
+  const main = document.getElementById('app-main');
+  const search = document.getElementById('menu-search');
+  const closeButton = document.getElementById('menu-close');
+  const sections = document.getElementById('menu-sections');
+  const picker = document.getElementById('clan-page-select');
+  const scrollArea = document.querySelector('.sidebar-scroll');
+  const crumb = document.getElementById('crumb');
+
+  // Use the same grouping and names as the dashboard's native picker.
+  for (const group of picker.querySelectorAll('optgroup')) {
+    const block = document.createElement('section');
+    const heading = document.createElement('h3');
+    heading.textContent = group.label === 'Home' ? 'Clan dashboard' : group.label;
+    block.append(heading);
+    for (const option of group.children) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.section = option.value;
+      button.textContent = option.value === 'overview' ? 'Overview & player search' : option.text.trim().replace(/^\S+\s+/, '');
+      block.append(button);
+    }
+    sections.append(block);
+  }
+  const links = Array.from(document.querySelectorAll('#menu-sections button, .clan-shortcuts button'));
+  function markSection(){
+    const active = currentPanel === 'panel-clan';
+    for(const link of links){
+      if(active && link.dataset.section === picker.value) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  new MutationObserver(markSection).observe(crumb,{childList:true});
+  for(const link of links){
+    link.addEventListener('click',()=>{
+      const page = link.dataset.section;
+      if(currentPanel !== 'panel-clan') selectPanel('panel-clan',{updateHistory:true,scroll:true,focus:true});
+      else {
+        closeMenu();
+        title.focus({preventScroll:true});
+      }
+      // On a cold load site.js reads the hash before binding the picker.
+      history.replaceState(null,'',page==='overview'?'/dashboard/':'/dashboard/#'+page);
+      picker.value = page;
+      picker.dispatchEvent(new Event('change'));
+      markSection();
+    });
+  }
+  const aliases = {
+    overview:'search gamertag xbox psn', players:'members roster',
+    matches:'lobbies rivals rivalries form activity scouting sessions',
+    leaderboard:'rankings', 'panel-hit-zone':'damage ttk range',
+    'panel-sensitivity':'scope ads vertical', 'panel-backpack':'inventory'
+  };
+  function filterMenu(){
+    const query = search.value.trim().toLowerCase();
+    const items = [...navButtons, ...sections.querySelectorAll('button')];
+    let count = 0;
+    for(const item of items){
+      const key = item.dataset.section || item.dataset.openPanel;
+      const label = item.textContent+' '+(aliases[key] || '');
+      item.hidden = !label.toLowerCase().includes(query);
+      if(!item.hidden) count++;
+    }
+    document.getElementById('app-toolnav').hidden = navButtons.every(item=>item.hidden);
+    for(const block of sections.children) block.hidden = !block.querySelector('button:not([hidden])');
+    document.getElementById('menu-status').textContent = !query ? '' :
+      count ? count+' found' : 'No results. Try “matches” or “scope”.';
+    scrollArea.scrollTop = 0;
+  }
+  search.addEventListener('input',filterMenu);
+  closeButton.addEventListener('click',closeMenu);
+
   function closeMenu(){
+    if(!root.classList.contains('sidebar-open')) return;
+    main.inert = false;
+    search.value = '';
+    filterMenu();
+    toggle.focus({preventScroll:true});
     root.classList.remove('sidebar-open');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-label', 'Open toolkit navigation');
   }
   function openMenu(){
     root.classList.add('sidebar-open');
+    main.inert = true;
+    closeButton.focus({preventScroll:true});
     toggle.setAttribute('aria-expanded', 'true');
     toggle.setAttribute('aria-label', 'Close toolkit navigation');
   }
@@ -47,6 +126,7 @@
     if(!panelIds.includes(id)) return false;
     const changed = id !== currentPanel;
     currentPanel = id;
+    markSection();
     if(id!=='panel-clan')lastToolkitPanel=id;
     document.querySelectorAll('.hub-main').forEach(panel=>{
       const active = panel.id === id;

@@ -425,6 +425,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
 <link rel="stylesheet" href="/training/clan-dashboard-scoped.css">
 <link rel="stylesheet" href="/training/clan-dashboard-shell.css">
 <link rel="stylesheet" href="/assets/dashboard-layout.css">
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <div id="app-shell">
@@ -437,7 +438,12 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <span class="site-brand-sub">PUBG FIELD TOOLKIT</span>
         </div>
       </div>
+      <button type="button" id="menu-close" class="phone-only">Close</button>
     </header>
+    <div class="phone-only menu-search">
+      <input id="menu-search" type="search" aria-label="Find tools and dashboard sections" placeholder="Find a tool or clan section" autocomplete="off">
+      <span id="menu-status" role="status"></span>
+    </div>
     <div class="sidebar-scroll">
       <p class="sidebar-kicker"><span class="kicker-rule"></span> THE TOOLKIT</p>
       <nav id="app-toolnav" aria-label="Toolkit tools">
@@ -481,6 +487,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
 </div>
 
       </nav>
+      <nav id="menu-sections" class="phone-only" aria-label="Clan sections"></nav>
     </div>
     <div class="sidebar-footer">
       <div class="sidebar-footer-mark"><span class="sidebar-live-dot"></span> FIELD SYSTEM ONLINE</div>
@@ -492,7 +499,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
     <header id="app-topbar">
       <div class="topbar-main">
         <button type="button" id="mobile-nav-toggle" aria-controls="app-sidebar" aria-expanded="false" aria-label="Open toolkit navigation">
-          <span></span><span></span><span></span>
+          <b>☰ &nbsp;Menu</b>
         </button>
         <div class="topbar-heading">
           <div class="topbar-breadcrumb">HELP CLAN <span>/</span> FIELD TOOLKIT</div>
@@ -532,6 +539,12 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <optgroup label="Data & insights"><option value="analysis">◈ Deep analysis</option><option value="sources">▤ PUBG data library</option><option value="data-tools">⇩ Data tools</option></optgroup>
         <optgroup label="Help & status"><option value="help">? Analytics guide</option><option value="health">◉ Data health</option><option value="roadmap">◎ Roadmap</option></optgroup>
       </select></label>
+  <nav class="phone-only clan-shortcuts" aria-label="Quick access">
+    <button type="button" data-section="overview">Search</button>
+    <button type="button" data-section="players">Roster</button>
+    <button type="button" data-section="matches">Matches</button>
+    <button type="button" data-section="leaderboard">Ranks</button>
+  </nav>
   <nav id="clan-section-tabs" class="clan-section-tabs" aria-label="Clan Dashboard sections">
       <div class="clan-nav-group" role="group" aria-label="Home">
         <span class="clan-nav-group-label">Home</span>
