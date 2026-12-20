@@ -425,6 +425,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
 <link rel="stylesheet" href="/training/clan-dashboard-scoped.css">
 <link rel="stylesheet" href="/training/clan-dashboard-shell.css">
 <link rel="stylesheet" href="/assets/dashboard-layout.css">
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <div id="app-shell">
@@ -437,7 +438,12 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <span class="site-brand-sub">PUBG FIELD TOOLKIT</span>
         </div>
       </div>
+      <button type="button" id="menu-close" class="phone-only">Close</button>
     </header>
+    <div class="phone-only menu-search">
+      <input id="menu-search" type="search" aria-label="Find tools and dashboard sections" placeholder="Find a tool or clan section" autocomplete="off">
+      <span id="menu-status" role="status"></span>
+    </div>
     <div class="sidebar-scroll">
       <p class="sidebar-kicker"><span class="kicker-rule"></span> THE TOOLKIT</p>
       <nav id="app-toolnav" aria-label="Toolkit tools">
@@ -481,6 +487,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
 </div>
 
       </nav>
+      <nav id="menu-sections" class="phone-only" aria-label="Clan sections"></nav>
     </div>
     <div class="sidebar-footer">
       <div class="sidebar-footer-mark"><span class="sidebar-live-dot"></span> FIELD SYSTEM ONLINE</div>
@@ -492,7 +499,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
     <header id="app-topbar">
       <div class="topbar-main">
         <button type="button" id="mobile-nav-toggle" aria-controls="app-sidebar" aria-expanded="false" aria-label="Open toolkit navigation">
-          <span></span><span></span><span></span>
+          <b>☰ &nbsp;Menu</b>
         </button>
         <div class="topbar-heading">
           <div class="topbar-breadcrumb">HELP CLAN <span>/</span> FIELD TOOLKIT</div>
@@ -532,6 +539,12 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <optgroup label="Data & insights"><option value="analysis">◈ Deep analysis</option><option value="sources">▤ PUBG data library</option><option value="data-tools">⇩ Data tools</option></optgroup>
         <optgroup label="Help & status"><option value="help">? Analytics guide</option><option value="health">◉ Data health</option><option value="roadmap">◎ Roadmap</option></optgroup>
       </select></label>
+  <nav class="phone-only clan-shortcuts" aria-label="Quick access">
+    <button type="button" data-section="overview">Search</button>
+    <button type="button" data-section="players">Roster</button>
+    <button type="button" data-section="matches">Matches</button>
+    <button type="button" data-section="leaderboard">Ranks</button>
+  </nav>
   <nav id="clan-section-tabs" class="clan-section-tabs" aria-label="Clan Dashboard sections">
       <div class="clan-nav-group" role="group" aria-label="Home">
         <span class="clan-nav-group-label">Home</span>
@@ -671,6 +684,8 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <button type="button" class="primary" id="match-refresh">↻ Refresh recent from PUBG</button>
         </div>
         <p id="match-note" class="small muted" aria-live="polite">Choose a saved console player to explore existing match records.</p>
+        <div class="filters"><button type="button" class="secondary" id="match-older" disabled>Load older saved matches</button>
+          <span class="small muted" id="match-archive-status" aria-live="polite">Choose a saved player.</span></div>
         <section aria-label="Saved match performance lab">
           <div class="panel-heading"><div>
             <p class="eyebrow subtle">GENUINE SAVED MATCH REPORTS</p>
@@ -695,6 +710,17 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
               <option value="placement">Best placement</option>
             </select></label>
           </div>
+          <div class="filters" aria-label="Advanced saved match filters">
+            <label>Teammate name contains <input id="match-teammate-filter" type="search" maxlength="100" placeholder="Gamertag"></label>
+            <label>From (UTC) <input id="match-date-from" type="date"></label>
+            <label>To (UTC) <input id="match-date-to" type="date"></label>
+            <label>Minimum kills <input id="match-min-kills" type="number" min="0" step="1" placeholder="Any"></label>
+            <label>Minimum damage <input id="match-min-damage" type="number" min="0" step="any" placeholder="Any"></label>
+            <button type="button" class="secondary" id="match-advanced-clear">Clear advanced filters</button>
+            <label>CSV report <select id="match-export-kind"><option value="matches">All filtered loaded matches</option><option value="sessions">All loaded playing sessions (ignores filters)</option><option value="bests">Filtered personal bests</option><option value="timing">Filtered day/hour analysis</option></select></label>
+            <button type="button" class="secondary" id="match-export" disabled>Download CSV</button>
+          </div>
+          <p class="small muted">Search all loaded archive pages. Load older saved matches to extend your search. Teammate names are visible match labels, not verified account IDs. Dates include both selected UTC days. Missing values are excluded when a minimum is set.</p>
           <section class="recent-form" aria-labelledby="recent-form-heading">
             <div class="recent-form-heading">
               <div><p class="eyebrow subtle">PLAYER PERFORMANCE · SAVED MATCHES</p>
@@ -711,6 +737,36 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           </section>
           <div id="match-lab-summary" class="match-lab-summary" aria-label="Statistics for filtered saved matches"></div>
           <p id="match-lab-coverage" class="small muted match-lab-coverage" aria-live="polite">Choose a player to analyse actual saved matches.</p>
+          <section class="recent-form" aria-labelledby="match-session-heading">
+            <h3 id="match-session-heading">Playing sessions &amp; observed streaks</h3>
+            <p class="small muted">Groups all loaded dated games when consecutive match starts are at most 90 minutes apart. This is a heuristic, not exact online time; missing games may change the groups and apparent streaks. The map, teammate and outcome filters do not alter these sessions.</p>
+            <p class="small muted" id="match-session-status" aria-live="polite">Choose a saved player.</p>
+            <div class="filters">
+              <label>Sort sessions <select id="match-session-sort"><option value="recent">Most recent</option><option value="games">Most games</option><option value="wins">Most observed wins</option><option value="kills">Most observed kills</option><option value="damage">Most observed damage</option></select></label>
+              <button type="button" class="secondary" id="match-session-prev" disabled>Previous sessions</button>
+              <span id="match-session-page" class="small muted" aria-live="polite">No sessions available.</span>
+              <button type="button" class="secondary" id="match-session-next" disabled>Next sessions</button>
+            </div>
+            <div class="scroll-table"><table><thead><tr><th>FIRST → LAST START (UTC)</th><th>GAMES</th><th>WINS / KNOWN FINISHES</th><th>KILLS</th><th>DAMAGE</th><th>AVG DAMAGE</th><th>WIN RUN</th></tr></thead><tbody id="match-session-rows"></tbody></table></div>
+          </section>
+          <section class="recent-form" aria-labelledby="match-best-heading">
+            <h3 id="match-best-heading">Personal bests in filtered saved matches</h3>
+            <p class="small muted">Uses the current search filters across all loaded archive pages. These are observed records, not lifetime records. Equal values prefer the latest dated match. Coverage shows how many matches contain each field.</p>
+            <div class="scroll-table"><table><thead><tr><th>RECORD</th><th>VALUE</th><th>OBSERVED</th><th>MATCH START</th><th>MAP</th><th>REPORT</th></tr></thead><tbody id="match-best-rows"></tbody></table></div>
+            <p class="small muted" id="match-variation" aria-live="polite"></p>
+          </section>
+          <section class="recent-form" aria-labelledby="match-time-heading">
+            <h3 id="match-time-heading">Performance by day and hour</h3>
+            <p class="small muted">Uses filtered, loaded saved matches grouped by recorded match start. UK time automatically handles GMT and BST; the two repeated autumn clock hours are grouped together. A leading period needs the selected minimum number of observed metric values. This is not a prediction or proof that a particular time improves performance.</p>
+            <div class="filters">
+              <label>Time zone <select id="match-time-zone"><option value="UTC">UTC</option><option value="Europe/London">UK local (GMT/BST)</option></select></label>
+              <label>Group by <select id="match-time-group"><option value="day">Day of week</option><option value="hour">Hour of day</option></select></label>
+              <label>Highlight metric <select id="match-time-metric"><option value="count">Saved games</option><option value="winRate">Win rate</option><option value="killsPerMatch">Kills/game</option><option value="damagePerMatch">Damage/game</option><option value="avgPlace">Average placement</option></select></label>
+              <label>Minimum observations <select id="match-time-min"><option value="3">3</option><option value="5" selected>5</option><option value="10">10</option><option value="20">20</option></select></label>
+            </div>
+            <p class="small muted" id="match-time-status" aria-live="polite">Choose a saved player.</p>
+            <div class="scroll-table"><table><thead><tr><th>TIME GROUP</th><th>SAVED GAMES</th><th>WINS / KNOWN</th><th>WIN %</th><th>KILLS/GAME (OBSERVED)</th><th>DAMAGE/GAME (OBSERVED)</th><th>AVG PLACE</th><th>HIGHLIGHT SAMPLE</th></tr></thead><tbody id="match-time-rows"></tbody></table></div>
+          </section>
           <div class="match-lab-grid">
             <section aria-labelledby="match-map-summary-title">
               <h3 id="match-map-summary-title">Performance by map</h3>
@@ -740,7 +796,12 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <div id="match-trend" class="match-lab-trend" aria-label="Observed recent match trend"></div>
           <h3>Individual saved match reports</h3>
           <p class="small muted">Open Complete official participant stats on any match for survival, kill placement, streaks, road/team kills, movement and equipment. Older archive records may have unavailable fields until their original cached match has been reprocessed.</p>
-          <div id="match-results" class="match-results" aria-live="polite"></div>
+          <div class="filters" aria-label="Filtered match result pages">
+          <button type="button" class="secondary" id="match-result-prev" disabled>Previous results</button>
+          <span class="small muted" id="match-result-page" aria-live="polite">No matches loaded.</span>
+          <button type="button" class="secondary" id="match-result-next" disabled>Next results</button>
+        </div>
+        <div id="match-results" class="match-results" aria-live="polite"></div>
         </section>
       </div>
 
@@ -814,6 +875,11 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <th>UTC DATE</th><th>DISTINCT GAMES</th><th>PLAYER-MATCHES</th>
           <th>ACTIVE PLAYERS</th><th>PLAYER WINS</th><th>KILLS</th><th>KILLS OBSERVED</th>
         </tr></thead><tbody id="clan-pulse-table"></tbody></table></div>
+        <section aria-labelledby="clan-weekday-heading">
+          <h3 id="clan-weekday-heading">Clan performance by weekday (UTC)</h3>
+          <p class="small muted">Uses the same saved clan daily records, excluding today's incomplete UTC date. Games per calendar day normalizes unequal weekday counts. A shared game counts once in distinct matches and once per clan member in player-match totals. Performance averages use recorded player values only; numbers in brackets show coverage. No saved games does not prove nobody played.</p>
+          <div class="scroll-table"><table><thead><tr><th>WEEKDAY</th><th>COMPLETE CALENDAR DATES</th><th>DISTINCT SAVED GAMES</th><th>GAMES / DATE</th><th>PLAYER-MATCHES</th><th>PLAYER WIN % (OBSERVED)</th><th>KILLS/GAME (OBSERVED)</th><th>DAMAGE/GAME (OBSERVED)</th></tr></thead><tbody id="clan-weekday-rows"></tbody></table></div>
+        </section>
         <p class="small muted">7- and 30-day charts show individual UTC days. The 180-day chart groups consecutive calendar days in weeks to stay lightweight; selecting a group reveals its daily records. Weekly active-player totals are explicitly <em>player-days</em>, never fabricated unique players.</p>
       </section>
       <section class="card panel clan-board-panel" id="clan-board-panel" aria-labelledby="clan-board-heading">
@@ -843,10 +909,23 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
             <option value="wins">Recorded wins</option>
             <option value="games">Saved games</option>
             <option value="latest">Latest saved match</option>
+            <option value="averagePlacement">Best average placement</option>
+            <option value="assistsPerGame">Assists per observed game</option>
+            <option value="knocksPerGame">Knocks per observed game</option>
+            <option value="observedKills">Total observed kills</option>
+            <option value="observedDamage">Total observed damage</option>
           </select></label>
           <label>Search clan player <input id="clan-board-search" type="search" placeholder="Gamertag…" autocomplete="off" maxlength="100"></label>
           <button class="secondary" type="button" id="clan-board-refresh">↻ Reload saved board</button>
           <button class="secondary" type="button" id="clan-board-export" disabled>↓ Export filtered CSV</button>
+        </div>
+        <div class="filters" aria-label="Advanced clan performance filters">
+          <label>Console <select id="clan-board-platform"><option value="">Both consoles</option><option value="xbox">Xbox</option><option value="psn">PlayStation</option></select></label>
+          <label>Minimum kills/game <input type="number" id="clan-board-min-kills" min="0" step="0.1" placeholder="Any"></label>
+          <label>Minimum damage/game <input type="number" id="clan-board-min-damage" min="0" step="1" placeholder="Any"></label>
+          <label>Minimum win % <input type="number" id="clan-board-min-win" min="0" max="100" step="0.1" placeholder="Any"></label>
+          <label>Ranking metric coverage <select id="clan-board-coverage"><option value="0">Any coverage</option><option value="50">At least 50%</option><option value="75">At least 75%</option><option value="100">100%</option></select></label>
+          <button class="secondary" type="button" id="clan-board-clear">Clear advanced filters</button>
         </div>
         <p class="small muted" id="clan-board-status" aria-live="polite">Open Match Intelligence to load saved clan history.</p>
         <div class="clan-board-kpis" id="clan-board-kpis" aria-label="Saved clan history coverage"></div>
@@ -854,7 +933,8 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <div class="scroll-table"><table><thead><tr>
           <th>#</th><th>CLAN PLAYER</th><th>GAMES SAVED</th><th>PLACEMENTS</th>
           <th>WINS</th><th>WIN %</th><th>TOP-10 %</th><th>KILLS/GAME</th>
-          <th>AVG DAMAGE</th><th>AVG SURVIVAL</th>
+          <th>AVG DAMAGE</th><th>AVG SURVIVAL</th><th>AVG PLACE</th><th>ASSISTS/GAME</th><th>KNOCKS/GAME</th>
+          <th>OBSERVED KILLS</th><th>OBSERVED DAMAGE</th><th>LAST GAME (UTC)</th><th>RANK METRIC COVERAGE</th>
         </tr></thead><tbody id="clan-board-table"></tbody></table></div>
         <div class="clan-board-grid">
           <section aria-labelledby="clan-board-maps-heading">
@@ -872,6 +952,27 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
             <div id="clan-board-compare" aria-live="polite">Choose saved players to compare.</div>
           </section>
         </div>
+      </section>
+
+      <section class="card panel" id="clan-squad-panel" aria-labelledby="clan-squad-heading">
+        <div class="panel-heading"><div><p class="eyebrow subtle">VERIFIED CLAN ACCOUNTS · SAVED OFFICIAL ROSTERS</p>
+          <h2 id="clan-squad-heading">Clan squad combinations</h2></div><span class="chip">SAVED DATA ONLY</span></div>
+        <p class="small muted">Find pairs, trios and four-member combinations on the same official team. A pair or trio can be part of a larger squad. Kills and damage are the combined selected members' match totals, not the entire squad. Win rate and placement use known team ranks. Load 50 saved lobbies at a time; missing matches are not inferred.</p>
+        <div class="filters">
+          <label>History <select id="clan-squad-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="180">180 days</option></select></label>
+          <button type="button" class="secondary" id="clan-squad-load">Read saved squads</button>
+          <button type="button" class="secondary" id="clan-squad-export" disabled>Export all filtered combinations CSV</button>
+          <button type="button" class="secondary" id="clan-squad-older" disabled>Load older lobbies</button>
+          <label>Clan members <select id="clan-squad-size"><option value="2">Pair</option><option value="3">Trio</option><option value="4">Four</option></select></label>
+          <label>Map <select id="clan-squad-map"><option value="">All</option></select></label>
+          <label>Mode <select id="clan-squad-mode"><option value="">All</option></select></label>
+          <label>Minimum games <select id="clan-squad-min"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option><option value="10">10</option></select></label>
+          <label>Rank by <select id="clan-squad-sort"><option value="games">Games together</option><option value="winRate">Win rate</option><option value="killsPerGame">Combined kills/game</option><option value="damagePerGame">Combined damage/game</option><option value="averagePlacement">Average placement</option></select></label>
+          <label>Find member <input id="clan-squad-search" type="search" maxlength="100" placeholder="Gamertag"></label>
+        </div>
+        <p class="small muted" id="clan-squad-status" aria-live="polite">Read saved clan squads to begin.</p>
+        <div class="scroll-table"><table><thead><tr><th>#</th><th>CLAN COMBINATION</th><th>GAMES</th><th>WINS / KNOWN</th><th>WIN %</th><th>AVG PLACE</th><th>KILLS/GAME (OBSERVED)</th><th>DAMAGE/GAME (OBSERVED)</th></tr></thead><tbody id="clan-squad-rows"></tbody></table></div>
+        <p class="small muted">Coverage counts in brackets show games with all selected members' metric values present. One game can contribute to several different combinations. Rankings are descriptive samples, not skill-adjusted ratings or lifetime results.</p>
       </section>
 
       <section class="card panel lobby-panel" id="lobby-panel" aria-labelledby="lobby-title">
@@ -1212,7 +1313,23 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <option value="solo">Solo TPP</option><option value="duo">Duo TPP</option>
           <option value="squad">Squad TPP</option><option value="solo-fpp">Solo FPP</option>
           <option value="duo-fpp">Duo FPP</option><option value="squad-fpp">Squad FPP</option>
-        </select></label></div><div id="compare-output"></div><div class="cc-radar" id="compare-radar" aria-live="polite"></div></div></section>
+        </select></label></div><div id="compare-output"></div><div class="cc-radar" id="compare-radar" aria-live="polite"></div></div>
+      <section class="card panel" aria-labelledby="h2h-heading">
+        <h2 id="h2h-heading">Shared match history · head to head</h2>
+        <p class="small muted">Uses the two selected saved console accounts. Checks only shared match IDs in both archives (up to 500 per player and the newest 50 shared lobbies). Same/different teams require official roster assignments. Missing games and unknown teams remain unknown. Kills and damage are individual match totals, not direct combat against each other.</p>
+        <div class="filters">
+          <label>Period <select id="h2h-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="180">180 days</option></select></label>
+          <button type="button" class="secondary" id="h2h-load" disabled>Read shared history</button>
+          <button type="button" class="secondary" id="h2h-export" disabled>Export filtered shared history CSV</button>
+          <label>Relationship <select id="h2h-relation"><option value="">All</option><option value="together">Same team</option><option value="against">Different teams</option><option value="unknown">Unknown team</option></select></label>
+          <label>Map <select id="h2h-map"><option value="">All</option></select></label>
+          <label>Mode <select id="h2h-mode"><option value="">All</option></select></label>
+        </div>
+        <p class="small muted" id="h2h-status" aria-live="polite">Select two saved players.</p>
+        <div class="scroll-table"><table><thead><tr><th>METRIC</th><th>PLAYER ONE</th><th>PLAYER TWO</th><th>PAIRED OBSERVATIONS</th><th>ONE BETTER / TWO BETTER / TIED</th></tr></thead><tbody id="h2h-summary"></tbody></table></div>
+        <p class="small muted">Averages and comparisons use only games with both values recorded. Lower placement is better.</p>
+        <div class="scroll-table"><table><thead><tr><th>PLAYED UTC</th><th>MAP</th><th>MODE</th><th>RELATIONSHIP</th><th>KILLS (ONE / TWO)</th><th>DAMAGE (ONE / TWO)</th><th>PLACE (ONE / TWO)</th></tr></thead><tbody id="h2h-rows"></tbody></table></div>
+      </section></section>
 
     <section class="page" id="page-awards" hidden>
       <div class="page-head"><p class="eyebrow">CLAN ACHIEVEMENTS</p>
@@ -1357,6 +1474,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       <div class="card panel">
         <div class="filters">
           <label>Saved Xbox or PlayStation gamertag <input id="survival-name" list="survival-known" type="search" maxlength="100" placeholder="Exact saved player name" autocomplete="off"><datalist id="survival-known"></datalist></label>
+          <label>Console <select id="survival-platform"><option value="auto">Auto-detect</option><option value="xbox">Xbox</option><option value="psn">PlayStation</option></select></label>
           <button id="survival-load" type="button" class="secondary">Reload saved mastery</button>
           <button id="survival-refresh" type="button" class="primary">↻ Refresh Survival from PUBG</button>
         </div>

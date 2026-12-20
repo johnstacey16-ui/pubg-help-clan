@@ -45,7 +45,7 @@
  let name=null,matches=[],report=null,request=0;
  function matchesChanged(player,records){
   request++;name=player;matches=Array.isArray(records)?records.filter(m=>
-   typeof m?.id==='string'&&/^[0-9a-f-]{36}$/i.test(m.id)).slice(0,100):[];
+   typeof m?.id==='string'&&/^[0-9a-f-]{36}$/i.test(m.id)):[];
   report=null;
   if(!$('lobby-match'))return;
   const select=$('lobby-match'),old=select.value;
@@ -139,7 +139,8 @@
   $('lobby-player-table').innerHTML='';
   try{
    const params=new URLSearchParams({
-    route:'lobby',name:selectedName,match:$('lobby-match').value
+    route:'lobby',name:selectedName,platform:window.PubgMatchPlatform?.(selectedName)||'auto',
+     match:$('lobby-match').value
    });
    const response=await fetch('/api/public-matches?'+params.toString(),{
     cache:'no-store',headers:{Accept:'application/json'}

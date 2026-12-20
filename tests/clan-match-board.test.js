@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const {publicClanMatchBoard,sanitizeRow}=require('../lib/web-clan-match-board');
-const {aggregate,orderRows,listMaps,exportCsv,pct,duration}=
+const {aggregate,orderRows,selectRows,observedFor,listMaps,exportCsv,pct,duration}=
  require('../assets/clan-match-board');
 const row=(name,platform,map,mode,stats={})=>({
  name,platform,map,mode,latest:'2026-11-07T00:00:00Z',
@@ -103,4 +103,33 @@ test('SQL RPC is service-role-only and includes deduplicated match counts',()=>{
  assert.match(sql,/revoke all on function public\.get_clan_match_history_board/);
  assert.match(sql,/grant execute on function public\.get_clan_match_history_board/);
  assert.doesNotMatch(sql,/security definer|create table|pubg_api_key/i);
+});
+
+test('advanced clan search uses known metrics, console and shared ranking coverage',()=>{
+ const all=aggregate(data);
+ assert.deepEqual(selectRows(all,{platform:'psn',min:1,minDamage:'200',minWinRate:'20'}).map(r=>r.name),['Beta']);
+ assert.deepEqual(selectRows(all,{min:1,minKills:'0'}).map(r=>r.name),['Alpha','Beta']);
+ assert.deepEqual(selectRows(all,{min:1,sort:'averageSurvival',minCoverage:100}).map(r=>r.name),['Beta']);
+ assert.equal(observedFor(all.find(r=>r.name==='Alpha'),'averageSurvival'),4);
+ assert.deepEqual(orderRows(all,'averagePlacement').map(r=>r.name),['Beta','Alpha','NoSample']);
+ assert.equal(orderRows(all,'wins').at(-1).name,'NoSample');
+ assert.equal(all.find(r=>r.name==='NoSample').observedKills,null);
+ assert.equal(all.find(r=>r.name==='Alpha').assistsPerGame,4/6);
+ assert.equal(all.find(r=>r.name==='Beta').knocksPerGame,4/5);
+});
+test('CSV uses exactly the selected rows and includes coverage and filter provenance',()=>{
+ const settings={platform:'psn',min:1,sort:'knocksPerGame',minCoverage:'100'};
+ const selected=selectRows(aggregate(data),settings);
+ const csv=exportCsv(selected,30,'','',settings);
+ assert.match(csv,/rankingMetricObserved/);
+ assert.match(csv,/minimumRankingCoveragePct/);
+ assert.match(csv,/Beta/);assert.doesNotMatch(csv,/Alpha|NoSample/);
+ assert.match(csv,/"knocksPerGame","5","psn"/);
+});
+test('both dashboard shells expose advanced clan controls',()=>{
+ for(const file of ['index.html','training/index.html']){
+  const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+  for(const id of ['clan-board-platform','clan-board-min-kills','clan-board-min-damage','clan-board-min-win','clan-board-coverage','clan-board-clear'])
+   assert.equal(html.split('id="'+id+'"').length,2);
+ }
 });

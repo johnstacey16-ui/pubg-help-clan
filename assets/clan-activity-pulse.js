@@ -60,6 +60,7 @@
  function render(data){
   if(!validateClient(data)||!$('clan-pulse-chart'))return;
   current=data;
+  if(typeof window!=='undefined')window.MatchTime?.renderClan(data.days);
   const days=data.periodDays,groups=grouping(data.days,days);
   const initial=days===180?groups.length-1:Math.max(0,groups.length-2);
   const index=Math.max(0,Math.min(groups.length-1,selected.get(days)??initial));
@@ -168,6 +169,7 @@
     'Saved daily activity is temporarily unavailable. No upstream PUBG refresh was attempted.';
    for(const id of ['clan-pulse-kpis','clan-pulse-coverage','clan-pulse-chart',
      'clan-pulse-detail','clan-pulse-table','clan-pulse-table-note'])$(id).innerHTML='';
+   if($('clan-weekday-rows'))$('clan-weekday-rows').innerHTML='';
   }finally{
    if(token===requestId)$('clan-pulse-reload').disabled=false;
   }

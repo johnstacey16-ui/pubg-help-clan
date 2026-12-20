@@ -29,10 +29,24 @@
     return (Array.isArray(matches)?matches:[]).filter(m=>{
       if(!m||typeof m.id!=='string'||!m.id||seen.has(m.id))return false;
       seen.add(m.id);return true;
-    }).slice(0,100);
+    });
   }
-  function filter(items,{map='',mode='',outcome='all',order='newest'}={}){
+  // Visible names are search labels, not evidence of cross-match account identity.
+  function utcDay(stamp){
+    if(typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp)))return '';
+    return new Date(stamp).toISOString().slice(0,10);
+  }
+  function filter(items,{map='',mode='',outcome='all',order='newest',
+    teammate='',from='',to='',minKills='',minDamage=''}={}){
+    const needle=typeof teammate==='string'?teammate.trim().toLowerCase().slice(0,100):'';
+    const start=/^\d{4}-\d{2}-\d{2}$/.test(from)?from:'';
+    const end=/^\d{4}-\d{2}-\d{2}$/.test(to)?to:'';
+    const kills=value(minKills),damage=value(minDamage);
+    const meets=(m,key,min)=>min===null||(value(m[key])!==null&&value(m[key])>=min);
     const matches=rows(items).filter(m=>
+      (!needle||uniqueSquad(m).some(p=>p.isSelf!==true&&p.name.toLowerCase().includes(needle)))&&
+      (!(start||end)||(utcDay(m.playedAt)&&(!start||utcDay(m.playedAt)>=start)&&(!end||utcDay(m.playedAt)<=end)))&&
+      meets(m,'kills',kills)&&meets(m,'damage',damage)&&
       (!map||label(m.map,'Unknown map')===map)&&
       (!mode||label(m.mode,'Unknown mode')===mode)&&
       (outcome==='all'||
@@ -227,10 +241,20 @@
       '</td><td>'+fmt(g.avgPlace,1)+'</td></tr>').join('')||
       '<tr><td colspan="8" class="empty">No observed matches in this selection.</td></tr>';
   }
-  let source=null,ready=false,knownName=null;
+  const advancedFields=['match-teammate-filter','match-date-from','match-date-to','match-min-kills','match-min-damage'];
+  function clearAdvancedFilters(){
+    for(const id of advancedFields){const el=$(id);if(el)el.value='';}
+  }
+  const RESULT_PAGE_SIZE=100;
+  let source=null,ready=false,knownName=null,resultPage=0;
   function reset(){
-    source=null;knownName=null;
+    source=null;knownName=null;resultPage=0;
+    if(typeof window!=='undefined'){window.MatchSessions?.reset();window.MatchTime?.reset();}
+    if($('match-export'))$('match-export').disabled=true;
+    for(const id of ['match-result-prev','match-result-next'])if($(id))$(id).disabled=true;
+    if($('match-result-page'))$('match-result-page').textContent='No matches loaded.';
     if(!$('match-lab-summary'))return;
+    clearAdvancedFilters();
     $('match-lab-summary').innerHTML='';
     if($('recent-form-rows'))$('recent-form-rows').innerHTML='';
     if($('recent-form-status'))$('recent-form-status').textContent='Choose a player to compare their last 20 dated saved games.';
@@ -251,6 +275,7 @@
     const identity=String(source?.platform||'')+':'+String(source?.name||'');
     if(identity!==knownName){
       knownName=identity;
+      clearAdvancedFilters();
       for(const key of ['match-outcome-filter','match-order'])$(key).value=key==='match-order'?'newest':'all';
       for(const key of ['match-map-filter','match-mode-filter'])$(key).value='';
     }
@@ -265,14 +290,31 @@
     }
     rerender();
   }
-  function rerender(){
+  function searchFilters(){
+    return {
+      map:$('match-map-filter').value,mode:$('match-mode-filter').value,
+      outcome:$('match-outcome-filter').value,order:$('match-order').value,
+      teammate:$('match-teammate-filter')?.value||'',
+      from:$('match-date-from')?.value||'',to:$('match-date-to')?.value||'',
+      minKills:$('match-min-kills')?.value??'',minDamage:$('match-min-damage')?.value??''
+    };
+  }
+  function rerender(keepPage=false){
     if(!source)return;
     const all=rows(source.matches);
-    const matches=filter(all,{
-      map:$('match-map-filter').value,mode:$('match-mode-filter').value,
-      outcome:$('match-outcome-filter').value,order:$('match-order').value
-    });
+    const matches=filter(all,searchFilters());
+    if($('match-export'))$('match-export').disabled=!all.length;
     const s=summary(matches);
+    if(keepPage!==true)resultPage=0;
+    const pages=Math.max(1,Math.ceil(matches.length/RESULT_PAGE_SIZE));
+    resultPage=Math.max(0,Math.min(resultPage,pages-1));
+    const start=resultPage*RESULT_PAGE_SIZE;
+    const visible=matches.slice(start,start+RESULT_PAGE_SIZE);
+    if($('match-result-prev'))$('match-result-prev').disabled=resultPage===0;
+    if($('match-result-next'))$('match-result-next').disabled=resultPage>=pages-1;
+    if($('match-result-page'))$('match-result-page').textContent=matches.length?
+      (start+1)+'–'+(start+visible.length)+' of '+matches.length+' filtered matches':
+      'No matches match these filters.';
     const stats=[
       ['Saved matches shown',s.count],['Known finishes',s.ranked],
       ['Wins',s.ranked?s.wins:null],['Win rate',pct(s.winRate)],
@@ -287,11 +329,16 @@
       escape(figure===null?'—':figure)+'</strong></div>').join('');
     const origin=source.archivedCount?'180-day stored archive':'Temporary saved PUBG match cache';
     $('match-lab-coverage').textContent=matches.length+' of '+all.length+
-      ' unique saved match reports displayed · '+s.ranked+
+      ' loaded unique saved match reports match these filters · '+s.ranked+
       ' known placements · '+s.killsObserved+' match kills records · '+
       s.damageObserved+' match damage records · '+s.survivalObserved+
       ' match survival records. '+origin+
-      '. These are observed samples, NOT lifetime totals or an estimate of missing games.';
+      (source.nextCursor?'. More archived pages are available.':'. No further archived page reported.')+
+      ' Teammate searches match visible names, not verified account identities. These are observed samples, NOT lifetime totals or an estimate of missing games.';
+    if(typeof window!=='undefined'){
+      window.MatchSessions?.render(all,matches,{rows,summary,fmt,duration});
+      window.MatchTime?.render(matches,{rows,summary});
+    }
     renderGroup('match-map-table',groups(matches,'map'));
     renderGroup('match-mode-table',groups(matches,'mode'));
     const trend=recentTrend(matches,$('match-trend-metric').value,12);
@@ -307,7 +354,7 @@
     $('match-trend').querySelectorAll('[data-height]').forEach(el=>{
       el.style.height=el.dataset.height+'%';
     });
-    $('match-results').innerHTML=matches.map(m=>{
+    $('match-results').innerHTML=visible.map(m=>{
       const team=uniqueSquad(m),squad=squadStats(m);
       const stamp=Number.isFinite(Date.parse(m.playedAt))?
         new Date(m.playedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Date unavailable';
@@ -356,8 +403,22 @@
   function init(){
     if(ready||!$('match-lab-summary'))return;
     ready=true;
+    if(typeof window!=='undefined'){window.MatchSessions?.init();window.MatchTime?.init();}
     ['match-map-filter','match-mode-filter','match-outcome-filter','match-order','match-trend-metric']
       .forEach(id=>$(id).addEventListener('change',rerender));
+    for(const id of advancedFields)$(id)?.addEventListener('input',rerender);
+    $('match-advanced-clear')?.addEventListener('click',()=>{clearAdvancedFilters();rerender();});
+    $('match-export')?.addEventListener('click',()=>{
+      if(!source||!window.StatsExport)return;
+      const kind=$('match-export-kind').value,all=rows(source.matches),filters=searchFilters(),filtered=filter(all,filters);
+      const content=window.StatsExport.playerReport(kind,{source,all,filtered,filters,lab:{rows,summary},
+        sessions:window.MatchSessions,timing:window.MatchTime,timeOptions:{
+          zone:$('match-time-zone').value,group:$('match-time-group').value,
+          metric:$('match-time-metric').value,min:Number($('match-time-min').value)||5}});
+      window.StatsExport.download('pubg-player-'+kind+'.csv',content);
+    });
+    $('match-result-prev')?.addEventListener('click',()=>{resultPage--;rerender(true);});
+    $('match-result-next')?.addEventListener('click',()=>{resultPage++;rerender(true);});
     $('match-results').addEventListener('click',e=>{
       const button=e.target.closest?.('[data-combat-match]');
       const id=button?.dataset.combatMatch;

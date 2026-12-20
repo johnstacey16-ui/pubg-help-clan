@@ -49,13 +49,38 @@
   var visiblePlayers = function () {
     var combined=[...(data?.players||[])];
     for(const p of extraPlayers) {
-      var i=combined.findIndex(x=>x.name.toLowerCase()===p.name.toLowerCase());
+      // A saved Xbox account must never overwrite a same-name PSN account.
+      var i=combined.findIndex(x=>x.platform===p.platform&&
+        x.name.toLowerCase()===p.name.toLowerCase());
       if(i>=0)combined[i]=p;else combined.push(p);
     }
     return combined;
   };
-  var findPlayer = function (name) {
-    return visiblePlayers().find(p=>p.name.toLowerCase()===String(name).toLowerCase())||null;
+  // A valid PUBG gamertag cannot contain a comma, making JSON tuple option
+  // values collision-proof for console duplicates. Unique names stay unchanged.
+  var playerOptionValue=function(p,people){
+    return people.some(x=>x!==p&&x.name.toLowerCase()===p.name.toLowerCase())
+      ?JSON.stringify([p.platform,p.name]):p.name;
+  };
+  var playerChoices=function(){
+    var people=visiblePlayers();
+    return people.map(p=>({player:p,value:playerOptionValue(p,people)}));
+  };
+  var findPlayer=function(value,platform='auto'){
+    var people=visiblePlayers(),input=String(value||'');
+    var specific=people.filter(p=>playerOptionValue(p,people)===input&&
+      (platform==='auto'||p.platform===platform));
+    if(specific.length===1)return specific[0];
+    var matches=people.filter(p=>p.name.toLowerCase()===input.toLowerCase()&&
+      (platform==='auto'||p.platform===platform));
+    // Never return the first console when a bare name is ambiguous.
+    return matches.length===1?matches[0]:null;
+  };
+  // Browser hints only. The server independently verifies console identities.
+  window.PubgSelectedPlatform=function(value){return findPlayer(value)?.platform||'auto';};
+  window.PubgMatchPlatform=function(name){
+    var p=findPlayer(matchName);
+    return p&&p.name.toLowerCase()===String(name||'').toLowerCase()?p.platform:'auto';
   };
   async function lookupAnyPlayer(refresh,nameValue,platformValue,openAfter) {
     var name=String(nameValue||$('console-gamertag').value).trim();
@@ -95,7 +120,8 @@
       var p=payload.player;
       // Remember the one actual console returned by the saved or live lookup.
       if(['xbox','psn'].includes(p.platform))$('console-platform').value=p.platform;
-      extraPlayers=extraPlayers.filter(x=>!(x.name.toLowerCase()===p.name.toLowerCase()));
+      extraPlayers=extraPlayers.filter(x=>!(x.platform===p.platform&&
+        x.name.toLowerCase()===p.name.toLowerCase()));
       extraPlayers.push(p);
       if(data){
         renderCompare();chooseMatchPlayer(matchName);chooseInsightPlayers();chooseSeasonPlayer();
@@ -110,8 +136,9 @@
         '<span><strong>'+fmt(p.matches)+'</strong> matches</span></div>'+
         '<p class="small muted">Saved PUBG update: '+escapeHtml(dateText(p.updatedAt))+
         (payload.refreshState?' · '+escapeHtml(payload.refreshState):'')+'</p>'+
-        '<button type="button" class="secondary" data-profile="'+escapeHtml(p.name)+'">Open full player profile →</button>';
-      if(openAfter)openProfile(p.name,true);
+        '<button type="button" class="secondary" data-profile="'+escapeHtml(p.name)+
+        '" data-profile-platform="'+escapeHtml(p.platform)+'">Open full player profile →</button>';
+      if(openAfter)openProfile(p.name,true,p.platform);
       if(refresh&&payload.refreshState==='refreshed')reload();
       return true;
     }catch(error){
@@ -180,7 +207,8 @@
     });
   }
   function playerLink(p) {
-    return '<button class="player-button" type="button" data-profile="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + '</button>';
+    return '<button class="player-button" type="button" data-profile="' + escapeHtml(p.name) +
+      '" data-profile-platform="'+escapeHtml(p.platform)+'">' + escapeHtml(p.name) + '</button>';
   }
   function renderOverview() {
     $('kills').textContent = fmt(data.totals.kills);
@@ -235,7 +263,12 @@
     var q=$('search').value.trim().toLowerCase(),platform=$('player-console').value;
     var status=$('player-status').value,sort=$('roster-sort').value;
     var favOnly=$('roster-favs-only').checked;
-    var byName=new Map(data.players.map(function(p){return [p.name.toLowerCase(),p];}));
+    var byName=new Map(data.players.map(function(p){
+      return [p.platform+':'+p.name.toLowerCase(),p];
+    }));
+    var memberPlayer=function(row){
+      return row.verified?byName.get(row.platform+':'+row.name.toLowerCase()):null;
+    };
     var roster=data.roster.entries.filter(function(p){
       return (!q||p.name.toLowerCase().includes(q)) &&
         (platform==='all'||(platform==='unknown'?!p.platform:p.platform===platform)) &&
@@ -249,8 +282,8 @@
         if(favour)return favour;
       }
       if(sort==='kills'||sort==='wins'){
-        var diff=(byName.get(b.name.toLowerCase())?.[sort]??-1)-
-          (byName.get(a.name.toLowerCase())?.[sort]??-1);
+        var diff=(memberPlayer(b)?.[sort]??-1)-
+          (memberPlayer(a)?.[sort]??-1);
         if(diff)return diff;
       }
       return a.name.localeCompare(b.name);
@@ -272,7 +305,7 @@
     $('roster-prev').disabled=rosterPage<=1;
     $('roster-next').disabled=rosterPage>=pages;
     $('roster-table').innerHTML=shown.map(function(r){
-      var p=byName.get(r.name.toLowerCase()),st=r.verified?'verified':r.status;
+      var p=memberPlayer(r),st=r.verified?'verified':r.status;
       var fav=rosterFavourites.has(favouriteKey(r.name));
       var label={verified:'✓ Verified',pending:'⏳ Pending',
         ambiguous:'? Ambiguous',not_found:'! Not found'}[st]||st;
@@ -300,19 +333,67 @@
 
   function chooseMatchPlayer(preferred) {
     if(!data)return;
-    var names=visiblePlayers().map(function(p){return p.name;});
-    if(preferred && names.indexOf(preferred)!==-1)matchName=preferred;
-    if(names.indexOf(matchName)===-1)matchName=names[0]||null;
-    $('match-player').innerHTML=names.map(function(name){
-      return '<option value="'+escapeHtml(name)+'"'+(name===matchName?' selected':'')+'>'+escapeHtml(name)+'</option>';
+    var options=playerChoices(),names=options.map(x=>x.value);
+    var preferredPlayer=preferred?findPlayer(preferred):null;
+    var key=preferredPlayer?playerOptionValue(preferredPlayer,visiblePlayers()):null;
+    if(key&&names.includes(key))matchName=key;
+    if(!names.includes(matchName))matchName=names[0]||null;
+    $('match-player').innerHTML=options.map(function(x){
+      return '<option value="'+escapeHtml(x.value)+'"'+(x.value===matchName?' selected':'')+'>'+
+        escapeHtml(x.player.name)+' · '+(x.player.platform==='xbox'?'Xbox':'PlayStation')+'</option>';
     }).join('');
+    $('match-player').value=matchName||'';
     $('match-player').disabled=!matchName;
     $('match-reload').disabled=!matchName;
     if(current==='matches')loadCachedMatches();
   }
+  var matchArchive=null;
+  function archiveControls(message){
+    var button=$('match-older'),status=$('match-archive-status');
+    if(button)button.disabled=!matchArchive?.nextCursor||Boolean(matchArchive.loading);
+    if(status)status.textContent=message||(!matchArchive?'Choose a saved player.':
+      matchArchive.matches.length+' saved reports loaded. '+
+      (matchArchive.nextCursor?'Load older matches to extend this search.':
+        matchArchive.archivedCount?'No further archived page reported.':'No older archive available.'));
+  }
+  function publishMatchArchive(result){
+    if(window.TelemetryView?.matchesChanged)window.TelemetryView.matchesChanged(result.name,result.matches);
+    window.MatchLab?.render(result);
+    window.MatchLobby?.matchesChanged(result.name,result.matches);
+    window.LobbyOpponents?.matchesChanged(result.name,result.matches);
+    archiveControls();
+  }
+  async function loadOlderMatches(){
+    var state=matchArchive,request=matchRequest;
+    if(!state?.nextCursor||state.loading)return;
+    state.loading=true;archiveControls('Reading older saved matches…');
+    try{
+      var cursor=state.nextCursor;
+      var params=new URLSearchParams({name:state.name,platform:state.platform,
+        before:cursor.before,beforeId:cursor.beforeId});
+      var response=await fetch('/api/public-matches?'+params,{cache:'no-store',headers:{Accept:'application/json'}});
+      if(!response.ok)throw Error('Archive HTTP '+response.status);
+      var page=await response.json();
+      if(request!==matchRequest||state!==matchArchive)return;
+      if(page.schemaVersion!==1||!Array.isArray(page.matches)||page.name!==state.name||
+        page.platform!==state.platform||page.matches.length>100||
+        (page.nextCursor&&page.nextCursor.before===cursor.before&&page.nextCursor.beforeId===cursor.beforeId))
+        throw Error('Unexpected archive page');
+      var unique=new Map(state.matches.map(m=>[m.id,m]));
+      for(var item of page.matches)if(item&&typeof item.id==='string'&&!unique.has(item.id))unique.set(item.id,item);
+      state.matches=[...unique.values()];state.archivedCount=state.matches.length;
+      state.availableCount=state.matches.length;state.nextCursor=page.nextCursor||null;
+      state.loading=false;publishMatchArchive(state);
+    }catch(error){
+      if(request!==matchRequest||state!==matchArchive)return;
+      state.loading=false;archiveControls('Older matches could not be loaded. Existing results are retained; try again.');
+    }
+  }
   async function loadCachedMatches() {
-    if(!matchName)return;
-    var request=++matchRequest,name=matchName;
+    var choice=matchName,p=findPlayer(choice);
+    if(!p)return;
+    var request=++matchRequest,name=p.name;
+    matchArchive=null;archiveControls('Reading saved match history…');
     $('match-note').textContent='Reading saved console match data for '+name+'…';
     $('match-results').innerHTML='';
     window.MatchLab?.reset();
@@ -321,22 +402,22 @@
     window.PersonalRivalries?.setPlayer(name);
     if(window.TelemetryView?.matchesChanged)window.TelemetryView.matchesChanged(name,[]);
     try{
-      var response=await fetch('/api/public-matches?name='+encodeURIComponent(name),{
+      var response=await fetch('/api/public-matches?name='+encodeURIComponent(name)+
+        '&platform='+encodeURIComponent(p.platform),{
         cache:'no-store',headers:{Accept:'application/json'}
       });
       if(!response.ok)throw Error('Match API HTTP '+response.status);
       var result=await response.json();
-      if(request!==matchRequest || matchName!==name)return;
+      if(request!==matchRequest || matchName!==choice)return;
       if(result.schemaVersion!==1||!Array.isArray(result.matches))throw Error('Unexpected match schema');
-      if(window.TelemetryView?.matchesChanged)window.TelemetryView.matchesChanged(name,result.matches);
-      window.MatchLab?.render(result);
-      window.MatchLobby?.matchesChanged(name,result.matches);
-      window.LobbyOpponents?.matchesChanged(name,result.matches);
+      matchArchive={...result,name:result.name||name,platform:result.platform||p.platform,loading:false};
+      publishMatchArchive(matchArchive);
       $('match-note').textContent=(result.note||'Saved PUBG matches only')+
         ' · '+result.availableCount+' detailed match(es) stored'+
         (result.archivedCount?' · '+result.archivedCount+' archived':'');
     }catch(error){
       if(request!==matchRequest)return;
+      archiveControls('Saved matches unavailable. Try reloading.');
       $('match-note').textContent='Saved match data is temporarily unavailable.';
       $('match-results').innerHTML='<p class="match-empty">The website could not read saved match records. Try Reload saved matches.</p>';
     }
@@ -361,13 +442,16 @@
 
   function chooseInsightPlayers(preferredKind,preferredName) {
     if(!data)return;
-    var names=visiblePlayers().map(function(p){return p.name;});
+    var options=playerChoices(),names=options.map(x=>x.value);
     for(const kind of ['weapons','teammates']){
-      if(preferredKind===kind&&names.includes(preferredName))insightNames[kind]=preferredName;
+      var preferred=kind===preferredKind?findPlayer(preferredName):null;
+      var key=preferred?playerOptionValue(preferred,visiblePlayers()):null;
+      if(key&&names.includes(key))insightNames[kind]=key;
       if(!names.includes(insightNames[kind]))insightNames[kind]=names[0]||null;
       var picker=$(kind+'-player');
-      picker.innerHTML=names.map(function(name){
-        return '<option value="'+escapeHtml(name)+'"'+(name===insightNames[kind]?' selected':'')+'>'+escapeHtml(name)+'</option>';
+      picker.innerHTML=options.map(function(x){
+        return '<option value="'+escapeHtml(x.value)+'"'+(x.value===insightNames[kind]?' selected':'')+'>'+
+          escapeHtml(x.player.name)+' · '+(x.player.platform==='xbox'?'Xbox':'PlayStation')+'</option>';
       }).join('');
       picker.value=insightNames[kind]||'';
       picker.disabled=!insightNames[kind];
@@ -387,18 +471,19 @@
   }
 
   async function loadInsight(kind) {
-    var name=insightNames[kind];
-    if(!name)return;
-    var request=++insightRequests[kind];
+    var choice=insightNames[kind],p=findPlayer(choice);
+    if(!p)return;
+    var name=p.name,request=++insightRequests[kind];
     if(kind==='weapons'){insightCache.weapons=null;renderWeaponInsights();}
     $(kind+'-note').textContent='Reading saved '+(kind==='weapons'?'weapon mastery':'squad')+' data for '+name+'…';
     try{
-      var response=await fetch('/api/public-insights?kind='+kind+'&name='+encodeURIComponent(name),{
+      var response=await fetch('/api/public-insights?kind='+kind+'&name='+encodeURIComponent(name)+
+        '&platform='+encodeURIComponent(p.platform),{
         cache:'no-store',headers:{Accept:'application/json'}
       });
       if(!response.ok)throw Error('Insight API HTTP '+response.status);
       var result=await response.json();
-      if(request!==insightRequests[kind]||insightNames[kind]!==name)return;
+      if(request!==insightRequests[kind]||insightNames[kind]!==choice)return;
       if(result.schemaVersion!==1||result.kind!==kind||!Array.isArray(result.items))throw Error('Unexpected response');
       insightCache[kind]=result;
       $(kind+'-note').textContent=result.note+' · '+fmt(result.count)+' '+
@@ -414,12 +499,14 @@
 
   function chooseSeasonPlayer(preferred) {
     if(!data)return;
-    var names=visiblePlayers().map(function(p){return p.name;});
-    if(preferred&&names.includes(preferred))seasonName=preferred;
+    var options=playerChoices(),names=options.map(x=>x.value),chosen=findPlayer(preferred);
+    var key=chosen?playerOptionValue(chosen,visiblePlayers()):null;
+    if(key&&names.includes(key))seasonName=key;
     if(!names.includes(seasonName))seasonName=names[0]||null;
-    $('season-player').innerHTML=names.map(function(name){
-      return '<option value="'+escapeHtml(name)+'"'+
-        (name===seasonName?' selected':'')+'>'+escapeHtml(name)+'</option>';
+    $('season-player').innerHTML=options.map(function(x){
+      return '<option value="'+escapeHtml(x.value)+'"'+
+        (x.value===seasonName?' selected':'')+'>'+escapeHtml(x.player.name)+
+        ' · '+(x.player.platform==='xbox'?'Xbox':'PlayStation')+'</option>';
     }).join('');
     $('season-player').value=seasonName||'';
     $('season-player').disabled=!seasonName;
@@ -572,9 +659,9 @@
   }
 
   async function loadSeason() {
-    var name=seasonName;
-    if(!name)return;
-    var type=$('season-type').value,request=++seasonRequest;
+    var choice=seasonName,p=findPlayer(choice);
+    if(!p)return;
+    var name=p.name,type=$('season-type').value,request=++seasonRequest;
     $('season-note').textContent='Reading saved '+type+' data for '+name+'…';
     $('season-results').innerHTML='';
     seasonHistory=null;
@@ -582,11 +669,13 @@
     $('season-history-summary').innerHTML='';
     $('season-history-note').textContent='Reading stored PUBG season observations…';
     try{
+      var platform=p.platform;
       var result=await fetch('/api/public-season?name='+encodeURIComponent(name)+
-        '&type='+encodeURIComponent(type),{cache:'no-store',headers:{Accept:'application/json'}});
+        '&platform='+encodeURIComponent(platform)+'&type='+encodeURIComponent(type),
+        {cache:'no-store',headers:{Accept:'application/json'}});
       if(!result.ok)throw Error('HTTP '+result.status);
       var payload=await result.json();
-      if(request!==seasonRequest||seasonName!==name||type!==$('season-type').value)return;
+      if(request!==seasonRequest||seasonName!==choice||type!==$('season-type').value)return;
       $('season-note').textContent=(payload.note||'Saved PUBG season data')+
         (payload.seasonId?' · '+payload.seasonId:'')+
         (payload.savedAt?' · Saved '+dateText(payload.savedAt):'');
@@ -623,11 +712,13 @@
       $('season-history-chart').innerHTML='';
     }
   }
-  async function refreshFromPubg(scope,name,statusId) {
-    if(!name)return false;
-    var player=findPlayer(name);
-    var target=$(statusId);
-    var platform=player?.platform||'auto';
+  async function refreshFromPubg(scope,choice,statusId) {
+    var player=findPlayer(choice),target=$(statusId);
+    if(!player) {
+      target.textContent='Choose an Xbox or PlayStation account before refreshing.';
+      return false;
+    }
+    var name=player.name,platform=player.platform;
     target.textContent='Requesting '+scope+' from PUBG within the shared API budget…';
     var refreshButton=scope==='weapons'?'weapons-refresh':
       scope==='matches'?'match-refresh':'season-refresh';
@@ -659,16 +750,19 @@
   }
   function renderCompare() {
     if(!data)return;
-    var names=visiblePlayers().map(function(p){return p.name;});
-    if(!names.length){$('compare-output').textContent='No verified clan players yet.';return;}
+    var options=playerChoices(),names=options.map(x=>x.value);
+    if(!names.length){window.HeadToHead?.setPlayers(null,null);$('compare-output').textContent='No verified clan players yet.';return;}
     if(!names.includes(compareA))compareA=names[0];
     if(!names.includes(compareB))compareB=names[Math.min(1,names.length-1)];
     [['compare-one',compareA],['compare-two',compareB]].forEach(function(pair){
-      $(pair[0]).innerHTML=names.map(function(n){
-        return '<option value="'+escapeHtml(n)+'"'+(n===pair[1]?' selected':'')+'>'+escapeHtml(n)+'</option>';
+      $(pair[0]).innerHTML=options.map(function(x){
+        return '<option value="'+escapeHtml(x.value)+'"'+(x.value===pair[1]?' selected':'')+'>'+
+          escapeHtml(x.player.name)+' · '+(x.player.platform==='xbox'?'Xbox':'PlayStation')+'</option>';
       }).join('');
+      $(pair[0]).value=pair[1];
     });
     var a=findPlayer(compareA),b=findPlayer(compareB),mode=$('compare-mode').value;
+    window.HeadToHead?.setPlayers(a,b);
     var rows=[
       ['Kills','kills'],['Wins','wins'],['Matches','matches'],
       ['Kills per match','kd'],['Win rate (%)','winRate'],
@@ -677,7 +771,8 @@
       ['Longest kill (m)','longestKill']
     ];
     $('compare-output').innerHTML=
-      '<div class="compare-grid"><strong>'+escapeHtml(a.name)+'</strong><span>VS</span><strong>'+escapeHtml(b.name)+'</strong></div>'+
+      '<div class="compare-grid"><strong>'+escapeHtml(a.name+' · '+(a.platform==='xbox'?'Xbox':'PlayStation'))+
+        '</strong><span>VS</span><strong>'+escapeHtml(b.name+' · '+(b.platform==='xbox'?'Xbox':'PlayStation'))+'</strong></div>'+
       rows.map(function(row){
         var av=compareValue(a,row[1],mode),bv=compareValue(b,row[1],mode);
         var decimal=['kd','winRate','longestKill'].includes(row[1]);
@@ -689,7 +784,7 @@
     if(window.CommandCentre?.radar)window.CommandCentre.radar('compare-radar',a,b,mode,data.players);
   }
 
-  var profileRequest = 0;
+  var profileRequest = 0,profilePlatform=null;
   function makeHistoryChart(points, metric) {
     var w=620,h=205,left=44,right=14,top=16,bottom=31;
     var values=points.map(function(p){return Math.max(0,Number(p[metric])||0);});
@@ -710,15 +805,18 @@
       '<polyline fill="none" stroke="#39e4c3" stroke-linejoin="round" stroke-linecap="round" stroke-width="3" points="'+route+'"/>'+
       circles+'</svg>';
   }
-  async function loadProfileHistory(name) {
+  async function loadProfileHistory(name,platform) {
     var id=++profileRequest,element=$('profile-history');
     if(!element)return;
     element.textContent='Loading actual saved PUBG snapshots…';
     try {
-      var response=await fetch('/api/player-history?name='+encodeURIComponent(name),{headers:{Accept:'application/json'}});
+      var response=await fetch('/api/player-history?name='+encodeURIComponent(name)+
+        '&platform='+encodeURIComponent(platform),
+        {headers:{Accept:'application/json'}});
       if(!response.ok)throw Error('History API returned HTTP '+response.status);
       var result=await response.json();
-      if(id!==profileRequest || $('profile-name').textContent!==name)return;
+      if(id!==profileRequest || $('profile-name').textContent!==name||
+        profilePlatform!==platform)return;
       var points=Array.isArray(result.points)?result.points:[];
       if(points.length<2) {
         element.innerHTML='<p class="history-empty">📈 Only the first verified snapshot is saved so far. The chart will grow as the bot refreshes this player from PUBG.</p>'+
@@ -741,8 +839,9 @@
     }
   }
 
-  function openProfile(name, fromLink) {
-    var p=findPlayer(name);if(!p)return;
+  function openProfile(name, fromLink, platform='auto') {
+    var p=findPlayer(name,platform);if(!p)return;
+    profilePlatform=p.platform;
     $('profile-name').textContent=p.name;
     $('profile-console').textContent=p.platform==='xbox'?'Xbox':'PlayStation';
     $('profile-body').innerHTML = '<div class="profile-stats">' +
@@ -756,11 +855,11 @@
         return '<div class="profile-mode"><strong>'+escapeHtml(modeName(m))+'</strong><span>'+fmt(s.roundsPlayed)+
           ' matches · '+fmt(s.kills)+' kills · '+fmt(s.wins)+' wins</span></div>';
       }).join('') || '<p class="muted">No mode details saved yet.</p>') +
-      '<div class="profile-insight-actions"><button class="secondary" type="button" data-match-player="'+escapeHtml(p.name)+'">⚑ Matches</button>'+
-      '<button class="secondary" type="button" data-insight-page="weapons" data-insight-name="'+escapeHtml(p.name)+'">⌖ Weapons</button>'+
-      '<button class="secondary" type="button" data-insight-page="teammates" data-insight-name="'+escapeHtml(p.name)+'">♟ Teammates</button>'+
-      '<button class="secondary" type="button" data-insight-page="season" data-insight-name="'+escapeHtml(p.name)+'">🏆 Season</button>'+ 
-       '<button class="secondary" type="button" data-full-stats="'+escapeHtml(p.name)+'">▦ All statistics</button></div>'+
+      '<div class="profile-insight-actions"><button class="secondary" type="button" data-match-player="'+escapeHtml(playerOptionValue(p,visiblePlayers()))+'">⚑ Matches</button>'+
+      '<button class="secondary" type="button" data-insight-page="weapons" data-insight-name="'+escapeHtml(playerOptionValue(p,visiblePlayers()))+'">⌖ Weapons</button>'+
+      '<button class="secondary" type="button" data-insight-page="teammates" data-insight-name="'+escapeHtml(playerOptionValue(p,visiblePlayers()))+'">♟ Teammates</button>'+
+      '<button class="secondary" type="button" data-insight-page="season" data-insight-name="'+escapeHtml(playerOptionValue(p,visiblePlayers()))+'">🏆 Season</button>'+ 
+       '<button class="secondary" type="button" data-full-stats="'+escapeHtml(playerOptionValue(p,visiblePlayers()))+'">▦ All statistics</button></div>'+
       '<h3>Advanced lifetime statistics</h3><div class="advanced-stats">'+
       [['Damage',p.advanced?.damage],['Headshots',p.advanced?.headshots],['Assists',p.advanced?.assists],
        ['Knockdowns',p.advanced?.knocks],['Revives',p.advanced?.revives],['Top 10',p.advanced?.top10],
@@ -776,7 +875,7 @@
     if(typeof $('profile').showModal==='function') {
       if(!$('profile').open)$('profile').showModal();
     } else $('profile').setAttribute('open','');
-    loadProfileHistory(p.name);
+    loadProfileHistory(p.name,p.platform);
   }
   async function reload() {
     $('reload').disabled=true;
@@ -822,7 +921,7 @@
     var favourite=e.target.closest&&e.target.closest('[data-favourite]');
     if(favourite)toggleRosterFavourite(favourite.dataset.favourite);
     var b=e.target.closest&&e.target.closest('[data-profile]');
-    if(b)openProfile(b.dataset.profile);
+    if(b)openProfile(b.dataset.profile,false,b.dataset.profilePlatform||'auto');
     var fullStats=e.target.closest&&e.target.closest('[data-full-stats]');
     if(fullStats){window.FullPubgStats?.select(fullStats.dataset.fullStats);
       if($('profile').open)$('profile').close();go('full-stats');}
@@ -850,8 +949,9 @@
   });
   $('share-profile').addEventListener('click',async function(){
     var name=$('profile-name').textContent;
-    var player=findPlayer(name);
-    var url=location.origin+'/dashboard/#player/'+(player?.platform||'xbox')+'/'+encodeURIComponent(name);
+    var player=findPlayer(name,profilePlatform||'auto');
+    if(!player)return;
+    var url=location.origin+'/dashboard/#player/'+player.platform+'/'+encodeURIComponent(name);
     try {
       if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
       await navigator.clipboard.writeText(url);
@@ -884,13 +984,16 @@
   });
   $('match-player').addEventListener('change',function(e){matchName=e.target.value;loadCachedMatches();});
   $('match-reload').addEventListener('click',loadCachedMatches);
+  $('match-older')?.addEventListener('click',loadOlderMatches);
   window.MatchLab?.init();
   window.MatchLobby?.init();
   window.LobbyOpponents?.init();
   window.SquadChemistry?.init();
+  window.HeadToHead?.init();
   window.ClanRecordBook?.init();
   window.ClanActivityPulse?.init();
   window.ClanMatchBoard?.init();
+  window.ClanSquads?.init();
   $('match-refresh').addEventListener('click',function(){
     refreshFromPubg('matches',matchName,'match-note');
   });
@@ -968,7 +1071,8 @@
       }
       if(linked){
         // Avoid another request when the initial reload already selected them.
-        if(matchName!==linked.name)chooseMatchPlayer(linked.name);
+        var linkedChoice=playerOptionValue(linked,visiblePlayers());
+        if(matchName!==linkedChoice)chooseMatchPlayer(linkedChoice);
         var targetId=matchSharedView==='rivals'?'personal-rivals-panel':
           matchSharedView==='scout'?'scout-panel':'match-performance-panel';
         var target=document.getElementById(targetId);
@@ -979,8 +1083,8 @@
       return;
     }
     if(!sharedName)return;
-    if(findPlayer(sharedName) && (!sharedPlatform||findPlayer(sharedName).platform===sharedPlatform)){
-      openProfile(sharedName,true);
+    if(findPlayer(sharedName,sharedPlatform||'auto')){
+      openProfile(sharedName,true,sharedPlatform||'auto');
     } else {
       await lookupAnyPlayer(false,sharedName,sharedPlatform||'auto',true);
     }

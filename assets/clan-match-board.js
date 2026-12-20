@@ -46,19 +46,51 @@
       killsPerGame:r.killsObserved?r.kills/r.killsObserved:null,
       damagePerGame:r.damageObserved?r.damage/r.damageObserved:null,
       averageSurvival:r.survivalObserved?r.survivalSeconds/r.survivalObserved:null,
-      averagePlacement:r.placed?r.placementTotal/r.placed:null
+      averagePlacement:r.placed?r.placementTotal/r.placed:null,
+      assistsPerGame:r.assistsObserved?r.assists/r.assistsObserved:null,
+      knocksPerGame:r.knocksObserved?r.knocks/r.knocksObserved:null,
+      observedKills:r.killsObserved?r.kills:null,
+      observedDamage:r.damageObserved?r.damage:null,
+      observedWins:r.placed?r.wins:null
     }));
   }
+  const rankingFields=Object.freeze({
+    games:'games',wins:'placed',winRate:'placed',top10Rate:'placed',
+    killsPerGame:'killsObserved',damagePerGame:'damageObserved',averageSurvival:'survivalObserved',
+    latest:'games',averagePlacement:'placed',assistsPerGame:'assistsObserved',
+    knocksPerGame:'knocksObserved',observedKills:'killsObserved',observedDamage:'damageObserved'
+  });
+  function metricValue(row,field){
+    if(field==='latest')return typeof row.latest==='string'&&Number.isFinite(Date.parse(row.latest))?Date.parse(row.latest):null;
+    return integer(field==='wins'?row.observedWins:row[field]);
+  }
+  function observedFor(row,sort){
+    const field=Object.hasOwn(rankingFields,sort)?rankingFields[sort]:'killsObserved';
+    return integer(row[field])??0;
+  }
   function orderRows(rows,sort='killsPerGame'){
-    const field=['games','wins','winRate','top10Rate','killsPerGame',
-      'damagePerGame','averageSurvival','latest'].includes(sort)?sort:'killsPerGame';
+    const field=Object.hasOwn(rankingFields,sort)?sort:'killsPerGame';
     return [...rows].sort((a,b)=>{
-      const x=field==='latest'?Date.parse(a.latest)||0:integer(a[field]);
-      const y=field==='latest'?Date.parse(b.latest)||0:integer(b[field]);
-      if(x===null)return y===null?a.name.localeCompare(b.name):1;
+      const x=metricValue(a,field),y=metricValue(b,field);
+      if(x===null)return y===null?a.name.localeCompare(b.name)||a.platform.localeCompare(b.platform):1;
       if(y===null)return -1;
-      return y-x||b.games-a.games||a.name.localeCompare(b.name);
+      return (field==='averagePlacement'?x-y:y-x)||b.games-a.games||a.name.localeCompare(b.name)||a.platform.localeCompare(b.platform);
     });
+  }
+  function threshold(value){
+    if((typeof value!=='number'&&typeof value!=='string')||String(value).trim()==='')return null;
+    const n=Number(value);return Number.isFinite(n)&&n>=0?n:null;
+  }
+  function selectRows(rows,{platform='',min=3,search='',sort='killsPerGame',
+    minKills='',minDamage='',minWinRate='',minCoverage=0}={}){
+    const needle=String(search||'').trim().toLowerCase();
+    const minimum=Math.max(1,threshold(min)??3),coverage=Math.min(100,threshold(minCoverage)??0);
+    const requirements=[['killsPerGame',threshold(minKills)],['damagePerGame',threshold(minDamage)],['winRate',threshold(minWinRate)]];
+    return orderRows(rows.filter(r=>r.games>=minimum&&(!platform||r.platform===platform)&&
+      (!needle||r.name.toLowerCase().includes(needle))&&
+      requirements.every(([key,n])=>n===null||(integer(r[key])!==null&&r[key]>=n))&&
+      (!coverage||observedFor(r,sort)*100>=coverage*r.games)&&
+      (!coverage||metricValue(r,Object.hasOwn(rankingFields,sort)?sort:'killsPerGame')!==null)),sort);
   }
   function listMaps(rows,mode=''){
     const totals=new Map();
@@ -74,16 +106,22 @@
     if(/^\s*[=+\-@\t\r]/.test(text))text="'"+text;
     return '"'+text.replace(/"/g,'""')+'"';
   }
-  function exportCsv(rows,days,map,mode){
+  function exportCsv(rows,days,map,mode,filters={}){
     const headers=['periodDays','mapFilter','modeFilter','name','platform',
       'observedGames','knownFinishes','wins','winRatePct','top10RatePct',
       'killsObserved','kills','killsPerObservedMatch','damageObserved',
       'damage','damagePerObservedMatch','survivalObserved',
-      'avgSurvivalSeconds','averagePlacement'];
+      'avgSurvivalSeconds','averagePlacement','assistsObserved','assists','assistsPerObservedMatch',
+      'knocksObserved','knocks','knocksPerObservedMatch','rankingMetric','rankingMetricObserved',
+      'platformFilter','nameFilter','minimumGames','minimumKillsPerGame','minimumDamagePerGame',
+      'minimumWinRatePct','minimumRankingCoveragePct'];
     const cells=r=>[days,displayMap(map||'All maps'),mode||'All modes',r.name,r.platform,
-      r.games,r.placed,r.wins,r.winRate,r.top10Rate,r.killsObserved,r.kills,
-      r.killsPerGame,r.damageObserved,r.damage,r.damagePerGame,
-      r.survivalObserved,r.averageSurvival,r.averagePlacement];
+      r.games,r.placed,r.observedWins,r.winRate,r.top10Rate,r.killsObserved,r.observedKills,
+      r.killsPerGame,r.damageObserved,r.observedDamage,r.damagePerGame,
+      r.survivalObserved,r.averageSurvival,r.averagePlacement,r.assistsObserved,
+      r.assistsObserved?r.assists:null,r.assistsPerGame,r.knocksObserved,r.knocksObserved?r.knocks:null,r.knocksPerGame,
+      filters.sort||'killsPerGame',observedFor(r,filters.sort||'killsPerGame'),filters.platform||'All',
+      filters.search||'',filters.min??'',filters.minKills??'',filters.minDamage??'',filters.minWinRate??'',filters.minCoverage??''];
     return [headers.map(csvCell).join(','),...rows.map(r=>cells(r).map(csvCell).join(','))].join('\r\n')+'\r\n';
   }
   const choices=[
@@ -93,7 +131,9 @@
     ['killsPerGame','Kills / observed match','decimal'],
     ['damagePerGame','Damage / observed match','decimal'],
     ['averageSurvival','Average survival','duration'],
-    ['averagePlacement','Average placement','decimal']
+    ['averagePlacement','Average placement','decimal'],
+    ['assistsPerGame','Assists / observed match','decimal'],
+    ['knocksPerGame','Knocks / observed match','decimal']
   ];
   function showMetric(field,n){
     if(field==='percent')return pct(n);
@@ -114,14 +154,18 @@
     }
     rerender();
   }
+  function filters(){
+    return {platform:$('clan-board-platform')?.value||'',min:Number($('clan-board-min').value)||3,
+      search:$('clan-board-search').value.trim(),sort:$('clan-board-sort').value,
+      minKills:$('clan-board-min-kills')?.value||'',minDamage:$('clan-board-min-damage')?.value||'',
+      minWinRate:$('clan-board-min-win')?.value||'',minCoverage:$('clan-board-coverage')?.value||'0'};
+  }
   function rerender(){
     if(!stored)return;
     const map=$('clan-board-map').value,mode=$('clan-board-mode').value,
-      min=Math.max(1,Number($('clan-board-min').value)||3),
-      search=$('clan-board-search').value.trim().toLowerCase();
+      settings=filters();
     const groups=aggregate(stored.rows,{map,mode});
-    const sorted=orderRows(groups.filter(r=>r.games>=min&&
-      (!search||r.name.toLowerCase().includes(search))),$('clan-board-sort').value);
+    const sorted=selectRows(groups,settings);
     const observed=groups.reduce((n,r)=>n+r.games,0);
     const withGames=groups.length;
     const kpis=[
@@ -135,7 +179,7 @@
       fmt(value)+'</strong></div>').join('');
     $('clan-board-note').textContent=stored.periodDays+'-day rolling archive · '+
       withGames+' players observed in the selected map/mode · '+sorted.length+
-      ' meet the '+min+'-game minimum. Total distinct matches covers the full '+
+      ' meet all search filters. Rankings use observed values only; the coverage column shows recorded values for the selected ranking metric. The map chart and comparison selectors use the wider map/mode sample. Total distinct matches covers the full '+
       stored.periodDays+'-day window before map/mode filtering. One shared game can '+
       'produce multiple player-match observations. Not lifetime or skill-adjusted rankings.';
     $('clan-board-table').innerHTML=sorted.map((r,i)=>
@@ -143,10 +187,14 @@
       esc(r.key)+'">'+esc(r.name)+'</button><small class="clan-board-platform">'+
       (r.platform==='xbox'?'Xbox':'PlayStation')+'</small></td>'+
       '<td>'+fmt(r.games)+'</td><td>'+fmt(r.placed)+'</td>'+
-      '<td>'+fmt(r.wins)+'</td><td>'+pct(r.winRate)+'</td>'+
+      '<td>'+fmt(r.observedWins)+'</td><td>'+pct(r.winRate)+'</td>'+
       '<td>'+pct(r.top10Rate)+'</td><td>'+fmt(r.killsPerGame,2)+'</td>'+
-      '<td>'+fmt(r.damagePerGame,1)+'</td><td>'+duration(r.averageSurvival)+'</td></tr>'
-    ).join('')||'<tr><td colspan="10" class="empty">No clan players meet these filters. Reduce the minimum games or choose another map, mode or period.</td></tr>';
+      '<td>'+fmt(r.damagePerGame,1)+'</td><td>'+duration(r.averageSurvival)+'</td>'+
+      '<td>'+fmt(r.averagePlacement,2)+'</td><td>'+fmt(r.assistsPerGame,2)+'</td>'+
+      '<td>'+fmt(r.knocksPerGame,2)+'</td><td>'+fmt(r.observedKills)+'</td><td>'+fmt(r.observedDamage,1)+'</td>'+
+      '<td>'+esc(r.latest?new Date(r.latest).toISOString().slice(0,10):'—')+'</td>'+
+      '<td>'+fmt(observedFor(r,settings.sort))+' / '+fmt(r.games)+'</td></tr>'
+    ).join('')||'<tr><td colspan="17" class="empty">No clan players meet these filters. Reduce the thresholds or choose another map, mode or period.</td></tr>';
     const mapList=listMaps(stored.rows,mode);
     const max=Math.max(1,...mapList.map(x=>x.count));
     $('clan-board-map-bars').innerHTML=mapList.slice(0,12).map(x=>
@@ -238,6 +286,13 @@
     for(const id of ['clan-board-map','clan-board-mode','clan-board-sort',
        'clan-board-min','clan-board-search'])$(id).addEventListener(
        id==='clan-board-search'?'input':'change',rerender);
+    for(const id of ['clan-board-platform','clan-board-min-kills','clan-board-min-damage','clan-board-min-win','clan-board-coverage'])
+      $(id)?.addEventListener(id.includes('-min-')?'input':'change',rerender);
+    $('clan-board-clear')?.addEventListener('click',()=>{
+      for(const id of ['clan-board-platform','clan-board-min-kills','clan-board-min-damage','clan-board-min-win'])if($(id))$(id).value='';
+      if($('clan-board-coverage'))$('clan-board-coverage').value='0';
+      rerender();
+    });
     for(const id of ['clan-board-compare-a','clan-board-compare-b'])
       $(id).addEventListener('change',()=>renderCompare());
     $('clan-board-table').addEventListener('click',event=>{
@@ -255,19 +310,16 @@
     $('clan-board-export').addEventListener('click',()=>{
       if(!stored)return;
       const map=$('clan-board-map').value,mode=$('clan-board-mode').value,
-        min=Number($('clan-board-min').value)||3,
-        needle=$('clan-board-search').value.trim().toLowerCase();
-      const selected=orderRows(aggregate(stored.rows,{map,mode}).filter(r=>
-        r.games>=min&&(!needle||r.name.toLowerCase().includes(needle))),
-        $('clan-board-sort').value);
+        settings=filters();
+      const selected=selectRows(aggregate(stored.rows,{map,mode}),settings);
       if(!selected.length)return;
-      const csv=exportCsv(selected,stored.periodDays,map,mode);
+      const csv=exportCsv(selected,stored.periodDays,map,mode,settings);
       const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
       const a=document.createElement('a');a.href=url;
       a.download='pubg-clan-saved-matches-'+stored.periodDays+'d.csv';
       a.click();setTimeout(()=>URL.revokeObjectURL(url),0);
     });
   }
-  return{aggregate,orderRows,listMaps,exportCsv,init,load,render,rerender,
+  return{aggregate,orderRows,selectRows,observedFor,listMaps,exportCsv,init,load,render,rerender,
     duration,pct};
 });
