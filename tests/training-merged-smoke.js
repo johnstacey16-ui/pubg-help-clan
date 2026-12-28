@@ -60,10 +60,10 @@ async function main(){
    assert.equal(entry.status(),200);
    // At mobile widths the sidebar is deliberately off-canvas until opened.
    await page.waitForSelector('#app-toolnav [data-open-panel="panel-clan"]',{state:'attached'});
-   assert.match(await page.title(),/HELP/);
+   assert.match(await page.title(),/^DrBeryl762 — PUBG Field Toolkit/);
    assert.equal(await page.locator('#app-toolnav [data-open-panel]').count(),7);
    assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 2 of 7');
-   assert.match(await page.locator('#site-masthead').textContent(),/HELP CLAN/);
+   assert.match(await page.locator('#site-masthead').textContent(),/DrBeryl762/);
    for(const id of panels){
     await page.evaluate(panel=>{
      const btn=document.querySelector('#app-toolnav [data-open-panel="'+panel+'"]');
@@ -126,7 +126,7 @@ async function main(){
    }
    assert.deepEqual(notFound,[],'Unresolved training assets at '+width+'px');
    assert.deepEqual(errors,[],'JavaScript errors at '+width+'px');
-   console.log('UNIFIED HELP CHROME PASS: '+width+'px; 7 shared tools, root and dashboard navigation');
+   console.log('UNIFIED DrBeryl762 CHROME PASS: '+width+'px; 7 shared tools, root and dashboard navigation');
    await page.close();
   }
  }finally{
