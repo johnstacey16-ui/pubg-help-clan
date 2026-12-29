@@ -214,7 +214,12 @@
   }
   function clanEligible(row) {
     var member=rosterMember(row)||row;
-    return !member.clanExcluded && (member.previousSeasonScan || !(member.botStats?.strikes>=3));
+    return !member.clanExcluded && (member.previousSeasonScan || (!(member.botStats?.strikes>=3) && !weeklyExcluded(member)));
+  }
+  function weeklyExcluded(member){
+    if(window.CommandCentre?.exposure)return window.CommandCentre.exposure(member)>12;
+    const scan=member?.botStats,age=Date.now()-Date.parse(scan?.scannedAt);
+    return !member?.previousSeasonScan&&scan?.status==='scanned'&&scan.percent>12&&age>=-300000&&age<604800000;
   }
   window.ClanEligible=clanEligible;
   function strikeText(count) {
@@ -340,7 +345,8 @@
   function botSummary(player, detailed) {
     if(!player)return '';
     var member=rosterMember(player);
-    var notice=member&&!clanEligible(member)?
+    var notice=member&&weeklyExcluded(member)&&!member.clanExcluded&&!(member.botStats?.strikes>=3)?
+      '<div class="small">Above 12% bots · excluded from weekly clan rankings and awards.</div>':member&&!clanEligible(member)?
       '<div class="small"><strong>3 or more bot strikes. You’re excluded from clan leaderboards for the rest of this season.</strong></div>':'';
     if(!detailed)return notice;
     var warning=lifetimeWarning(player);
@@ -414,6 +420,7 @@
         '<td>'+(p?fmt(p.kills):'—')+'</td><td>'+(p?fmt(p.wins):'—')+
         '</td><td>'+(p?fmt(p.matches):'—')+'</td></tr>';
     }).join('')||'<tr><td colspan="6" class="empty">No players match the chosen filters.</td></tr>';
+    window.CommandCentre?.columns?.(shown.map(memberPlayer));
   }
   function renderModes() {
     if (!data) return;
@@ -711,7 +718,7 @@
     $('season-board-metric-label').textContent=(labels[metric]||metric).toUpperCase();
     var all=(Array.isArray(source?.entries)?source.entries:[])
       .filter(function(r){var active=rosterMember(r)?.clanSeason||seasons[0];
-        return r.seasonId===chosen&&(chosen!==active||clanEligible(r));});
+        return r.seasonId===chosen&&(chosen===active?clanEligible(r):!seasonStrikes(r).some(h=>h.season===chosen&&h.strikes>=3));});
     var ranked=all.filter(function(r){
       return r[metric]!==null&&r[metric]!==undefined&&
         Number.isFinite(Number(r[metric]));
@@ -950,7 +957,7 @@
     var p=findPlayer(name,platform);if(!p)return;
     profilePlatform=p.platform;
     var member=rosterMember(p);
-    if(member)p={...p,clanExcluded:!clanEligible(member),previousSeasonScan:member.previousSeasonScan};
+    if(member)p={...p,clanExcluded:member.clanExcluded,previousSeasonScan:member.previousSeasonScan};
     $('profile-name').dataset.name=p.name;
     $('profile-name').textContent=p.name;
     if(strikeBadge(p))$('profile-name').insertAdjacentHTML('beforeend',strikeBadge(p));

@@ -1,8 +1,9 @@
 'use strict';
-// Browser-only presentation of saved official data and isolated external CSV
+// Shared season scoring plus browser presentation of official data and isolated CSV
 // previews. Never posts imported rows to a database or third-party server.
 (function(){
-  var E=window.ClanAnalytics;
+  const server=typeof module==='object'&&!!module.exports&&typeof window==='undefined';
+  var E=server?require('./clan-analytics'):window.ClanAnalytics;
   if(!E)return;
   var state={data:null,progress:null,progressBusy:false,progressDone:false,
     progressDays:3,progressRequest:0,progressLoadingDays:null,
@@ -340,7 +341,7 @@
   const mad = (a,med)=>median(a.map(v=>Math.abs(v-med)));
   const robustZ = (v,cap,med,madv)=>madv===0?0:(Math.min(v,cap)-med)/(CFG.MAD_K*madv);
   const winsorise = a=>{if(!a.length)return{arr:[],cap:0};const s=[...a].sort((a,b)=>a-b);const cap=s.length<20?s[Math.max(0,s.length-2)]:s[Math.max(0,Math.ceil(s.length*CFG.WINSOR)-1)];return{arr:a.map(v=>Math.min(v,cap)),cap};};
-  const pctRank = (a,val)=>{if(!a.length)return 50;const s=[...a].sort((a,b)=>a-b),i=s.findIndex(v=>v>=val);return i<0?100:Math.round(((i+s.filter(v=>v===val).length/2)/s.length)*100);};
+  const pctRank=(a,val)=>a.length?Math.round(100*(a.filter(v=>v<val).length+a.filter(v=>v===val).length/2)/a.length):50;
   function classifyRole(p,mKPR,mRevR,mAR,refOk){
     if(p.R===0)return{role:"Inactive",roleIcon:"⚪"};
     if(!refOk||p.kPR===null||p.revR===null||p.aggIdx===null||p.t10R===null||!isNum(p.R))return{role:"Insufficient Data",roleIcon:"❔"};
@@ -434,19 +435,19 @@
     }catch{return null;}
   }
   // Compare official member names only, independently of verification or platform changes.
-  function rosterChanges(roster){
+  function rosterChanges(roster,shared){
     if(!roster.entries.length||roster.total!==roster.entries.length)return '';
     try{
       const key='ccc:official-roster:v1';
       const now=roster.entries.map(r=>r.name.toLowerCase()).sort();
       const saved=JSON.parse(localStorage.getItem(key)||'null');
       const same=JSON.stringify(saved?.now)===JSON.stringify(now);
-      const previous=same?saved.previous:saved?.now;
+      const previous=shared?.map(n=>n.toLowerCase())??(same?saved.previous:saved?.now);
       if(!same)localStorage.setItem(key,JSON.stringify({now,previous}));
       if(!Array.isArray(previous))return '';
       const added=now.filter(n=>!previous.includes(n)),absent=previous.filter(n=>!now.includes(n));
       return '<details><summary>New '+added.length+' · Absent '+absent.length+'</summary>'+
-        '<p class="small">Since the last roster change seen on this device. Name changes can appear in both lists.</p>'+
+        '<p class="small">Compared with the previous saved roster. Name changes can appear in both lists.</p>'+
         '<p>New · '+html(added.join(', ')||'—')+'</p><p>Absent · '+html(absent.join(', ')||'—')+'</p></details>';
     }catch{return '';}
   }
@@ -455,7 +456,7 @@
     const base=data.players.filter(p=>members.has(identity(p))).map(p=>{
       const stats=p.seasonModes?.squad||{},R=stats.roundsPlayed;
       const f=E.features({modes:{squad:stats}},'squad');
-      const wBot=exposure(p),before=previousScan(p,wBot);
+      const wBot=exposure(p),before=Object.hasOwn(p,'previousBot')?p.previousBot:previousScan(p,wBot);
       const delta=isNum(before)&&wBot!==null?wBot-before:null;
       const isBotFarmer=flagged(p);
       const banned=p.banHistory?.status==='reported'&&['TemporaryBan','PermanentBan'].includes(p.banHistory.type);
@@ -473,7 +474,9 @@
         t10R:f.top10Rate===null?null:f.top10Rate*100,revR:f.revivePerMatch,aggIdx};
     });
     const model=scoreCohort(base);
-    model.changes=rosterChanges(data.roster);
+    model.changes=server?'':rosterChanges(data.roster,data.priorRoster);
+    model.total=data.roster.total??base.length;
+    model.priorDay=data.priorDay;
     for(const r of model.scored){
       r.tier=r.isBotFarmer?'Bot farmers':!isNum(r.R)?'Pending':r.R===0?'Dead':
         r.wBot===null?'Pending':r.wBot>12?'Watch':r.R<15?'Developing':
@@ -516,7 +519,7 @@
       '<div class="cc-awards-grid">'+podium(model).map(({title,label,format,decrease,waiting,winner:w})=>{
         return '<article class="cc-award"><h3>'+title+'</h3>'+
           (waiting?'Rating pool '+model.count+'/15':w?profile(w.p)+'<p>'+format(w)+' · '+label+'</p><small>'+w.R+' rounds · '+w.roleIcon+' '+w.role+'</small>':
-            decrease?'No decrease across two scans on this device':'No eligible players')+'</article>';
+            decrease?'No decrease across two observed scans':'No eligible players')+'</article>';
       }).join('')+'</div><details><summary>Why players missed out</summary>'+
       model.scored.filter(r=>!r.eligible).map(r=>'<p>'+profile(r.p)+' · '+r.reasons.join(' · ')+'</p>').join('')+'</details><h2>Lifetime awards</h2>';
     box.querySelectorAll('article').forEach(card=>card.style.borderTop='2px solid #ffd60a');
@@ -532,7 +535,7 @@
       '<button type="button" class="secondary" data-group="'+g+'">'+g+' <b>'+rows.filter(r=>matches(r,g)).length+'</b></button>').join('')+
       '</div><p class="small muted">Verified roster · Active includes anyone with rounds. Core needs a rating of 1,000+.'+
       (model.refOk?'':' Ratings pending ('+model.count+'/15 reference players).')+'</p>'+
-      '<details><summary>How groups work</summary><p class="small">Developing · 1–14 rounds. Contributors · 15+ rounds below Core or waiting for ratings. Watch · above 12% bots. Bot farmers · seasonal 🤖 exclusion only. Dead · zero rounds. Pending · missing stats or scan. Review · incomplete metrics or reported ban. Spikes · over 30 percentage points up from below 15% across two observed scans on this device.</p></details>'+
+      '<details><summary>How groups work</summary><p class="small">Developing · 1–14 rounds. Contributors · 15+ rounds below Core or waiting for ratings. Watch · above 12% bots. Bot farmers · seasonal 🤖 exclusion only. Dead · zero rounds. Pending · missing stats or scan. Review · incomplete metrics or reported ban. Spikes · over 30 percentage points up from below 15% across two observed scans.</p></details>'+
       model.changes+'<div data-chart></div><div data-members aria-live="polite"></div>';
     const chart=box.querySelector('[data-chart]'),list=box.querySelector('[data-members]');
     const controls=box.querySelector('[data-group]').parentElement;
@@ -551,6 +554,9 @@
     box.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>choose(b.dataset.group));
     choose('All');
     if(home){
+      const healthLabel=document.createElement('p');
+      healthLabel.textContent='Roster health · '+healthScore(rows,model.total)+' Core or Contributors';
+      box.prepend(healthLabel);
       const link=document.createElement('button');
       link.type='button';link.className='secondary';link.textContent='Clan health & player reports →';
       link.onclick=()=>document.querySelector('[data-page="analysis"]')?.click();
@@ -624,7 +630,7 @@
       const now=sample&&sample.days>=5.999&&sample.days<=9.001?sample:null;
       const prior=now&&b&&a.latestAt===b.latestAt?period(mid,point(b,'previous')):null;
       const change=now?.matches>=3&&prior?.matches>=3?now.kpr-prior.kpr:null;
-      return {...r,now,prior,change,start:mid.at,end:end.at};
+      return {...r,now,prior,change,invalid:!!a.previousAt&&!sample||!!(now&&b?.previousAt&&a.latestAt===b.latestAt&&!prior),start:mid.at,end:end.at};
     });
     const ranked=rows.filter(r=>r.eligible&&isNum(r.change));
     const rank=(r,k)=>1+ranked.filter(other=>other[k].kpr>r[k].kpr).length;
@@ -633,19 +639,22 @@
   }
   const signed=v=>isNum(v)?(v>0?'+':'')+dec(v):'—';
   const spanText=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—';
-  function report(r,rows){
+  function playerMetrics(r,rows){
     const facts=[['Damage / round','dmgPR'],['Kills / round','kPR'],['Win %','winR'],
       ['Top 10 %','t10R'],['Revives / round','revR'],['Kills + assists / round','aggIdx']];
     const metrics=facts.map(([name,k])=>{
       const others=rows.filter(x=>x!==r&&x.eligible).map(x=>x[k]).filter(isNum);
       return {name,value:r[k],pct:others.length>=3&&isNum(r[k])?pctRank(others,r[k]):null};
     });
+    return metrics;
+  }
+  function report(r,metrics){
     const sorted=metrics.filter(m=>m.pct!==null).sort((a,b)=>b.pct-a.pct);
     const insight=sorted.length<2?'More eligible peers needed for a comparison.':
       sorted[0].pct===sorted.at(-1).pct?'Even percentile profile.':
       'Strongest area · '+sorted[0].name+'　Focus area · '+sorted.at(-1).name;
     return '<h3>'+profile(r.p)+' · '+r.roleIcon+' '+r.role+'</h3><p>'+r.tier+' · '+fmt(r.R)+' rounds · Rating '+fmt(r.displayScore)+'</p>'+
-      '<p>'+insight+'</p><p class="small muted">Season Squad TPP · Percentiles against eligible teammates</p>'+
+      '<p class="small">Sample confidence · '+confidence(r)+' (15+ low, 50+ medium, 89+ high)</p><p>'+insight+'</p><p class="small muted">Season Squad TPP · Percentiles against eligible teammates</p>'+
       metrics.map(m=>'<p class="small">'+m.name+' · <strong>'+dec(m.value)+'</strong> '+
         (m.pct===null?'':'<progress max="100" value="'+m.pct+'"></progress> '+m.pct+' / 100')+'</p>').join('')+
       '<h3>All modes · Recent form</h3>'+(r.now?'<p>'+spanText(r.start)+' – '+spanText(r.end)+' · '+r.now.matches+' matches · '+r.now.kills+' kills · '+r.now.wins+' wins</p>'+
@@ -685,7 +694,13 @@
       '<h2>Player report cards</h2><label>Player <select data-report>'+rows.map((r,i)=>'<option value="'+i+'">'+html(r.p.name)+' · '+html(r.p.platform)+'</option>').join('')+'</select></label><div data-card></div>';
     const selector=box.querySelector('[data-report]');
     selector.style.maxWidth='100%';
-    selector.onchange=()=>{box.querySelector('[data-card]').innerHTML=rows.length?report(rows[selector.value],rows):'No verified players yet.';};
+    selector.onchange=()=>{
+      const card=box.querySelector('[data-card]'),r=rows[selector.value];
+      if(!r){card.textContent='No verified players yet.';return;}
+      const metrics=playerMetrics(r,rows);
+      card.innerHTML=report(r,metrics);
+      personal(card,r,metrics);
+    };
     selector.onchange();
   }
   const archiveKey='ccc:season-leaders:v1';
@@ -704,15 +719,15 @@
       localStorage.setItem(archiveKey,JSON.stringify(records.slice(0,365)));
     }catch{ /* History remains optional on devices without persistent storage. */ }
   }
-  function leaderHistory(records){
+  function leaderHistory(records,shared){
     try{
       if(!records.length)return '<p>Waiting for the first eligible award leaders.</p>';
-      return '<label>Observed on this device <select data-snapshot>'+records.map((r,i)=>
+      return '<label>'+(shared?'Shared snapshots':'On this device')+' <select data-snapshot>'+records.map((r,i)=>
         '<option value="'+i+'">'+html(r.season)+' · '+html(date(r.stamp))+'</option>').join('')+
         '</select></label><div data-leaders></div>';
     }catch{return '<p>Device history unavailable.</p>';}
   }
-  function historyPanel(model){
+  function historyPanel(model,shared=null){
     const box=mount('season-records',$('season-podium'));
     if(!box)return;
     let records=[];
@@ -720,9 +735,11 @@
       const saved=JSON.parse(localStorage.getItem(archiveKey)||'[]');
       if(Array.isArray(saved))records=saved.filter(item=>item?.season&&Array.isArray(item.leaders));
     }catch{records=null;}
+    const wasOpen=box.querySelector('details')?.open;
+    if(shared)records=shared;
     box.innerHTML='<details><summary>Season history · Rankings and award leaders</summary>'+
-      '<h3>Observed award leaders</h3><p class="small muted">Latest qualifying snapshot per UTC day on this device, up to 365 snapshots. These are provisional standings. Earlier winners cannot be reconstructed from totals alone.</p>'+
-      leaderHistory(records)+'<h3>Saved season rankings</h3><div data-ranks>Loading saved results…</div></details>';
+      '<h3>Observed award leaders</h3><p class="small muted">One snapshot per UTC day when available, up to 365 snapshots. These are provisional standings. Earlier winners cannot be reconstructed from totals alone.</p>'+
+      leaderHistory(records,shared)+'<h3>Saved season rankings</h3><div data-ranks>Loading saved results…</div></details>';
     const select=box.querySelector('[data-snapshot]');
     if(select){
       select.style.maxWidth='100%';
@@ -760,6 +777,7 @@
         season.onchange=stat.onchange=paint;paint();
       }catch{target.textContent='History unavailable. Close and reopen to retry.';}
     };
+    if(wasOpen)details.open=true;
   }
   let healthRequest=0;
   async function health(model){
@@ -769,14 +787,179 @@
     box.innerHTML='<h2>Clan health</h2><p>Reading saved comparisons…</p>';
     const [a,b]=await Promise.allSettled([interval(7),interval(14)]);
     if(request!==healthRequest)return;
-    paintHealth(box,weeklyRows(model,a.value,b.value),!a.value||!b.value);
+    const rows=weeklyRows(model,a.value,b.value);
+    paintHealth(box,rows,!a.value||!b.value);
+    management(box,model,rows);
+  }
+  function columns(players){
+    const body=$('roster-table'),table=body?.closest('table');
+    if(!table?.tHead)return;
+    const head=table.tHead.rows[0];
+    const fields=['Player','Platform','Status','Kills','Wins','Matches','Season rounds','K/Rd','Bot %','Damage / round','Revives / round'];
+    let panel=$('roster-columns');
+    if(!panel){
+      panel=document.createElement('details');panel.id='roster-columns';
+      let enabled=[1,2,3,4,5,7,8];
+      try{const saved=JSON.parse(localStorage.getItem('ccc:columns'));if(Array.isArray(saved))enabled=saved;}catch{}
+      panel.innerHTML='<summary>Customise roster columns</summary><p class="small">Kills, wins and matches are lifetime totals. Extra performance columns use season Squad TPP.</p>'+
+        fields.slice(1).map((name,i)=>'<label><input type="checkbox" value="'+(i+1)+'" '+(enabled.includes(i+1)?'checked':'')+'> '+name+'　</label>').join('');
+      table.parentElement.before(panel);
+      fields.slice(6).forEach(name=>{const th=document.createElement('th');th.textContent=name;head.append(th);});
+    }
+    for(const [i,tr] of Array.from(body.rows).entries()){
+      if(tr.cells.length===1)continue;
+      const p=players[i],s=p?.seasonModes?.squad;
+      const rate=v=>s?.roundsPlayed>0&&isNum(v)?dec(v/s.roundsPlayed):'—';
+      const bot=p?exposure(p):null;
+      [fmt(s?.roundsPlayed),rate(s?.kills),bot===null?'—':fmt(bot)+'%',rate(s?.damageDealt),rate(s?.revives)]
+        .forEach(v=>tr.insertCell().textContent=v);
+    }
+    const apply=()=>{
+      const selected=[0,...Array.from(panel.querySelectorAll('input:checked'),el=>Number(el.value))];
+      for(const tr of table.rows){
+        if(tr.cells.length===1){tr.cells[0].colSpan=selected.length;continue;}
+        for(const cell of tr.cells)cell.hidden=!selected.includes(cell.cellIndex);
+      }
+      try{localStorage.setItem('ccc:columns',JSON.stringify(selected));}catch{}
+    };
+    panel.onchange=apply;apply();
+  }
+  const confidence=r=>r.R>=89?'High':r.R>=50?'Medium':r.R>=15?'Low':'Insufficient rounds';
+  const difference=(cur,prev)=>isNum(cur)&&isNum(prev)?cur-prev:null;
+  const ratingChange=r=>difference(r.displayScore,r.p.previousStats?.rating);
+  function healthScore(rows,total){
+    return total?Math.round(100*rows.filter(r=>['Core','Contributors'].includes(r.tier)).length/total)+'%':'—';
+  }
+  const daily=()=>historyRead('daily','/api/public-stats?history=daily',d=>Array.isArray(d.snapshots));
+  function copyReport(host,label,content){
+    const button=document.createElement('button');
+    button.className='secondary';button.type='button';button.textContent=label;
+    const safe=content.replaceAll('@','@\u200b').slice(0,1990);
+    button.onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(safe);
+        button.textContent='Copied ✓';
+        setTimeout(()=>button.textContent=label,1800);
+      }catch{
+        let area=host.querySelector('textarea');
+        if(!area){area=document.createElement('textarea');area.readOnly=true;area.rows=8;area.setAttribute('aria-label','Copy this report');host.append(area);}
+        area.value=safe;area.select();
+      }
+    };
+    host.append(button);
+  }
+  function personal(card,r,metrics){
+    const valid=metrics.filter(m=>isNum(m.pct));
+    if(valid.length>=3){
+      const pos=(i,pct)=>{
+        const angle=2*Math.PI*i/valid.length-Math.PI/2;
+        return [175+Math.cos(angle)*pct,135+Math.sin(angle)*pct*.88];
+      };
+      const poly=(value,colour,fill)=>'<polygon points="'+valid.map((m,i)=>pos(i,value??m.pct).join(',')).join(' ')+
+        '" fill="'+fill+'" fill-opacity=".22" stroke="'+colour+'"/>';
+      const labels=valid.map((m,i)=>{
+        const [x,y]=pos(i,126);
+        const name=m.name.replace('Damage','DMG').replace('Kills + assists','K+A').replace(' / round','');
+        return '<text x="'+x+'" y="'+y+'" font-size="11" text-anchor="middle" fill="#c3d5ea">'+html(name)+'</text>';
+      }).join('');
+      const chart=document.createElement('div');chart.className='cc-radar';
+      chart.innerHTML='<svg role="img" aria-label="Player percentile radar against clan midpoint" viewBox="0 0 350 265">'+
+        poly(100,'#46556b','none')+poly(75,'#334050','none')+poly(50,'#ff9f0a','#ff9f0a')+
+        poly(25,'#46556b','none')+poly(null,'#349aff','#349aff')+labels+'</svg><p class="small">🔵 Player percentile · 🟠 Clan midpoint (50)</p>';
+      card.querySelector('h3').after(chart);
+    }
+    const detail=document.createElement('details');
+    detail.innerHTML='<summary>Rating history · '+signed(ratingChange(r))+' since previous snapshot</summary><div></div>';
+    card.append(detail);
+    detail.ontoggle=async()=>{
+      if(!detail.open)return;
+      const target=detail.querySelector('div');
+      target.textContent='Reading shared history…';
+      try{
+        const {snapshots}=await daily();
+        const points=snapshots.map(s=>({stamp:s.stamp,m:s.members.find(m=>identity(m)===identity(r.p)&&m.season===r.p.clanSeason)})).filter(x=>x.m);
+        target.innerHTML=points.map(({stamp,m})=>'<p class="small">'+html(date(stamp))+' · Rating '+fmt(m.rating)+' · '+dec(m.kpr)+' K/Rd · '+fmt(m.rounds)+' rounds</p>').join('')||'No shared observations yet.';
+      }catch{target.textContent='Shared history unavailable.';}
+    };
+    const host=document.createElement('div');card.append(host);
+    copyReport(host,'Copy player report for Discord',[
+      '🎮 **'+r.p.name+' · Squad TPP**',r.tier+' · '+r.role+' · '+fmt(r.R)+' rounds',
+      'Rating '+fmt(r.displayScore)+' ('+signed(ratingChange(r))+') · '+confidence(r)+' sample confidence',
+      ...metrics.map(m=>m.name+' · '+dec(m.value)),
+      r.now?'Recent all modes · '+r.now.matches+' matches · '+r.now.wins+' wins · '+dec(r.now.kpr)+' K/Rd':'Recent form pending',
+      r.eligible?'Eligible for season awards':r.reasons.join(' · ')
+    ].join('\n'));
+  }
+  function management(box,model,rows){
+    const score=healthScore(rows,model.total);
+    const valid=rows.filter(r=>r.eligible);
+    const movers=(get,dir)=>valid.filter(r=>isNum(get(r))&&dir*get(r)>0).sort((a,b)=>dir*(get(b)-get(a))).slice(0,3);
+    const rise=movers(r=>r.change,1),rating=movers(ratingChange,1);
+    const alertGroups=[
+      ['Bot exposure up over 10 points',r=>r.delta>10],
+      ['Above the weekly limit',r=>r.wBot>12],
+      ['Season exclusions',r=>r.isBotFarmer],
+      ['Missing or expired scan',r=>r.wBot===null],
+      ['Season stats missing',r=>!isNum(r.R)],
+      ['Counter or source inconsistency',r=>r.invalid||r.R<r.p.previousStats?.rounds||r.winR>100||r.t10R>100||r.winR>r.t10R],
+      ['Reported bans',r=>r.reasons.includes('Reported ban')],
+      ['K/Rd down over 0.15',r=>r.change<-.15]
+    ];
+    const summary=document.createElement('section');
+    box.querySelector('h2').after(summary);
+    const weekly=rows.filter(r=>r.now);
+    const total=k=>sumRows(weekly,r=>r.now[k]);
+    const sumRows=(list,get)=>list.reduce((n,r)=>n+get(r),0);
+    const reportLines=['📊 **Weekly clan highlights**','Roster health '+score+' · '+valid.length+' eligible for season awards',
+      weekly.length?weekly.length+' tracked players · '+total('matches')+' player matches · '+total('kills')+' kills · '+total('wins')+' player wins (all modes, 6–9 day windows)':'Weekly snapshots pending',
+      ...rise.map(r=>'📈 '+r.p.name+' '+signed(r.change)+' K/Rd'),
+      ...rating.map(r=>'⭐ '+r.p.name+' '+signed(ratingChange(r))+' rating since previous snapshot')];
+    summary.innerHTML='<h3>Roster health · '+score+'</h3><p class="small">Core and Contributors as a share of all '+model.total+' roster slots. Pending data can lower this figure.</p>'+
+      '<h3>Weekly highlights</h3><p>'+reportLines.slice(2).map(html).join('<br>')+'</p><div data-copy></div>'+
+      '<h3>Biggest movers</h3><p class="small">Ratings since '+(model.priorDay?html(date(model.priorDay)):'the previous saved day')+' · K/Rd across weekly periods · bot exposure across distinct scans.</p>'+
+      [['Rating',ratingChange],['Weekly K/Rd',r=>r.change],['Bot percentage points',r=>r.delta]].map(([label,get],i)=>
+        '<details><summary>'+label+'</summary>'+[1,-1].map(dir=>{
+          const list=i===2?rows.filter(r=>isNum(get(r))&&get(r)*dir>0).sort((a,b)=>dir*(get(b)-get(a))).slice(0,3):movers(get,dir);
+          return '<p class="small">'+(dir===1?'Rises':'Falls')+' · '+(list.map(r=>profile(r.p)+' '+signed(get(r))).join(' · ')||'None measured')+'</p>';
+        }).join('')+'</details>').join('')+
+      '<h3>Management alerts</h3>'+alertGroups.map(([label,test])=>{
+        const affected=rows.filter(test);
+        return '<details><summary>'+label+' · '+affected.length+'</summary>'+affected.map(r=>profile(r.p)).join(' · ')+'</details>';
+      }).join('')+
+      '<details><summary>Preview a different weekly bot limit</summary><label>Maximum exposure <input type="range" min="0" max="100" value="12"></label><p data-preview></p><p class="small">Simulation only. Season exclusions and the other award rules remain in force.</p></details>'+
+      '<details><summary>Snapshot notes · Private to this browser</summary><label>Snapshot date (UTC) <input type="date"></label><textarea rows="4" maxlength="1500" aria-label="Roster notes"></textarea><p role="status"></p></details>';
+    const host=summary.querySelector('[data-copy]');
+    copyReport(host,'Copy weekly Discord report',reportLines.join('\n'));
+    copyReport(host,'Copy full Discord report',[...reportLines,'🏆 **Current Squad TPP awards**',
+      ...podium(model).filter(a=>a.winner).map(a=>a.title+' · '+a.winner.p.name+' · '+a.format(a.winner))].join('\n'));
+    const slider=summary.querySelector('input[type=range]');
+    slider.oninput=()=>{
+      const threshold=Number(slider.value);
+      const sim=rows.filter(r=>r.wBot!==null&&r.wBot<=threshold&&r.reasons.every(reason=>reason==='Over 12% bots'));
+      const rounds=sumRows(sim,r=>r.R);
+      summary.querySelector('[data-preview]').textContent=threshold+'% limit · '+sim.length+' eligible vs '+valid.length+' live · '+
+        (rounds?dec(sumRows(sim,r=>r.R*r.wBot)/rounds)+'% round-weighted exposure':'No qualifying players');
+    };
+    slider.oninput();
+    const day=summary.querySelector('input[type=date]'),area=summary.querySelector('textarea'),status=summary.querySelector('[role=status]');
+    day.value=new Date().toISOString().slice(0,10);
+    const key=()=> 'ccc:notes:'+day.value;
+    day.onchange=()=>{try{area.value=localStorage.getItem(key())||'';status.textContent='';}catch{status.textContent='Storage unavailable';}};
+    area.oninput=()=>{try{localStorage.setItem(key(),area.value);status.textContent='Saved on this device';}catch{status.textContent='Could not save notes';}};
+    day.onchange();
   }
   function render(page,data){
     state.data=data;
     if(data?.roster?.entries&&['players','clan','awards','analysis'].includes(page)){
       const model=seasonRows(data);
-      archive(model);
-      if(page==='awards'){seasonAwards(model);historyPanel(model);}
+      if(!data.sharedHistory)archive(model);
+      if(page==='awards'){
+        seasonAwards(model);
+        historyPanel(model);
+        if(data.sharedHistory)daily().then(({snapshots})=>{
+          if(state.data===data)historyPanel(model,snapshots);
+        }).catch(()=>{});
+      }
       else if(page==='analysis')void health(model);
       else summary(model,page==='clan');
     }
@@ -785,6 +968,7 @@
       renderScores();renderProgress();void getProgress(false);
     }else if(page==='data-tools')renderData();
   }
+  if(server){module.exports={seasonRows,podium,flagged,exposure};return;}
   init();
-  window.CommandCentre={render,radar:drawRadar};
+  window.CommandCentre={render,radar:drawRadar,columns,flagged,exposure};
 })();

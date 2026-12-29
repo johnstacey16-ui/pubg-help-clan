@@ -145,14 +145,14 @@ async function leaderboard(db) {
   }
 
   const memberList = await db.from('player_import_queue')
-    .select('gamertag').eq('is_clan_member', true)
+    .select('gamertag,platform,pubg_account_id').eq('is_clan_member', true)
     .eq('status', 'matched').limit(1000);
   if (memberList.error) throw memberList.error;
   const officialNames = (memberList.data || []).map(x => x.gamertag);
   const selectTop = () => officialNames.length
-    ? db.from('players').select('gamertag,platform,total_kills,total_wins,last_checked')
+    ? db.from('players').select('gamertag,platform,pubg_account_id,total_kills,total_wins,last_checked')
       .in('platform', ['xbox','psn']).in('gamertag', officialNames)
-      .order('total_kills', { ascending: false }).limit(10)
+      .order('total_kills', { ascending: false }).limit(1000)
     : Promise.resolve({ data: [], error: null });
   let current = await selectTop();
   if (current.error) throw current.error;
@@ -186,13 +186,16 @@ async function leaderboard(db) {
   }, {});
   const identifiedAwaitingStats = (queue.data || []).filter(row =>
     row.status === 'pending' && Boolean(row.pubg_account_id)).length;
-  const rank = current.data || [];
+  const matched=(current.data||[]).filter(p=>memberList.data.some(m=>
+    m.gamertag===p.gamertag&&(!m.platform||m.platform===p.platform)&&
+    (!m.pubg_account_id||m.pubg_account_id===p.pubg_account_id)));
+  const rank = (await require('../lib/clan-history').eligibleDiscord(db,matched)).slice(0,10);
   const lines = ['🏆 **Official Clan Leaderboard — Lifetime Kills**'];
   lines.push(...(rank.length ? rank.map((p, i) =>
     (i + 1) + '. **' + safeDiscord(p.gamertag) +
     '** (' + (p.platform === 'xbox' ? 'Xbox' : 'PS') + ') — ' +
     (p.total_kills || 0) + ' kills · ' + (p.total_wins || 0) + ' wins'
-  ) : ['No verified players imported yet.']));
+  ) : ['No eligible verified players yet.']));
   lines.push(
     '',
     '📋 **Roster import:** ' + (verified.count || 0) + ' verified · ' +

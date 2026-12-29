@@ -116,6 +116,12 @@ module.exports = async (req, res) => {
     console.error('Season-history maintenance unavailable:',error.message);
     result.seasonHistory={status:'prune_failed'};
   }
+  if(cronAllowed){
+    try{
+      const clan=await require('./public-stats').loadClan(db);
+      result.dailyHistory=clan.sharedHistory?'checked':'unavailable';
+    }catch{result.dailyHistory='unavailable';}
+  }
   const failed = result.status === 'import_failed' &&
     result.dashboard.status === 'post_failed';
   return res.status(failed ? 502 : 200).json(result);

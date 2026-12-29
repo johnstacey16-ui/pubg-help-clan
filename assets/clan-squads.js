@@ -27,7 +27,7 @@
  function rankings(rows,{size=2,map='',mode='',search='',min=3,sort='games'}={}){
   const grouped=new Map(),needle=String(search).trim().toLowerCase();
   for(const r of rows){
-   if(r.members.length!==Number(size)||map&&r.map!==map||mode&&r.mode!==mode||
+   if(r.members.some(m=>globalThis.ClanEligible?.(m)===false)||r.members.length!==Number(size)||map&&r.map!==map||mode&&r.mode!==mode||
     needle&&!r.members.some(m=>m.name.toLowerCase().includes(needle)))continue;
    const key=JSON.stringify(r.members);
    if(!grouped.has(key)){grouped.set(key,{...r});continue;}

@@ -2,7 +2,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { shapeWebStats } = require('../lib/web-stats');
 
-// Public roster view. Only derived season exclusions are cached server-side.
+// Public roster view. Daily observations and season exclusions come from server data.
 // No client inputs select accounts or modify saved PUBG statistics.
 module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
@@ -19,6 +19,20 @@ module.exports = async (req, res) => {
     const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY, {
       auth: { autoRefreshToken: false, persistSession: false }
     });
+    if(req.query?.history==='daily'){
+      const snapshots=await require('../lib/clan-history').read(db);
+      return res.status(200).json({schemaVersion:1,snapshots});
+    }
+    const data=await loadClan(db);
+    return res.status(200).json({...data,rosterRevision:2});
+  } catch (error) {
+    console.error('Web dashboard snapshot error:', error.message);
+    return res.status(503).json({ error: 'Saved PUBG statistics temporarily unavailable' });
+  }
+};
+
+
+async function loadClan(db){
     const [roster, players, details] = await Promise.all([
       db.from('player_import_queue')
         .select('gamertag,is_clan_member,status,platform,pubg_account_id')
@@ -40,9 +54,10 @@ module.exports = async (req, res) => {
     await require('../lib/player-reports').attachPlayerReports(botEntries);
     await require('../lib/clan-strikes').applyClanStrikes(db, botEntries);
     await require('../lib/clan-home').attachSeasonModes(db, botEntries);
-    return res.status(200).json({...data,rosterRevision:2});
-  } catch (error) {
-    console.error('Web dashboard snapshot error:', error.message);
-    return res.status(503).json({ error: 'Saved PUBG statistics temporarily unavailable' });
-  }
-};
+    try{
+      await require('../lib/clan-history').snapshot(db,data);
+      data.sharedHistory=true;
+    }catch{console.warn('Clan history temporarily unavailable');}
+    return data;
+}
+module.exports.loadClan=loadClan;
