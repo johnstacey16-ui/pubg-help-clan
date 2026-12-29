@@ -104,6 +104,8 @@
    (p.updatedAt&&!Number.isNaN(Date.parse(p.updatedAt))?
     new Date(p.updatedAt).toLocaleDateString('en-GB'):'unknown')+
    '. A dash means unavailable, not zero.';
+  const warning=globalThis.ClanLifetimeWarning?.(p);
+  if(warning)el('full-source').textContent+=' '+warning;
   const filtered=FIELDS.filter(f=>(category==='all'||f.group===category)&&
    (!query||(f.label+' '+f.key+' '+f.description).toLowerCase().includes(query)));
   el('full-results').innerHTML=GROUPS.map(group=>{

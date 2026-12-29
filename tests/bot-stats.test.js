@@ -64,7 +64,9 @@ test('clan exclusions last until the saved console season changes', async () => 
     return player;
   }
   season('season.1');
-  assert.ok(!(await scan(2)).clanExcluded);
+  const two=await scan(2);
+  assert.ok(!two.clanExcluded);
+  assert.deepEqual(two.strikeHistory,[{season:'season.1',strikes:2}]);
   assert.ok((await scan(3)).clanExcluded);
   assert.ok((await scan(0)).clanExcluded);
   assert.ok((await scan(undefined)).clanExcluded);
@@ -72,5 +74,13 @@ test('clan exclusions last until the saved console season changes', async () => 
   season('season.2');
   assert.ok((await scan(3)).previousSeasonScan);
   assert.ok(!(await scan(0)).clanExcluded);
-  assert.ok((await scan(3,'2026-12-29T18:00:00Z')).clanExcluded);
+  const next=await scan(3,'2026-12-29T18:00:00Z');
+  assert.ok(next.clanExcluded);
+  assert.deepEqual(next.strikeHistory,[{season:'season.1',strikes:3},{season:'season.2',strikes:3}]);
+  assert.deepEqual((await scan(1,'2026-12-29T20:00:00Z')).strikeHistory,next.strikeHistory);
+  season('season.3');
+  const admin=await scan(300,'2026-12-30T18:00:00Z');
+  assert.ok(admin.clanExcluded);
+  assert.deepEqual(admin.strikeHistory,next.strikeHistory);
+  assert.deepEqual((await scan(undefined)).strikeHistory,next.strikeHistory);
 });

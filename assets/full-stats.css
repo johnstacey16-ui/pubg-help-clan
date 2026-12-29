@@ -18,3 +18,14 @@
 .full-stat-footnote{color:#9fb4c9;font-size:12px;line-height:1.7;margin-top:18px}
 #full-mode-table td:last-child{color:#9db9d3}
 @media(max-width:740px){.full-stat-kpi{padding:12px}.full-stat-kpi strong{font-size:20px}}
+
+.bot-history-warning {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-left: 3px solid #ffbf55;
+  border-radius: 4px;
+  color: #ffe1aa;
+  background: #332919;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
