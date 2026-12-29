@@ -161,13 +161,11 @@ async function run(){
    await page.waitForFunction(()=>document.querySelector('#home-total').textContent==='55');
    assert.equal(requests[2],'fresh');
    const rules=page.locator('#page-clan .home-rules');
-   assert.match(await rules.innerText(),/3 or more exclude you/i);
-   await rules.locator('summary').click();
+   assert.equal(await rules.locator('summary,button,a').count(),0);
    assert.ok(await rules.locator('div').isVisible());
+   assert.match(await rules.innerText(),/above 12%/);
    assert.match(await rules.innerText(),/over 80% bots/);
-   assert.match(await rules.innerText(),/Strikes reset/);
-   await rules.locator('summary').click();
-   assert.ok(await rules.locator('div').isHidden());
+   assert.match(await rules.innerText(),/rest of the season/);
    assert.equal(await page.locator('#home-body tr').count(),55);
    assert.equal(await page.locator('#home-body .bot-strike').count(),3);
    assert.match(await page.locator('#home-period').innerText(),/Season 44/);
