@@ -58,7 +58,7 @@ The two SVGs are original editable design references. Their illustrated numbers 
 | /setup | Admin: save the channel where you run it and create eight permanent dashboard cards |
 | /dashboard setup, refresh, status | Advanced dashboard setup, status and manual refresh |
 | /leaderboard | Rank **official roster** players by saved lifetime kills and progressively import pending names |
-| /roster [page] | View the 55 supplied clan names and import progress |
+| /roster [page] | View the current clan roster and import progress |
 | /clan | Official clan totals and verified member counts |
 | /compare player1 player2 | Compare two Xbox/PSN players using actual saved PUBG statistics |
 | /modes gamertag [mode] | Detailed Solo/Duo/Squad lifetime statistics, including FPP modes |
@@ -79,7 +79,7 @@ The two SVGs are original editable design references. Their illustrated numbers 
 
 ## Official clan vs tracked players
 
-The original 55 supplied names are marked as official clan members in player_import_queue.is_clan_member. Any new user-searched account is tracked and cached, but **not silently promoted to clan membership**. /leaderboard and /clan include only official clan members. /stats, /compare and other player commands work with both groups. Bulk imports focus on official clan names.
+On 29 December 2026 the roster had 34 members (11 Xbox and 23 PlayStation). Read live membership from `player_import_queue.is_clan_member`. Removing a member permanently deletes their queue entry, linked profile, personal stats, caches and sync jobs. Shared match records and private administrative audit entries remain. A later search can create a fresh profile. Any new user-searched account is tracked and cached, but **not silently promoted to clan membership**. /leaderboard and /clan include only official clan members. /stats, /compare and other player commands work with both groups. Bulk imports focus on official clan names.
 
 ## PUBG data and caching
 
@@ -248,7 +248,7 @@ does not imply that opponents are identified as rivals.
 
 ### Expanded saved-player access
 
-All saved Xbox and PlayStation accounts, including people outside the official clan, can use the individual history, match, weapon and teammate views. The 180-day match archive trigger now accepts every saved console player instead of checking clan membership. Official clan totals are deliberately calculated only from the 55-name roster. The private `web_refresh_guard` table and RPC are versioned in `supabase/migrations/` and never accessible to browser-side Supabase credentials.
+All saved Xbox and PlayStation accounts, including people outside the official clan, can use the individual history, match, weapon and teammate views. The 180-day match archive trigger now accepts every saved console player instead of checking clan membership. Official clan totals are deliberately calculated only from the active roster. The private `web_refresh_guard` table and RPC are versioned in `supabase/migrations/` and never accessible to browser-side Supabase credentials.
 
 
 ## Search any console player and refresh from PUBG
@@ -284,7 +284,7 @@ gamertag; it never silently overwrites another console's saved identity.
 Supporting unrelated accounts with identical names is only worth a
 database migration if users actually need it.
 
-**Scope clarification (2026-11-03):** A player's membership in the 55-name official clan is not required for individual profile, history, match, weapon or teammate reads. The only clan-only figures are the official clan overview, roster, mode totals and clan leaderboard. Lifetime PUBG refreshes can be requested through the website with the shared server-side budget.
+**Scope clarification (2026-11-03):** A player's membership in the official clan is not required for individual profile, history, match, weapon or teammate reads. The only clan-only figures are the official clan overview, roster, mode totals and clan leaderboard. Lifetime PUBG refreshes can be requested through the website with the shared server-side budget.
 
 
 ### Console detection update

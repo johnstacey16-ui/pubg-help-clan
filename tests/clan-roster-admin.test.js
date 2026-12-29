@@ -88,14 +88,14 @@ test('verified manager add sends only exact guild actor and interaction to servi
  }]);
  assert.doesNotMatch(reply,/account\.|SUPABASE_SERVICE_KEY|PUBG_API_KEY|<@/);
 });
-test('membership removal keeps player stats and verifies in Discord text',async()=>{
+test('membership removal confirms profile deletion and verifies in Discord text',async()=>{
  const db=fakeDb({response:{
   status:'removed',gamertag:'Former Member',isClanMember:false,
   verification:'matched',platform:'xbox'
  }});
  const reply=await admin.command(db,message('remove','Former Member'));
  assert.match(reply,/Removed/);
- assert.match(reply,/historical statistics were retained/);
+ assert.match(reply,/personal statistics were deleted/);
  assert.equal(db.calls[0][2].p_action,'remove');
 });
 test('status queries are exact-case-insensitive and do not expose account IDs',async()=>{
@@ -129,7 +129,7 @@ test('duplicates, case collisions, absent members and unchanged requests are exp
   ['not_found',/Nothing was removed/],['unchanged',/No changes were made/]
  ])assert.match(admin.formatMutation({status,gamertag:'Player'},'add'),phrase);
 });
-test('migration uses only service role with append-only evidence and preserved stats',()=>{
+test('original migration uses only service role with append-only evidence and preserved stats',()=>{
  const sql=fs.readFileSync(path.join(__dirname,
   '../supabase/migrations/20261107_secure_discord_clan_roster_admin.sql'),'utf8');
  assert.match(sql,/create table if not exists public\.clan_membership_audit/);
@@ -148,4 +148,12 @@ test('migration uses only service role with append-only evidence and preserved s
  assert.match(router,/clanRosterAdmin\.command\(db, body\)/);
  assert.match(router,/body\.data\?\.name === 'clanmanage'/);
  assert.match(router,/flags: 64/);
+});
+test('only explicit departures trigger linked player cleanup',()=>{
+ const sql=fs.readFileSync(path.join(__dirname,
+  '../supabase/migrations/20261229_purge_removed_clan_profiles.sql'),'utf8');
+ assert.match(sql,/after update of is_clan_member or delete/);
+ assert.match(sql,/when \(old.is_clan_member is true\)/);
+ assert.match(sql,/if new.is_clan_member is not false then return null/);
+ assert.match(sql,/delete from public.players where platform = old.platform and pubg_account_id = old.pubg_account_id/);
 });
