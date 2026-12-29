@@ -138,6 +138,14 @@ async function run(){
    assert.equal(await page.locator('#clan-page-select option').count(),20);
    assert.equal(await page.locator('.overview-shortcut').count(),4);
    assert.ok(await page.locator('#page-clan').isVisible());
+   const rules=page.locator('#page-clan .home-rules');
+   assert.match(await rules.innerText(),/3 or more exclude you/i);
+   await rules.locator('summary').click();
+   assert.ok(await rules.locator('div').isVisible());
+   assert.match(await rules.innerText(),/over 80% bots/);
+   assert.match(await rules.innerText(),/Strikes reset/);
+   await rules.locator('summary').click();
+   assert.ok(await rules.locator('div').isHidden());
    assert.equal(await page.locator('#home-body tr').count(),55);
    assert.equal(await page.locator('#home-body .bot-strike').count(),3);
    assert.match(await page.locator('#home-period').innerText(),/Season 44/);

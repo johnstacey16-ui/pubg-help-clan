@@ -49,3 +49,11 @@
  #page-clan th:first-child .player-button {max-width:101px;text-align:left;vertical-align:middle}
  #panel-clan:has(#page-clan:not([hidden])) .clan-shortcuts {display:none}
 }
+
+#page-clan .home-rules {background:#101c30;border-bottom:1px solid #283650;color:#dae3f5;font:14px/1.5 Arial,sans-serif}
+#page-clan .home-rules summary {cursor:pointer;padding:12px clamp(12px,3vw,24px)}
+#page-clan .home-rules summary:focus-visible {outline:2px solid #ffc668;outline-offset:-3px}
+#page-clan .home-rules strong,#page-clan .home-rules summary::marker {color:#ffc668}
+#page-clan .home-rules b {color:#ffaaaa}
+#page-clan .home-rules div {padding:0 clamp(12px,3vw,24px) 14px}
+#page-clan .home-rules p {margin:0 0 5px}
