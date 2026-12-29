@@ -11,6 +11,7 @@ const members=Array.from({length:55},(_,i)=>({
 }));
 const fixture={schemaVersion:1,
  players:members.map((p,i)=>({
+  botStats:i<2?{status:'scanned',percent:22,strikes:1-i,scannedAt:'2026-12-05T18:32:27Z'}:undefined,
   name:p.name,platform:'xbox',kills:200-i,wins:5+i,matches:120,
   kd:1.5,winRate:10,updatedAt:'2026-11-03T20:00:00Z',
   advanced:{damage:18000+i*100,assists:40,revives:15,top10:25},
@@ -180,6 +181,12 @@ async function run(){
     await click(page,tab);
    await click(page,'players');
    assert.equal(await page.locator('#roster-table tr').count(),20);
+   const robot=page.locator('#roster-table .bot-strike');
+   assert.equal(await robot.count(),1);
+   assert.equal(await robot.getAttribute('aria-label'),'PubgClans · 1 bot strike');
+   await robot.click();
+   assert.equal(await page.locator('#profile-name').innerText(),'Member 01 🤖');
+   await page.locator('#profile-close').click();
    await page.locator('#roster-next').click();
    assert.match(await page.locator('#roster-page-label').innerText(),/Page 2 of 3/);
    await click(page,'awards');

@@ -127,7 +127,7 @@
         renderCompare();chooseMatchPlayer(matchName);chooseInsightPlayers();chooseSeasonPlayer();
         window.FullPubgStats?.setPlayers(visiblePlayers());
       }
-      result.innerHTML='<div class="lookup-top"><strong>'+escapeHtml(p.name)+
+      result.innerHTML='<div class="lookup-top"><strong>'+escapeHtml(p.name)+strikeBadge(p)+
         ' · '+(p.platform==='xbox'?'Xbox':'PlayStation')+'</strong><span class="badge '+
         (payload.isClanMember?'verified':'')+'">'+
         (payload.isClanMember?'Official clan':'Other console player')+'</span></div>'+
@@ -206,9 +206,18 @@
       el.style.height=el.dataset.height+'px';
     });
   }
+  function strikeBadge(player) {
+    var count=player?.botStats?.strikes;
+    if(!Number.isSafeInteger(count)||count<1)return '';
+    var label='PubgClans · '+count+' bot strike'+(count===1?'':'s');
+    return '&nbsp;<span class="bot-strike" role="img" aria-label="'+label+'" title="'+label+'">🤖</span>';
+  }
+  window.PubgStrikeBadge=function(row){
+    return row.platform?strikeBadge(findPlayer(row.name,row.platform)):'';
+  };
   function playerLink(p) {
     return '<button class="player-button" type="button" data-profile="' + escapeHtml(p.name) +
-      '" data-profile-platform="'+escapeHtml(p.platform)+'">' + escapeHtml(p.name) + '</button>';
+      '" data-profile-platform="'+escapeHtml(p.platform)+'">' + escapeHtml(p.name) + strikeBadge(p) + '</button>';
   }
   function renderOverview() {
     $('kills').textContent = fmt(data.totals.kills);
@@ -788,8 +797,8 @@
       ['Longest kill (m)','longestKill']
     ];
     $('compare-output').innerHTML=
-      '<div class="compare-grid"><strong>'+escapeHtml(a.name+' · '+(a.platform==='xbox'?'Xbox':'PlayStation'))+
-        '</strong><span>VS</span><strong>'+escapeHtml(b.name+' · '+(b.platform==='xbox'?'Xbox':'PlayStation'))+'</strong></div>'+
+      '<div class="compare-grid"><strong>'+escapeHtml(a.name)+strikeBadge(a)+escapeHtml(' · '+(a.platform==='xbox'?'Xbox':'PlayStation'))+
+        '</strong><span>VS</span><strong>'+escapeHtml(b.name)+strikeBadge(b)+escapeHtml(' · '+(b.platform==='xbox'?'Xbox':'PlayStation'))+'</strong></div>'+
       rows.map(function(row){
         var av=compareValue(a,row[1],mode),bv=compareValue(b,row[1],mode);
         var decimal=['kd','winRate','longestKill'].includes(row[1]);
@@ -832,7 +841,7 @@
         {headers:{Accept:'application/json'}});
       if(!response.ok)throw Error('History API returned HTTP '+response.status);
       var result=await response.json();
-      if(id!==profileRequest || $('profile-name').textContent!==name||
+      if(id!==profileRequest || $('profile-name').dataset.name!==name||
         profilePlatform!==platform)return;
       var points=Array.isArray(result.points)?result.points:[];
       if(points.length<2) {
@@ -859,7 +868,9 @@
   function openProfile(name, fromLink, platform='auto') {
     var p=findPlayer(name,platform);if(!p)return;
     profilePlatform=p.platform;
+    $('profile-name').dataset.name=p.name;
     $('profile-name').textContent=p.name;
+    if(strikeBadge(p))$('profile-name').insertAdjacentHTML('beforeend',strikeBadge(p));
     $('profile-console').textContent=p.platform==='xbox'?'Xbox':'PlayStation';
     $('profile-body').innerHTML = '<div class="profile-stats">' +
       [['KILLS',p.kills],['WINS',p.wins],['MATCHES',p.matches]].map(function (r) {
@@ -965,7 +976,7 @@
     if(location.hash.startsWith('#player/')) history.replaceState(null,'',current==='overview'?'/dashboard/':'/dashboard/#'+current);
   });
   $('share-profile').addEventListener('click',async function(){
-    var name=$('profile-name').textContent;
+    var name=$('profile-name').dataset.name;
     var player=findPlayer(name,profilePlatform||'auto');
     if(!player)return;
     var url=location.origin+'/dashboard/#player/'+player.platform+'/'+encodeURIComponent(name);

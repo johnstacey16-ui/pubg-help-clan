@@ -84,7 +84,7 @@
   $('clan-record-table').innerHTML=chosen.leaders.map(r=>
    '<tr><td>'+fmt(r.rank)+'</td>'+
    '<td><button type="button" class="player-button" data-profile="'+
-   esc(r.name)+'">'+esc(r.name)+'</button><small class="clan-record-platform">'+
+   esc(r.name)+'">'+esc(r.name)+(window.PubgStrikeBadge?.(r)||'')+'</button><small class="clan-record-platform">'+
    (r.platform==='xbox'?'Xbox':'PlayStation')+'</small></td>'+
    '<td><strong>'+esc(value(r.value,chosen.unit))+'</strong></td>'+
    '<td>'+esc(displayMap(r.map))+'</td><td>'+esc(r.mode)+'</td>'+

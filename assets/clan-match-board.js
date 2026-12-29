@@ -184,7 +184,7 @@
       'produce multiple player-match observations. Not lifetime or skill-adjusted rankings.';
     $('clan-board-table').innerHTML=sorted.map((r,i)=>
       '<tr><td>'+String(i+1)+'</td><td><button type="button" class="player-button" data-clan-compare="'+
-      esc(r.key)+'">'+esc(r.name)+'</button><small class="clan-board-platform">'+
+      esc(r.key)+'">'+esc(r.name)+(window.PubgStrikeBadge?.(r)||'')+'</button><small class="clan-board-platform">'+
       (r.platform==='xbox'?'Xbox':'PlayStation')+'</small></td>'+
       '<td>'+fmt(r.games)+'</td><td>'+fmt(r.placed)+'</td>'+
       '<td>'+fmt(r.observedWins)+'</td><td>'+pct(r.winRate)+'</td>'+
