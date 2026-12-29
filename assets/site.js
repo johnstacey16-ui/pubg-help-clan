@@ -131,7 +131,7 @@
         ' · '+(p.platform==='xbox'?'Xbox':'PlayStation')+'</strong><span class="badge '+
         (payload.isClanMember?'verified':'')+'">'+
         (payload.isClanMember?'Official clan':'Other console player')+'</span></div>'+
-        '<div class="lookup-stats"><span><strong>'+fmt(p.kills)+'</strong> kills</span>'+
+        banSummary(p,true)+'<div class="lookup-stats"><span><strong>'+fmt(p.kills)+'</strong> kills</span>'+
         '<span><strong>'+fmt(p.wins)+'</strong> wins</span>'+
         '<span><strong>'+fmt(p.matches)+'</strong> matches</span></div>'+
         '<p class="small muted">Saved PUBG update: '+escapeHtml(dateText(p.updatedAt))+
@@ -297,6 +297,23 @@
       ).join(' · ')+'. Scan records do not identify individual matches.';
   }
   window.ClanLifetimeWarning=lifetimeWarning;
+  function banSummary(player, detailed) {
+    var report=player?.banHistory;
+    if(!report)return '';
+    var label='Unavailable';
+    if(report.status==='untracked')label='No matching record';
+    if(report.status==='reported'){
+      if(report.type==='Innocent')label='No ban reported';
+      if(report.type==='TemporaryBan')label='Temporary ban';
+      if(report.type==='PermanentBan')label='Permanent ban';
+    }
+    var flagged=label==='Temporary ban'||label==='Permanent ban';
+    if(!flagged&&!detailed)return '';
+    if(flagged)label+=' · '+fmt(report.days)+(report.days===1?' day':' days')+' reported';
+    return '<div class="ban-history small '+(flagged?'ban-record':'muted')+'">'+
+      '<strong>Ban history</strong> · '+escapeHtml(label)+
+      (flagged&&detailed?'<br>Dates and current ban status are unavailable.':'')+'</div>';
+  }
   function botSummary(player, detailed) {
     if(!player)return '';
     var member=rosterMember(player);
@@ -368,7 +385,7 @@
         '" data-favourite="'+escapeHtml(r.name)+'" aria-pressed="'+fav+
         '" aria-label="'+(fav?'Remove favourite: ':'Save favourite: ')+escapeHtml(r.name)+
         '" title="'+(fav?'Remove favourite':'Save favourite')+'">'+(fav?'★':'☆')+'</button> '+
-        (p?playerLink(p):'<strong>'+escapeHtml(r.name)+'</strong>')+botSummary(p,false)+
+        (p?playerLink(p):'<strong>'+escapeHtml(r.name)+'</strong>')+botSummary(p,false)+banSummary(p,false)+
         '</td><td>'+(r.platform==='xbox'?'Xbox':r.platform==='psn'?'PlayStation':'—')+
         '</td><td><span class="badge '+escapeHtml(st)+'">'+escapeHtml(label)+'</span></td>'+
         '<td>'+(p?fmt(p.kills):'—')+'</td><td>'+(p?fmt(p.wins):'—')+
@@ -919,7 +936,7 @@
       [['KILLS',p.kills],['WINS',p.wins],['MATCHES',p.matches]].map(function (r) {
         return '<div class="profile-stat"><small>'+r[0]+'</small><strong>'+fmt(r[1])+'</strong></div>';
       }).join('') + '</div><p><span class="badge verified">' + dec(p.kd) + ' kills/match</span> <span class="badge">' +
-      dec(p.winRate) + '% win rate</span></p>'+botSummary(p,true)+'<h3>Lifetime game mode details</h3>' +
+      dec(p.winRate) + '% win rate</span></p>'+botSummary(p,true)+banSummary(p,true)+'<h3>Lifetime game mode details</h3>' +
       (data.modeOrder.map(function (m) {
         var s=p.modes[m];
         if(!s||!s.roundsPlayed)return'';

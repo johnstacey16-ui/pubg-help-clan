@@ -11,6 +11,7 @@ const members=Array.from({length:55},(_,i)=>({
 }));
 const fixture={schemaVersion:1,
  players:members.map((p,i)=>({
+  banHistory:i===0?{status:'reported',type:'TemporaryBan',days:3}:{status:'reported',type:'Innocent',days:0},
   strikeHistory:i===0?[{season:'division.bro.official.console-42',strikes:3}]:[],
   botStats:i<3?{status:'scanned',percent:22,strikes:[1,0,3][i],scannedAt:'2026-12-05T18:32:27Z'}:undefined,
   name:p.name,platform:'xbox',kills:200-i,wins:5+i,matches:120,
@@ -189,7 +190,9 @@ async function run(){
    assert.match(await page.locator('#roster-table').innerText(),/excluded from clan leaderboards for the rest of this season/);
    assert.equal(await robot.count(),1);
    assert.equal(await robot.getAttribute('aria-label'),'1 bot strike');
+   assert.equal(await page.locator('#roster-table .ban-history').count(),1);
    await robot.click();
+   assert.match(await page.locator('#profile-body .ban-history').innerText(),/Temporary ban · 3 days reported/);
    assert.equal(await page.locator('#profile-name').innerText(),'Member 01 🤖');
    assert.match(await page.locator('#profile-body .bot-history-warning').innerText(),/Season 42 .3 strikes/);
    await page.locator('#profile-close').click();

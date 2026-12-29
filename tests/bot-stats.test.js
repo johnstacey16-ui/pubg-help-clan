@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createBotReader } = require('../lib/bot-stats');
+const { createBotReader } = require('../lib/player-reports');
 const env = { PUBGCLANS_USERNAME: 'test', PUBGCLANS_PASSWORD: 'demo' };
 const entry = i => ({ id: 'account.' + i, player: {} });
 const row = { player_id:'account.0', bot_strikes:3, bot_percent:0, last_bot_scan:null };

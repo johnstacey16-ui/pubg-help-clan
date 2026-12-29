@@ -29,3 +29,6 @@
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
+
+.ban-history { margin: 6px 0; white-space: normal; line-height: 1.45; }
+.ban-history.ban-record { color: #ffca85; }

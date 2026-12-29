@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
       players: players.data || [],
       details: details.data || []
     });
-    await require('../lib/bot-stats').attachBotStats(botEntries);
+    await require('../lib/player-reports').attachPlayerReports(botEntries);
     await require('../lib/clan-strikes').applyClanStrikes(db, botEntries);
     return res.status(200).json(data);
   } catch (error) {

@@ -658,3 +658,7 @@ Set server-only Vercel variables `PUBGCLANS_USERNAME` and `PUBGCLANS_PASSWORD` t
 Roster snapshots use the existing CDN cache. Each warm function also shares concurrent requests and caches scan results for 15 minutes (one minute on errors). Upstream failures leave regular PUBG stats available.
 
 For verified roster accounts the strike cache keeps one peak per saved console season, including positive counts below three. Old single-season records are read in place. The season is when the dashboard observed a scan, not a verified date for any match. Reports with no scan timestamp and administrative codes of 300 or higher do not establish bot-match history. Counts are never summed across scans or seasons. A peak of three or more in any one season triggers the lifetime context notice. Missing historical scans cannot be reconstructed from aggregate PUBG stats.
+
+### Ban history
+
+The same server-only credentials enable /api/getbanhistory. Verified roster and exact saved player lookups use account IDs in batches of up to 100, sharing the same request limits per batch and cache durations as bot scans. The two reports load independently in parallel. Profiles distinguish a reported Innocent result from missing or unavailable records. Only positive ban reports appear on roster rows. The feed supplies a type and day count, with no dates, reason or current enforcement status. Ban history has no effect on clan rankings or bot strikes.
