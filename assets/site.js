@@ -216,15 +216,37 @@
     return !member.clanExcluded && (member.previousSeasonScan || !(member.botStats?.strikes>=3));
   }
   window.ClanEligible=clanEligible;
+  function strikeText(count) {
+    if(!Number.isSafeInteger(count)||count<1)return '';
+    if(count>=300)return 'Admin exclusion';
+    return '🤖 '+count+(count===1?' strike':' strikes');
+  }
+  function seasonStrikeText(count) {
+    return strikeText(count)+(count>=3?' · Excluded that season':'');
+  }
+  function seasonMark(player,id) {
+    var text=seasonStrikeText(seasonStrikes(player).find(row=>row.season===id)?.strikes);
+    return text?' '+text:'';
+  }
   function strikeBadge(player) {
     if(!player)return "";
     var member=rosterMember(player);
     if(member?.previousSeasonScan||player?.previousSeasonScan)return '';
-    var count=player?.botStats?.strikes;
-    if((member?.clanExcluded||player?.clanExcluded) && !(count>=3))count=3;
-    if(!Number.isSafeInteger(count)||count<1)return '';
-    var label=count>=3?'3+ bot strikes · Excluded from clan leaderboards for the rest of this season':count+' bot strike'+(count===1?'':'s');
-    return '&nbsp;<span class="bot-strike" role="img" aria-label="'+label+'" title="'+label+'">🤖</span>';
+    var count=player.botStats?.strikes??member?.botStats?.strikes;
+    var held=member?.clanExcluded||player.clanExcluded;
+    if(held && !(count>=3)){
+      var season=member?.clanSeason||player.clanSeason;
+      count=seasonStrikes(player).find(row=>row.season===season&&row.strikes>=3)?.strikes;
+    }
+    var text=strikeText(count)||(held?'🤖 3+ strikes':'');
+    if(!text)return '';
+    var label=text.replace('🤖 ','').replace(' strike',' bot strike');
+    var excluded=held||count>=3;
+    if(excluded){
+      label+=' · Excluded from clan leaderboards for the rest of this season';
+      text+=' <span class="strike-excluded">· Excluded</span>';
+    }
+    return '&nbsp;<span class="bot-strike" role="img" aria-label="'+label+'" title="'+label+'">'+text+'</span>';
   }
   window.PubgStrikeBadge=function(row){
     return row.platform?strikeBadge(rosterMember(row)):'';
@@ -293,7 +315,7 @@
     if(!history.some(row=>row.strikes>=3))return '';
     return '⚠ Lifetime stats may include results from bot-heavy or casual squad games. '+
       'Highest strike counts observed by season · '+history.map(row=>
-        '🤖 '+seasonLabel(row.season)+' ('+row.strikes+(row.strikes===1?' strike':' strikes')+')'
+        seasonLabel(row.season)+' ('+seasonStrikeText(row.strikes)+')'
       ).join(' · ')+'. Scan records do not identify individual matches.';
   }
   window.ClanLifetimeWarning=lifetimeWarning;
@@ -597,7 +619,7 @@
     var select=$('season-history-season');
     var previous=select.value;
     select.innerHTML=seasons.map(function(id){
-      return '<option value="'+escapeHtml(id)+'">'+escapeHtml(seasonLabel(id))+(marks.has(id)?' 🤖':'')+'</option>';
+      return '<option value="'+escapeHtml(id)+'">'+escapeHtml(seasonLabel(id))+(marks.has(id)?' '+seasonStrikeText(marks.get(id)):'')+'</option>';
     }).join('');
     var selected=seasons.includes(previous)?previous:
       (seasons.includes(source?.seasonId)?source.seasonId:seasons[0]);
@@ -616,7 +638,7 @@
     var note=$('season-history-note'),plot=$('season-history-chart');
     var summary=$('season-history-summary');
     var countLabel=marks.get(selected);
-    var strikeInfo=countLabel?'<div class="history-number"><strong>🤖 '+fmt(countLabel)+
+    var strikeInfo=countLabel?'<div class="history-number"><strong>'+seasonStrikeText(countLabel)+
       '</strong><small>Peak strikes observed this season</small></div>':'';
     summary.innerHTML=strikeInfo;
     if(!history.length) {
@@ -705,7 +727,7 @@
     $('season-board-table').innerHTML=ranked.map(function(r,i){
       return '<tr><td>'+(i+1)+'</td><td><strong>'+escapeHtml(r.name)+
         (chosen===(rosterMember(r)?.clanSeason||seasons[0])?window.PubgStrikeBadge(r):
-          seasonStrikes(r).some(row=>row.season===chosen)?' 🤖':'')+
+          seasonMark(r,chosen))+
         '</strong></td><td>'+(r.platform==='xbox'?'Xbox':'PlayStation')+
         '</td><td><strong class="mint">'+seasonNumber(r[metric])+
         '</strong></td><td>'+(kind==='ranked'?
@@ -761,7 +783,7 @@
       if(request!==seasonRequest||seasonName!==choice||type!==$('season-type').value)return;
       $('season-note').textContent=(payload.note||'Saved PUBG season data')+
         (payload.seasonId?' · '+seasonLabel(payload.seasonId):'')+
-        (seasonStrikes(p).some(row=>row.season===payload.seasonId)?' 🤖':'')+
+        seasonMark(p,payload.seasonId)+
         (payload.savedAt?' · Saved '+dateText(payload.savedAt):'');
       seasonHistory=payload;
       renderSeasonHistory();

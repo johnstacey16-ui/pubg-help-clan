@@ -56,3 +56,19 @@
   .hero-actions>*{flex:1 1 145px;min-width:0;text-align:center}
 }
 @media(max-width:380px){.overview-shortcut-grid{grid-template-columns:1fr}.overview-shortcut{min-height:116px}}
+
+.bot-strike {
+  display:inline-block;
+  max-width:100%;
+  vertical-align:middle;
+  white-space:normal;
+  font:600 12px/1.45 Arial,sans-serif;
+  text-transform:none;
+  letter-spacing:normal;
+  color:#ffd087;
+}
+.bot-strike .strike-excluded {
+  color:#ff9696;
+  font-weight:800;
+  white-space:nowrap;
+}
