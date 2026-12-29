@@ -149,7 +149,7 @@ test('/intel gives useful deep links and no database or PUBG operations',()=>{
 });
 test('new registered slash options remain bounded and preserve existing commands',()=>{
  assert.equal(commands.length,21);
- assert.match(VERSION,/v8-saved-intel/);
+ assert.match(VERSION,/v9-saved-intel-roster-purge/);
  for(const name of ['form','rivals','clanmatches','intel']){
   const item=commands.find(c=>c.name===name);
   assert.ok(item,name+' must be registered');
