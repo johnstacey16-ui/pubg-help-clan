@@ -599,15 +599,27 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <details class="home-rules">
           <summary><strong>🤖 Bot Rules &amp; Leaderboard Eligibility</strong></summary>
           <div>
-            <p>Our bot monitoring system uses data from the official PUBG API.</p>
-            <p><strong>Which matches count?</strong><br>Each week we check your last 20 matches. Only third-person (TPP) Squad matches count. We ignore Solo, Duo and all FPP matches.</p>
-            <p><strong>Weekly exclusion · Resets each week</strong><br>If your average bot percentage across qualifying matches is <b>above 12%</b>, you miss out on clan leaderboards and awards for that week, even with no strikes. The next weekly scan checks your average again.</p>
-            <p><strong>Seasonal strikes · Reset when a new season starts</strong></p>
-            <p><strong>1 strike</strong> per weekly scan if one or more non-casual TPP Squad matches contain over 80% bots. Multiple qualifying matches in the same scan still count as one strike.</p>
-            <p><strong>1 or 2 strikes</strong> are warnings. They carry over from week to week.</p>
-            <p><strong>Casual TPP Squad</strong> gives you 3 strikes immediately when the scan detects even one match.</p>
-            <p><strong>3 or more strikes</strong> means you get the 🤖 icon and lose eligibility for clan leaderboards and awards <b>for the rest of the season</b>, even if your weekly average drops to 12% or below.</p>
-            <p>You stay on the clan roster during either exclusion.</p>
+            <p>Our bot monitoring system uses data provided by the official PUBG API.</p>
+            <p><strong>Which matches count?</strong></p>
+            <ul>
+              <li>We check your last 20 matches each week.</li>
+              <li>Only third-person (TPP) Squad matches count. We ignore Solo, Duo and all FPP matches.</li>
+            </ul>
+            <p><strong>Weekly bot percentage · Resets each week</strong></p>
+            <ul>
+              <li>We average the bot percentages across qualifying matches.</li>
+              <li>An average <b>above 12%</b> excludes you from leaderboards and awards for that week, even if you have no strikes.</li>
+              <li>This exclusion resets each week. The weekly reset leaves your strikes in place.</li>
+            </ul>
+            <p><strong>Seasonal bot strikes · Reset when a new season starts</strong></p>
+            <ul>
+              <li><strong>1 strike</strong> — You get one strike if the weekly scan finds one or more non-casual TPP Squad matches with over 80% bots.</li>
+              <li><strong>2 strikes</strong> — You get a second strike if another weekly scan finds the same issue. The first two strikes are warnings.</li>
+              <li><strong>3 or more strikes</strong> — The 🤖 icon appears beside your name. You lose eligibility for leaderboards and awards <b>for the rest of the season</b>, even if your weekly average falls to 12% or below.</li>
+              <li><strong>Casual TPP Squad</strong> — A single match gives you 3 strikes immediately when detected.</li>
+            </ul>
+            <p><strong>Clan membership</strong></p>
+            <p>You stay visible on the clan roster during both weekly and seasonal exclusions.</p>
           </div>
         </details>
         <div class="home-controls">
