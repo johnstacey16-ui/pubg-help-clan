@@ -35,6 +35,7 @@ module.exports = async (req, res) => {
     });
     await require('../lib/player-reports').attachPlayerReports(botEntries);
     await require('../lib/clan-strikes').applyClanStrikes(db, botEntries);
+    await require('../lib/clan-home').attachSeasonModes(db, botEntries);
     return res.status(200).json(data);
   } catch (error) {
     console.error('Web dashboard snapshot error:', error.message);

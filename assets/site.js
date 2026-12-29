@@ -151,7 +151,7 @@
   }
 
   function go(page, preserveHash) {
-    if (['overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'].indexOf(page) === -1) return;
+    if (['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'].indexOf(page) === -1) return;
     current = page;
     document.querySelectorAll('.page').forEach(function (el) { el.hidden = el.id !== 'page-' + page; });
     document.querySelectorAll('[data-page]').forEach(function (el) {
@@ -164,7 +164,7 @@
     document.querySelectorAll('.clan-nav-group').forEach(function(group){
       group.classList.toggle('has-active',!!group.querySelector('.nav-link.active'));
     });
-    $('crumb').textContent = {overview:'Overview',leaderboard:'Leaderboards',players:'Player roster',modes:'Game modes','full-stats':'Complete player stats',compare:'Compare',matches:'Match intelligence',weapons:'Weapon mastery',season:'Season & ranked',teammates:'Teammate insights',awards:'Clan awards',analysis:'Deep analysis','data-tools':'Data workbench',help:'Analytics guide',survival:'Survival mastery',sources:'PUBG data library',global:'Official regional ranks',health:'Data health',roadmap:'Roadmap'}[page];
+    $('crumb').textContent = {clan:'Clan home',overview:'Overview',leaderboard:'Leaderboards',players:'Player roster',modes:'Game modes','full-stats':'Complete player stats',compare:'Compare',matches:'Match intelligence',weapons:'Weapon mastery',season:'Season & ranked',teammates:'Teammate insights',awards:'Clan awards',analysis:'Deep analysis','data-tools':'Data workbench',help:'Analytics guide',survival:'Survival mastery',sources:'PUBG data library',global:'Official regional ranks',health:'Data health',roadmap:'Roadmap'}[page];
     // The dashboard is lazy-loaded inside the shared HELP toolkit. It can
     // finish booting after a user has already returned to another tool.
     // Never hijack a toolkit tool URL or its scroll position in that case.
@@ -173,7 +173,7 @@
       clanPanel.classList.contains('active');
     try {
       if(!preserveHash&&isActiveClan)
-        history.replaceState(null,'',page==='overview'?'/dashboard/':'/dashboard/#'+page);
+        history.replaceState(null,'',page==='clan'?'/dashboard/':'/dashboard/#'+page);
     } catch (e) {}
     if(isActiveClan)window.scrollTo(0,0);
     if(page==='matches'){
@@ -975,6 +975,7 @@
       var result=await r.json();
       if(!result || result.schemaVersion!==1 || !Array.isArray(result.players))throw Error('Unsupported response');
       data=result;
+      window.ClanHome?.update(data,playerLink,escapeHtml);
       renderOverview();renderLeaderboard();renderRoster();renderModes();renderCompare();chooseMatchPlayer(matchName);
       chooseInsightPlayers();chooseSeasonPlayer();
       if(current==='weapons'||current==='teammates')loadInsight(current);
@@ -1033,7 +1034,7 @@
   $('profile-close').addEventListener('click',function () { $('profile').close(); });
   $('profile').addEventListener('close',function(){
     profileRequest++;
-    if(location.hash.startsWith('#player/')) history.replaceState(null,'',current==='overview'?'/dashboard/':'/dashboard/#'+current);
+    if(location.hash.startsWith('#player/')) history.replaceState(null,'',current==='clan'?'/dashboard/':'/dashboard/#'+current);
   });
   $('share-profile').addEventListener('click',async function(){
     var name=$('profile-name').dataset.name;
@@ -1147,7 +1148,7 @@
       } else sharedName=decodeURIComponent(path);
     }catch(error){}
   }
-  go(sharedName?'overview':matchSharedName?'matches':(['overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'].includes(hash)?hash:'overview'),Boolean(sharedName||matchSharedName));
+  go(sharedName?'overview':matchSharedName?'matches':(['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'].includes(hash)?hash:'clan'),Boolean(sharedName||matchSharedName));
   reload().then(async function(){
     if(matchSharedName){
       var linked=findPlayer(matchSharedName);
