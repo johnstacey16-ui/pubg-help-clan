@@ -140,7 +140,8 @@
       else button.removeAttribute('aria-current');
     });
     const button = navButtons.find(item=>item.dataset.openPanel===id);
-    title.textContent = button ? button.querySelector('.nav-tool-name').textContent.trim() : '';
+    const label=button?.querySelector('.nav-tool-name');
+    title.textContent = label ? (window.HelpLanguage?.english(label)||label.textContent).trim() : '';
     const currentIndex = panelIds.indexOf(id)+1;
     index.innerHTML = String(currentIndex).padStart(2,'0')+' <i>/</i> '+String(toolCount).padStart(2,'0');
     index.setAttribute('aria-label','Tool '+currentIndex+' of '+toolCount);

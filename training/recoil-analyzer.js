@@ -48,7 +48,7 @@ function drawSimulation(){
  // Reference bounds use the unmodified curve, so gear changes do not zoom away their benefit.
  const scale=Math.min((W-90)/(bounds.horizontal*2),(H-80)/bounds.vertical),origin={x:W/2,y:H-40};
  ctx.strokeStyle='#e8f4f8';ctx.beginPath();ctx.moveTo(origin.x-9,origin.y);ctx.lineTo(origin.x+9,origin.y);ctx.moveTo(origin.x,origin.y-9);ctx.lineTo(origin.x,origin.y+9);ctx.stroke();
- ctx.fillStyle='#c2d4dc';ctx.font='14px system-ui';ctx.textAlign='left';ctx.fillText('Recoil climb ↑ · common reference scale',18,25);
+ ctx.fillStyle='#c2d4dc';ctx.font='14px system-ui';ctx.textAlign='left';const caption='Recoil climb ↑ · common reference scale';ctx.fillText(window.HelpLanguage?.translate(caption)??caption,18,25);
  for(const spray of [...sprays,...(active?[active]:[])]){
   const points=spray.points.slice(0,spray.visible);ctx.strokeStyle=spray.color;ctx.fillStyle=spray.color;ctx.lineWidth=2;ctx.beginPath();
   points.forEach((p,i)=>{const x=origin.x+p.x*scale,y=origin.y-p.y*scale;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();
@@ -128,6 +128,7 @@ get('rc_class').addEventListener('change',()=>{
 for(const id of ['rc_weapon','rc_stance','rc_shots','rc_rate']){get(id).addEventListener('change',update);get(id).addEventListener('input',update);}
 get('rc_fire').addEventListener('click',fire);get('rc_reset').addEventListener('click',reset);
 get('rc_animate').addEventListener('change',()=>{if(active)reset();});
+window.addEventListener('help:language',()=>{if(panel.classList.contains('active'))drawSimulation();});
 window.addEventListener('resize',()=>{if(panel.classList.contains('active')){drawCurve();drawSimulation();}},{passive:true});
 new MutationObserver(()=>{if(!panel.classList.contains('active'))reset();else{drawCurve();drawSimulation();}}).observe(panel,{attributes:true,attributeFilter:['class']});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});

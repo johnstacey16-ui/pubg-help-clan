@@ -274,6 +274,40 @@ async function run(){
 
    await page.waitForFunction(()=>document.getElementById('survival-data')
     .textContent.includes('14,000'));
+   const languages=page.locator('.help-languages');
+   assert.deepEqual(await languages.locator('button').allTextContents(),['English','廣東話','普通话']);
+   const switchTo=lang=>languages.locator('[lang="'+lang+'"]').click({timeout:5000});
+   await switchTo('yue-Hant');
+   assert.match(await page.locator('#home-rules-title').textContent(),/機械人規則同上榜資格/);
+   assert.equal(await page.locator('#home-total').textContent(),'55');
+   const oldPlayer=await page.locator('#compare-one').inputValue();
+   await click(page,'players');
+   await page.locator('#search').fill('Member 01');
+   assert.equal(await page.locator('#roster-table [data-profile="Member 01"]').count(),1);
+   await switchTo('zh-Hans');
+   assert.match(await page.locator('#home-rules-title').textContent(),/机器人规则与上榜资格/);
+   assert.equal(await page.locator('#search').inputValue(),'Member 01');
+   assert.equal(await page.locator('#compare-one').inputValue(),oldPlayer);
+   assert.equal(await page.locator('#ranking-table [data-profile="Member 02"]').count(),0);
+   assert.equal(await languages.locator('[aria-pressed=true]').textContent(),'普通话');
+   assert.ok(await languages.evaluate(e=>e.scrollWidth<=e.clientWidth));
+   await switchTo('en');
+   assert.match(await page.locator('#home-rules-title').textContent(),/Bot Rules & Leaderboard Eligibility/);
+   await switchTo('yue-Hant');
+   await page.reload({waitUntil:'networkidle'});
+   await page.locator('#notice').waitFor({state:'hidden',timeout:12000});
+   assert.equal(await page.locator('html').getAttribute('lang'),'yue-Hant');
+   assert.equal(await languages.locator('[aria-pressed=true]').textContent(),'廣東話');
+   for(const id of ['panel-sensitivity','panel-combat','panel-hit-zone','panel-recoil2','panel-attach','panel-backpack','panel-clan']){
+     await page.locator('[data-open-panel="'+id+'"]').first().evaluate(n=>n.click());
+     assert.ok(await languages.isVisible());
+     await switchTo('zh-Hans');
+     assert.match(await page.locator('#active-tool-heading').textContent(),/[一-龥]/);
+     await switchTo('yue-Hant');
+     assert.ok(await languages.evaluate(e=>e.scrollWidth<=e.clientWidth));
+   }
+   await switchTo('en');
+   assert.equal(await page.locator('#active-tool-heading').textContent(),'Clan Dashboard');
    // Direct Discord links must select the actual saved player and report.
    await page.goto('http://127.0.0.1:'+server.address().port+
      '/standalone/#matches/player/Member%2001/form',{waitUntil:'networkidle'});

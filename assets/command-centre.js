@@ -834,8 +834,9 @@
   function copyReport(host,label,content){
     const button=document.createElement('button');
     button.className='secondary';button.type='button';button.textContent=label;
-    const safe=content.replaceAll('@','@\u200b').slice(0,1990);
+
     button.onclick=async()=>{
+      const safe=(window.HelpLanguage?.report(content)??content).replaceAll('@','@\u200b').slice(0,1990);
       try{
         await navigator.clipboard.writeText(safe);
         button.textContent='Copied ✓';

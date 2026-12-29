@@ -1,0 +1,8 @@
+.help-languages{display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 4px;margin:0 auto;max-width:100%;box-sizing:border-box}
+.help-languages button{appearance:none;display:inline-flex;justify-content:center;align-items:center;gap:5px;cursor:pointer;background:#142131;color:#e4edf5;border:1px solid #516377;border-radius:9px;font:600 14px/1.2 system-ui,sans-serif;letter-spacing:normal;min-height:44px;padding:8px clamp(9px,2vw,20px);box-shadow:0 2px 3px #0003;text-transform:none;white-space:nowrap}
+.help-languages button:hover{background:#253d55;border-color:#fbca69}
+.help-languages button[aria-pressed=true]{color:#181a1e;background:#ffcb66;border-color:#ffe2a3}
+.help-languages button[aria-pressed=true]::before{content:'✓';font-weight:900}
+.help-languages button:focus-visible{outline:3px solid #7be6ff;outline-offset:2px}
+html:is([lang=zh-Hans],[lang=yue-Hant]) :is(h1,h2,h3,button,.nav-tool-name,.eyebrow,.clan-nav-group-label,.metric-title){letter-spacing:normal;line-height:1.4}
+html:is([lang=zh-Hans],[lang=yue-Hant]) :is(p,li,summary){line-height:1.65;overflow-wrap:anywhere}

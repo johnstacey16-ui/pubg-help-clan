@@ -118,6 +118,7 @@
         return false;
       }
       var p=payload.player;
+      window.HelpLanguage?.register([p]);
       // Remember the one actual console returned by the saved or live lookup.
       if(['xbox','psn'].includes(p.platform))$('console-platform').value=p.platform;
       extraPlayers=extraPlayers.filter(x=>!(x.platform===p.platform&&
@@ -1022,6 +1023,7 @@
       if(request!==rosterRequest)return;
       rosterLoadedAt=Date.now();
       data=result;
+      window.HelpLanguage?.register(data.roster.entries);
       window.ClanHome?.update(data,playerLink,escapeHtml);
       renderOverview();renderLeaderboard();renderRoster();renderModes();renderCompare();chooseMatchPlayer(matchName);
       chooseInsightPlayers();chooseSeasonPlayer();
