@@ -13,7 +13,7 @@ const players=['xbox','psn'].map((platform,i)=>({
  advanced:{damage:i?550:2500}
 }));
 const overview={
- schemaVersion:1,players,
+ rosterRevision:2,schemaVersion:1,players,
  roster:{total:2,verified:2,entries:players.map(p=>({
   name:p.name,platform:p.platform,verified:true,status:'matched'})),states:{}},
  totals:{kills:49,wins:5,matches:30},
@@ -40,7 +40,7 @@ async function app(){
   addEventListener(name,fn){listeners[name]=fn}};
  const fetch=async(url,opts={})=>{
   requests.push({url,opts});
-  if(url==='/api/public-stats')return{ok:true,json:async()=>overview};
+  if(url==='/api/public-stats?roster=v2')return{ok:true,json:async()=>overview};
   if(url.startsWith('/api/public-matches?'))
    return{ok:true,json:async()=>({schemaVersion:1,matches:[],availableCount:0,archivedCount:0})};
   if(url.startsWith('/api/public-insights?'))

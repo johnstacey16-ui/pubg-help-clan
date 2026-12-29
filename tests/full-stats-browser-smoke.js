@@ -13,7 +13,7 @@ const person={name:'Sample Member',platform:'xbox',kills:7,wins:1,matches:15,
  squad:{roundsPlayed:10,kills:5,wins:1,damageDealt:2000,longestKill:220,dailyKills:3,headshotKills:2}}};
 const outsider={...person,name:'Outside Player',platform:'psn',kills:9,wins:2,
  modes:{squad:{roundsPlayed:12,kills:9,wins:2,dailyKills:4,longestKill:90}}};
-const summary={schemaVersion:1,players:[person],modeOrder:modes,
+const summary={rosterRevision:2,schemaVersion:1,players:[person],modeOrder:modes,
  roster:{total:1,verified:1,entries:[{name:person.name,platform:'xbox',verified:true,status:'matched'}],
   states:{matched:1}},totals:{kills:7,wins:1,matches:15},
  platforms:{xbox:1,psn:0},lastSync:person.updatedAt,
