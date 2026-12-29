@@ -258,6 +258,23 @@
         '</td><td><strong class="mint">' + statValue(rankingMetric(p,key),key==='kd'||key==='winRate'||key==='longestKill') + '</strong></td></tr>';
     }).join('') || '<tr><td class="empty" colspan="8">No players for this filter.</td></tr>';
   }
+  function botSummary(player, detailed) {
+    var stats=player?.botStats;
+    if(!stats)return '';
+    var text='Scan unavailable';
+    if(stats.status==='untracked')text='Player not tracked';
+    if(stats.status==='never'||stats.status==='scanned'){
+      text=stats.status==='never'?'Never scanned':stats.percent+'% bots';
+      text+=' · '+stats.strikes+(stats.strikes===1?' strike':' strikes');
+      if(stats.strikes>=300)text+=' · Admin exclusion';
+      else if(stats.strikes>=3)text+=' · Excluded from PubgClans rankings';
+      if(detailed&&stats.scannedAt)text+=' · Scanned '+new Date(stats.scannedAt).toUTCString();
+    }
+    return '<div class="small muted">PubgClans · '+escapeHtml(text)+'</div>'+
+      (detailed?'<details class="small"><summary>How bot scans work</summary>'+
+      '<p>Average bot percentage in TPP squad games among the last 20 matches. A scanned 0% can also mean no qualifying games.</p>'+
+      '<p>A scan adds one strike for a squad game above 80% bots or three for a casual squad game. PubgClans excludes players at 3 strikes. At 300 or more, an admin excluded them. This dashboard keeps its own rankings.</p></details>':'');
+  }
   function renderRoster() {
     if (!data) return;
     var q=$('search').value.trim().toLowerCase(),platform=$('player-console').value;
@@ -313,7 +330,7 @@
         '" data-favourite="'+escapeHtml(r.name)+'" aria-pressed="'+fav+
         '" aria-label="'+(fav?'Remove favourite: ':'Save favourite: ')+escapeHtml(r.name)+
         '" title="'+(fav?'Remove favourite':'Save favourite')+'">'+(fav?'★':'☆')+'</button> '+
-        (p?playerLink(p):'<strong>'+escapeHtml(r.name)+'</strong>')+
+        (p?playerLink(p):'<strong>'+escapeHtml(r.name)+'</strong>')+botSummary(p,false)+
         '</td><td>'+(r.platform==='xbox'?'Xbox':r.platform==='psn'?'PlayStation':'—')+
         '</td><td><span class="badge '+escapeHtml(st)+'">'+escapeHtml(label)+'</span></td>'+
         '<td>'+(p?fmt(p.kills):'—')+'</td><td>'+(p?fmt(p.wins):'—')+
@@ -848,7 +865,7 @@
       [['KILLS',p.kills],['WINS',p.wins],['MATCHES',p.matches]].map(function (r) {
         return '<div class="profile-stat"><small>'+r[0]+'</small><strong>'+fmt(r[1])+'</strong></div>';
       }).join('') + '</div><p><span class="badge verified">' + dec(p.kd) + ' kills/match</span> <span class="badge">' +
-      dec(p.winRate) + '% win rate</span></p><h3>Lifetime game mode details</h3>' +
+      dec(p.winRate) + '% win rate</span></p>'+botSummary(p,true)+'<h3>Lifetime game mode details</h3>' +
       (data.modeOrder.map(function (m) {
         var s=p.modes[m];
         if(!s||!s.roundsPlayed)return'';

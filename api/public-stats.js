@@ -26,11 +26,14 @@ module.exports = async (req, res) => {
         .select('player_id,game_mode_stats').limit(1000)
     ]);
     if (roster.error || players.error || details.error) throw new Error('Database read failed');
+    const botEntries = [];
     const data = shapeWebStats({
+      botEntries,
       roster: roster.data || [],
       players: players.data || [],
       details: details.data || []
     });
+    await require('../lib/bot-stats').attachBotStats(botEntries);
     return res.status(200).json(data);
   } catch (error) {
     console.error('Web dashboard snapshot error:', error.message);

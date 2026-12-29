@@ -650,3 +650,9 @@ API credentials nor the Vercel cron secret is copied into GitHub Actions.
 On GitHub Actions → Collect missing PUBG clan data → Run workflow (main),
 start an on-demand catch-up. Otherwise the scheduled runner starts twice daily.
 The database's own 10-request/65-second limiter always controls upstream calls.
+
+### Optional PubgClans bot scans
+
+Set server-only Vercel variables `PUBGCLANS_USERNAME` and `PUBGCLANS_PASSWORD` to the PubgClans login before deploying. Without both, the feature stays hidden. Enabling it sends saved PUBG account IDs for verified roster members and looked-up players to www.pubgclans.net via authenticated GET /api/getbotstats. The public roster and profiles show scan summaries without exposing IDs or credentials. PubgClans exclusions do not change local rankings.
+
+Roster snapshots use the existing CDN cache. Each warm function also shares concurrent requests and caches scan results for 15 minutes (one minute on errors). Upstream failures leave regular PUBG stats available.
