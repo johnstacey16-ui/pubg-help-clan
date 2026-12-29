@@ -118,7 +118,12 @@ function boardRow(name,games,kills,wins){
 }
 test('/clanmatches combines observed player groups but uses distinct clan matches from source',async()=>{
  const called=[];
- const db={rpc(name,args){
+ const db={from(table){
+  assert.equal(table,'player_import_queue');
+  return {select(){return this;},eq(){return this;},limit(){
+   return {data:['Player A','Player B'].map(gamertag=>({gamertag,platform:'xbox'}))};
+  }};
+ },rpc(name,args){
   called.push({name,args});
   return Promise.resolve({data:{
    schemaVersion:1,periodDays:30,clanPlayers:55,observedPlayers:2,

@@ -20,7 +20,7 @@ function app(){
  const nodes={};
  function get(id){
   if(nodes[id])return nodes[id];
-  return nodes[id]={id,innerHTML:'',textContent:'',value:
+  return nodes[id]={id,dataset:{},prepend(node){this.toggle=node;},querySelectorAll(){return [];},innerHTML:'',textContent:'',value:
    id==='cc-min-matches'?'30':id==='cc-team-weight'?'100':'',
    events:{},addEventListener(name,fn){this.events[name]=fn;},files:[]};
  }
@@ -64,6 +64,12 @@ test('comparison radar is generated only from shared real mode statistics',()=>{
  a.radar('compare-radar',players[0],players[1],'squad',players);
  assert.match(a.get('compare-radar').innerHTML,/<svg/);
  assert.match(a.get('compare-radar').innerHTML,/Percentiles within/);
+ const host=a.get('compare-radar');
+ host.toggle.onclick();
+ assert.equal(host.dataset.season,'yes');
+ assert.match(host.innerHTML,/Missing axes/);
+ host.toggle.onclick();
+ assert.match(host.innerHTML,/<svg/);
 });
 test('local historical CSVs compare without any write endpoint',async()=>{
  const a=app(),data={players};

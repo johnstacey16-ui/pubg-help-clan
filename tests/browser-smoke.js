@@ -15,7 +15,8 @@ const fixture={rosterRevision:2,schemaVersion:1,
   clanSeason:'division.bro.official.console-44',
   seasonModes:i===54?{}:{squad:{kills:7,damageDealt:300-i},duo:{kills:2},ranked:{currentRankPoint:1234}},
   strikeHistory:i===0?[{season:'division.bro.official.console-42',strikes:3}]:[],
-  botStats:i<4?{status:'scanned',percent:22,strikes:[1,0,3,2][i],scannedAt:'2026-12-05T18:32:27Z'}:undefined,
+  botStats:i<4?{status:'scanned',percent:[12,12.01,2,22][i],strikes:[1,0,3,2][i],
+   scannedAt:new Date(Date.now()-(i===3?8*86400000:60000)).toISOString()}:undefined,
   name:p.name,platform:'xbox',kills:200-i,wins:5+i,matches:120,
   kd:1.5,winRate:10,updatedAt:'2026-11-03T20:00:00Z',
   advanced:{damage:18000+i*100,assists:40,revives:15,top10:25},
@@ -233,6 +234,9 @@ async function run(){
    assert.equal(await page.locator('#roster-table .bot-strike').count(),3);
    assert.equal(await page.locator('#ranking-table [data-profile="Member 01"] .bot-strike').count(),1);
    assert.equal(await page.locator('#ranking-table [data-profile="Member 03"], #top-five [data-profile="Member 03"]').count(),0);
+   assert.equal(await page.locator('#ranking-table [data-profile="Member 02"], #top-five [data-profile="Member 02"]').count(),0);
+   assert.equal(await page.locator('#ranking-table [data-profile="Member 04"]').count(),1,'expired weekly average resets');
+   assert.match(await page.locator('#roster-table').innerText(),/Above 12% bots/);
    assert.match(await page.locator('#roster-table').innerText(),/excluded from clan leaderboards for the rest of this season/);
    for(const [id,expected] of [['01','🤖 1 strike'],['02',''],['03','🤖 3 strikes · Excluded'],['04','🤖 2 strikes']]){
     for(const host of ['#home-body','#roster-table']){
