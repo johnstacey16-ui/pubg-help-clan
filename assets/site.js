@@ -153,6 +153,7 @@
   function go(page, preserveHash) {
     if (['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'].indexOf(page) === -1) return;
     current = page;
+    if(data && page==='clan')refreshReturningRoster();
     document.querySelectorAll('.page').forEach(function (el) { el.hidden = el.id !== 'page-' + page; });
     document.querySelectorAll('[data-page]').forEach(function (el) {
       el.classList.toggle('active', el.dataset.page === page);
@@ -987,15 +988,32 @@
     } else $('profile').setAttribute('open','');
     loadProfileHistory(p.name,p.platform);
   }
-  async function reload() {
+  var rosterLoadedAt=0,rosterRequest=0;
+  function refreshReturningRoster(){
+    if(current==='clan' && !$('reload').disabled && Date.now()-rosterLoadedAt>=60000)void reload();
+  }
+  async function readRoster(fresh){
+    var url='/api/public-stats?roster='+(fresh?'fresh':'v2');
+    var r=await fetch(url,{cache:'no-store',headers:{Accept:'application/json'}});
+    if(!r.ok)throw Error('Data API returned HTTP '+r.status);
+    var result=await r.json();
+    if(result?.schemaVersion!==1 || result.rosterRevision!==2 ||
+       !Array.isArray(result.players) || !Array.isArray(result.roster?.entries) ||
+       result.roster.total!==result.roster.entries.length || Number(r.headers?.get('age'))>60){
+      if(!fresh)return readRoster(true);
+      throw Error('Outdated or incomplete roster. Please reload saved stats');
+    }
+    return result;
+  }
+  async function reload(fresh=false) {
+    var request=++rosterRequest;
     $('reload').disabled=true;
     $('notice').hidden=false;
     $('notice').textContent='Loading real saved PUBG statistics from Supabase…';
     try {
-      var r=await fetch('/api/public-stats',{cache:'no-store',headers:{Accept:'application/json'}});
-      if(!r.ok)throw Error('Data API returned HTTP '+r.status);
-      var result=await r.json();
-      if(!result || result.schemaVersion!==1 || !Array.isArray(result.players))throw Error('Unsupported response');
+      var result=await readRoster(fresh);
+      if(request!==rosterRequest)return;
+      rosterLoadedAt=Date.now();
       data=result;
       window.ClanHome?.update(data,playerLink,escapeHtml);
       renderOverview();renderLeaderboard();renderRoster();renderModes();renderCompare();chooseMatchPlayer(matchName);
@@ -1009,8 +1027,10 @@
       if(current==='survival'&&window.SurvivalView?.show)window.SurvivalView.show();
       $('notice').hidden=true;
     } catch(error) {
+      if(request!==rosterRequest)return;
+      rosterLoadedAt=0;
       $('notice').textContent='Could not load saved statistics: '+error.message+'. The existing Discord bot is unaffected.';
-    } finally { $('reload').disabled=false; }
+    } finally { if(request===rosterRequest)$('reload').disabled=false; }
   }
   document.querySelectorAll('[data-page]').forEach(function (b) { b.addEventListener('click',function () {go(b.dataset.page);}); });
   document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click',function () {go(b.dataset.go);}); });
@@ -1083,7 +1103,14 @@
   $('compare-one').addEventListener('change',function(e){compareA=e.target.value;renderCompare();});
   $('compare-two').addEventListener('change',function(e){compareB=e.target.value;renderCompare();});
   $('compare-mode').addEventListener('change',renderCompare);
-  $('reload').addEventListener('click',reload);
+  $('reload').addEventListener('click',()=>reload(true));
+  window.addEventListener?.('pageshow',event=>{if(event.persisted)refreshReturningRoster();});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible')refreshReturningRoster();
+  });
+  document.addEventListener('help:panel-changed',event=>{
+    if(event.detail?.id==='panel-clan')refreshReturningRoster();
+  });
   $('console-player-form').addEventListener('submit',function(e){
     if(e?.preventDefault)e.preventDefault();
     lookupAnyPlayer(false);

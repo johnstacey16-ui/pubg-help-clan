@@ -16,7 +16,7 @@ const player={
   name:'HistoryTester',platform:'xbox',kills:30,wins:2,matches:12,kd:2.5,
   winRate:16.67,updatedAt:'2026-11-03T18:00:00Z',advanced:{},modes:{}
 };
-const overview={schemaVersion:1,players:[player],
+const overview={rosterRevision:2,schemaVersion:1,players:[player],
   roster:{total:1,verified:1,entries:[{name:'HistoryTester',platform:'xbox',
     status:'matched',verified:true}],states:{}},
   totals:{kills:30,wins:2,matches:12},platforms:{xbox:1,psn:0},
@@ -45,7 +45,7 @@ async function app(history,type='ranked',strikeHistory=[]){
     addEventListener(){}};
   const fetch=async url=>{
     requests.push(url);
-    if(url.startsWith('/api/public-stats'))return{ok:true,json:async()=>({...overview,players:[{...player,strikeHistory}]})};
+    if(url.startsWith('/api/public-stats?roster=v2'))return{ok:true,json:async()=>({...overview,players:[{...player,strikeHistory}]})};
     if(url.startsWith('/api/public-season'))return{ok:true,json:async()=>({
       schemaVersion:1,type,seasonId:active,archivedSeasons:[active,prior],
       history,historyCount:history.length,note:'Saved real PUBG season observations',

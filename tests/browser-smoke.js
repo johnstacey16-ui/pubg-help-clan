@@ -9,7 +9,7 @@ const members=Array.from({length:55},(_,i)=>({
  name:'Member '+String(i+1).padStart(2,'0'),platform:'xbox',verified:true,
  status:'matched',is_clan_member:true
 }));
-const fixture={schemaVersion:1,
+const fixture={rosterRevision:2,schemaVersion:1,
  players:members.map((p,i)=>({
   banHistory:i===0?{status:'reported',type:'TemporaryBan',days:3}:{status:'reported',type:'Innocent',days:0},
   clanSeason:'division.bro.official.console-44',
@@ -129,6 +129,21 @@ async function run(){
     if(response.status()>=400 && response.url().startsWith('http://127.0.0.1:'))
       errors.push('HTTP '+response.status()+' '+response.url());
    });
+   // Simulate an old roster response from before season stats were included.
+   const requests=[];
+   await page.route('**/api/public-stats?*',route=>{
+    const mode=new URL(route.request().url()).searchParams.get('roster');
+    requests.push(mode);
+    if(requests.length===1)return route.fulfill({json:{
+     schemaVersion:1,players:[],roster:{total:51,entries:members.slice(0,51)}
+    }});
+    if(requests.length===2)return route.fulfill({json:{
+     ...fixture,players:fixture.players.slice(0,34),
+     roster:{...fixture.roster,total:34,verified:34,entries:members.slice(0,34)},
+     platforms:{xbox:34,psn:0}
+    }});
+    return route.continue();
+   });
    const response=await page.goto('http://127.0.0.1:'+server.address().port+'/dashboard/',{
     waitUntil:'networkidle'});
    assert.equal(response.status(),200);
@@ -138,6 +153,13 @@ async function run(){
    assert.equal(await page.locator('#clan-page-select option').count(),20);
    assert.equal(await page.locator('.overview-shortcut').count(),4);
    assert.ok(await page.locator('#page-clan').isVisible());
+   assert.deepEqual(requests,['v2','fresh']);
+   assert.equal(await page.locator('#home-total').textContent(),'34');
+   assert.equal(await page.locator('#home-body tr').count(),34);
+   assert.equal(await page.locator('#home-body tr:first-child td:nth-child(3)').innerText(),'7');
+   await page.locator('#reload').evaluate(button=>button.click());
+   await page.waitForFunction(()=>document.querySelector('#home-total').textContent==='55');
+   assert.equal(requests[2],'fresh');
    const rules=page.locator('#page-clan .home-rules');
    assert.match(await rules.innerText(),/3 or more exclude you/i);
    await rules.locator('summary').click();

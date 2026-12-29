@@ -15,7 +15,7 @@ const players=entries.map((r,i)=>({
   winRate:10,advanced:{},modes:{},updatedAt:'2026-11-03T20:00:00Z'
 }));
 const overview={
-  schemaVersion:1,players,roster:{total:55,verified:55,entries,states:{}},
+  rosterRevision:2,schemaVersion:1,players,roster:{total:55,verified:55,entries,states:{}},
   totals:{kills:100,wins:10,matches:200},platforms:{xbox:55,psn:0},
   modeOrder:modes,modeTotals:Object.fromEntries(modes.map(m=>[m,{
     matches:0,kills:0,wins:0,damage:0,assists:0}])),
@@ -45,7 +45,7 @@ async function app(stored={}) {
     location:{hash:'',origin:'https://pubg-help-clan.vercel.app'},
     history:{replaceState(){},pushState(){}},navigator:{clipboard:{}},
     fetch:async url=>{
-      assert.equal(url,'/api/public-stats');
+      assert.equal(url,'/api/public-stats?roster=v2');
       return{ok:true,json:async()=>overview};
     },console:{error(){}}
   };

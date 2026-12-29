@@ -6,7 +6,11 @@ const { shapeWebStats } = require('../lib/web-stats');
 // No client inputs select accounts or modify saved PUBG statistics.
 module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
+  // Share normal reads for one minute on Vercel only. Explicit reloads
+  // re-read saved data without reusing a previous roster response.
+  res.setHeader('Cache-Control', 'private, no-store');
+  if(req.query?.roster!=='fresh')
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, must-revalidate');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Access-Control-Allow-Origin', 'https://pubg-help-clan.vercel.app');
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY)
@@ -36,7 +40,7 @@ module.exports = async (req, res) => {
     await require('../lib/player-reports').attachPlayerReports(botEntries);
     await require('../lib/clan-strikes').applyClanStrikes(db, botEntries);
     await require('../lib/clan-home').attachSeasonModes(db, botEntries);
-    return res.status(200).json(data);
+    return res.status(200).json({...data,rosterRevision:2});
   } catch (error) {
     console.error('Web dashboard snapshot error:', error.message);
     return res.status(503).json({ error: 'Saved PUBG statistics temporarily unavailable' });
