@@ -7,6 +7,7 @@ const {chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'..');
 const modes=['solo','duo','squad','solo-fpp','duo-fpp','squad-fpp'];
 const person={name:'Sample Member',platform:'xbox',kills:7,wins:1,matches:15,
+ clanSeason:'division.bro.official.console-42',seasonModes:{squad:{kills:3,roundsPlayed:4}},
  kd:7/15,winRate:100/15,updatedAt:'2026-11-05T12:00:00Z',
  modes:{solo:{roundsPlayed:5,kills:2,wins:0,damageDealt:800,longestKill:380,dailyKills:1,headshotKills:1},
  squad:{roundsPlayed:10,kills:5,wins:1,damageDealt:2000,longestKill:220,dailyKills:3,headshotKills:2}}};
@@ -390,9 +391,14 @@ async function run(){
    assert.equal(response.status(),200);
    await page.locator('#notice').waitFor({state:'hidden',timeout:12000});
    assert.equal(await page.locator('.clan-nav-group').count(),6,'6 labelled dashboard groups');
-   assert.equal(await page.locator('.clan-nav-group [data-page]').count(),19,'original sections remain available');
-   assert.equal(await page.locator('#clan-page-select option').count(),19);
+   assert.equal(await page.locator('.clan-nav-group [data-page]').count(),20,'clan home and all original sections remain available');
+   assert.equal(await page.locator('#clan-page-select option').count(),20);
    assert.equal(await page.locator('.overview-shortcut').count(),4);
+   assert.equal(await page.locator('#page-clan').isVisible(),true);
+   assert.equal(await page.locator('#home-period').textContent(),'Season 42 · squad TPP');
+   assert.equal(await page.locator('#home-total').innerText(),'1');
+   assert.equal(await page.locator('#page-overview').isVisible(),false);
+   if(width!==390)await page.locator('[data-page="overview"]').click();
    if(width===390){
     assert.equal(await page.locator('.clan-page-picker').isVisible(),true);
     await page.locator('#clan-page-select').selectOption('matches');
