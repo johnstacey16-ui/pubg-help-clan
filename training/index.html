@@ -426,6 +426,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
 <link rel="stylesheet" href="/training/clan-dashboard-shell.css">
 <link rel="stylesheet" href="/assets/dashboard-layout.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="/assets/clan-home.css">
 </head>
 <body>
 <div id="app-shell">
@@ -523,7 +524,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       <p class="clan-kicker">01 / DrBeryl762 · LIVE PUBG INTELLIGENCE</p>
       <h1>CLAN <span>DASHBOARD</span></h1>
       <p class="clan-intro">Real console statistics, player search, roster, leaderboards, matches and combat analysis — all inside the toolkit.</p>
-      <p class="clan-section-current">Viewing / <strong id="crumb">Overview</strong></p>
+      <p class="clan-section-current">Viewing / <strong id="crumb">Clan home</strong></p>
     </div>
     <div class="clan-tool-controls">
       <a href="/#panel-sensitivity" class="clan-return" data-return-tool aria-label="Back to Toolkit">← BACK TO TOOLKIT</a>
@@ -532,8 +533,8 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   </div>
   <div class="clan-tool-subnav-label">CLAN DATA &amp; API TOOLS <span>SELECT A SECTION</span></div>
       <label class="clan-page-picker" for="clan-page-select"><span>Dashboard section</span><select id="clan-page-select" aria-label="Jump to dashboard section">
-        <optgroup label="Home"><option value="overview">◫ Overview</option></optgroup>
-        <optgroup label="Players & teams"><option value="players">♙ Player roster</option><option value="full-stats">▦ Complete player stats</option><option value="modes">▥ Game modes</option><option value="weapons">⌖ Weapon mastery</option><option value="survival">♧ Survival mastery</option><option value="teammates">♟ Teammate insights</option><option value="compare">⚔ Compare players</option></optgroup>
+        <optgroup label="Home"><option value="clan">◈ Clan home</option><option value="overview">◫ Overview</option></optgroup>
+        <optgroup label="Players & teams"><option value="players">♙ Player roster</option><option value="full-stats">▦ Lifetime stats</option><option value="modes">▥ Game modes</option><option value="weapons">⌖ Weapon mastery</option><option value="survival">♧ Survival mastery</option><option value="teammates">♟ Teammate insights</option><option value="compare">⚔ Compare players</option></optgroup>
         <optgroup label="Match analysis"><option value="matches">⚑ Match intelligence</option></optgroup>
         <optgroup label="Rankings & awards"><option value="leaderboard">🏆 Leaderboards</option><option value="season">🏆 Season & ranked</option><option value="awards">🥇 Clan awards</option><option value="global">◎ Official regional ranks</option></optgroup>
         <optgroup label="Data & insights"><option value="analysis">◈ Deep analysis</option><option value="sources">▤ PUBG data library</option><option value="data-tools">⇩ Data tools</option></optgroup>
@@ -548,12 +549,13 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   <nav id="clan-section-tabs" class="clan-section-tabs" aria-label="Clan Dashboard sections">
       <div class="clan-nav-group" role="group" aria-label="Home">
         <span class="clan-nav-group-label">Home</span>
-        <button class="nav-link active" type="button" data-page="overview"><span>◫</span> Overview</button>
+        <button class="nav-link active" type="button" data-page="clan"><span>◈</span> Clan home</button>
+        <button class="nav-link" type="button" data-page="overview"><span>◫</span> Overview</button>
       </div>
       <div class="clan-nav-group" role="group" aria-label="Players & teams">
         <span class="clan-nav-group-label">Players & teams</span>
         <button class="nav-link" type="button" data-page="players"><span>♙</span> Player roster</button>
-        <button class="nav-link" type="button" data-page="full-stats"><span>▦</span> Complete player stats</button>
+        <button class="nav-link" type="button" data-page="full-stats"><span>▦</span> Lifetime stats</button>
         <button class="nav-link" type="button" data-page="modes"><span>▥</span> Game modes</button>
         <button class="nav-link" type="button" data-page="weapons"><span>⌖</span> Weapon mastery</button>
         <button class="nav-link" type="button" data-page="survival"><span>♧</span> Survival mastery</button>
@@ -587,7 +589,32 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   <div id="content" class="clan-dashboard-content">
 
     <p id="notice" role="status" aria-live="polite" class="notice">Loading saved PUBG statistics…</p>
-    <section class="page" id="page-overview">
+    <section class="page" id="page-clan" aria-labelledby="home-title">
+      <div class="home-sheet">
+        <div class="home-head">
+          <h2 id="home-title"><span>[DIOR]</span> DIOR-M24</h2>
+          <div><small>Members</small><strong id="home-total">—</strong></div>
+          <div><small>Console</small><strong id="home-consoles">Xbox · PlayStation</strong></div>
+        </div>
+        <div class="home-controls">
+          <label>Player<input type="search" id="home-filter" placeholder="Filter by player name" autocomplete="off"></label>
+          <div><small>Game mode</small>
+            <div id="home-modes" role="group" aria-label="Game mode">
+              <button type="button" data-mode="solo">Solo</button>
+              <button type="button" data-mode="duo">Duo</button>
+              <button type="button" data-mode="squad" aria-pressed="true">Squad</button>
+              <button type="button" data-mode="ranked">Ranked</button>
+            </div>
+          </div>
+        </div>
+        <div class="home-meta"><span id="home-period"></span><span id="home-count" aria-live="polite"></span></div>
+        <div class="home-scroll" tabindex="0" role="region" aria-label="All clan members. Scroll across for more statistics.">
+          <table aria-label="Clan player statistics"><thead><tr id="home-heading"></tr></thead><tbody id="home-body"></tbody></table>
+        </div>
+        <p class="home-foot">Select a player for their profile. Bot % covers recent TPP squads across all views. A dash means no saved value. This roster includes players excluded from rankings.</p>
+      </div>
+    </section>
+    <section class="page" id="page-overview" hidden>
       <div class="hero"><div><p class="eyebrow">◢ XBOX + PLAYSTATION. EVERY PLAYER.</p><h1>Console <em>intelligence.</em></h1><p>Search and refresh any PUBG console player. Your clan's achievements and rankings stay together below.</p><div class="hero-actions"><button type="button" class="primary" data-go="leaderboard">Explore rankings ↗</button><button type="button" class="secondary" data-go="players">Browse roster →</button><a class="secondary toolkit-hero-link" href="/#panel-sensitivity">Open Sensitivity Studio ↗</a></div></div><div class="hero-mark" aria-hidden="true"><div class="ring"></div><b>C<span>//</span>C</b><small>DATA · INSIGHT · PERFORMANCE</small></div></div>
       <section class="card panel console-lookup" aria-labelledby="player-search-title">
         <div class="panel-heading"><div><p class="eyebrow subtle">ANY XBOX OR PLAYSTATION PLAYER</p>

@@ -23,7 +23,7 @@ const overview={schemaVersion:1,players:[player],
   modeOrder:modes,modeTotals:Object.fromEntries(modes.map(m=>[m,{
     matches:0,kills:0,wins:0,damage:0,assists:0}])),
   lastSync:'2026-11-03T18:00:00Z'};
-async function app(history,type='ranked'){
+async function app(history,type='ranked',strikeHistory=[]){
   const elements={},requests=[];
   function get(id){
     if(elements[id])return elements[id];
@@ -45,7 +45,7 @@ async function app(history,type='ranked'){
     addEventListener(){}};
   const fetch=async url=>{
     requests.push(url);
-    if(url.startsWith('/api/public-stats'))return{ok:true,json:async()=>overview};
+    if(url.startsWith('/api/public-stats'))return{ok:true,json:async()=>({...overview,players:[{...player,strikeHistory}]})};
     if(url.startsWith('/api/public-season'))return{ok:true,json:async()=>({
       schemaVersion:1,type,seasonId:active,archivedSeasons:[active,prior],
       history,historyCount:history.length,note:'Saved real PUBG season observations',
@@ -96,4 +96,20 @@ test('season kills chart uses observed kills, never ranked points',async()=>{
   assert.match(result.elements['season-history-note'].textContent,/Season kills/);
   assert.match(result.elements['season-history-summary'].innerHTML,/\+13/);
   assert.doesNotMatch(result.elements['season-history-summary'].innerHTML,/9,999/);
+});
+test('season selector keeps strike observations separate from other seasons and mode stats',async()=>{
+  const {elements}=await app([
+    snapshot(active,'2026-11-03T12:00:00Z',2400,30),
+    snapshot(prior,'2026-09-01T12:00:00Z',2300,17)
+  ],'ranked',[{season:prior,strikes:3}]);
+  const select=elements['season-history-season'];
+  const summary=elements['season-history-summary'];
+  assert.match(select.innerHTML,/Season 42 🤖/);
+  assert.doesNotMatch(select.innerHTML,/Season 43 🤖/);
+  assert.doesNotMatch(summary.innerHTML,/🤖/);
+  select.value=prior;
+  select.events.change();
+  assert.match(summary.innerHTML,/🤖 3/);
+  assert.match(summary.innerHTML,/17<\/strong><small>KILLS/);
+  assert.doesNotMatch(summary.innerHTML,/2,400/);
 });

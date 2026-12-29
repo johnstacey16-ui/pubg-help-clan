@@ -8,7 +8,7 @@
     '/assets/full-stats.js','/assets/weapon-explorer.js','/assets/clan-weapon-board.js',
     '/assets/stats-export.js','/assets/match-lab.js','/assets/match-sessions.js','/assets/match-time.js','/assets/head-to-head.js','/assets/match-lobby.js','/assets/lobby-opponents.js','/assets/personal-rivalries.js','/assets/clan-match-board.js','/assets/clan-squads.js','/assets/clan-activity-pulse.js',
     '/assets/squad-chemistry.js','/assets/clan-record-book.js',
-    '/assets/site.js'];
+    '/assets/clan-home.js','/assets/site.js'];
   let running=null;
   function load(src){
     return new Promise((resolve,reject)=>{

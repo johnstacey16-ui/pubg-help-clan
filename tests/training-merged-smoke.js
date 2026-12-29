@@ -100,7 +100,7 @@ async function main(){
    await page.waitForURL(base+'/dashboard/');
    assert.ok(await page.locator('#panel-clan').evaluate(el=>el.classList.contains('active')));
    assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 1 of 7');
-   assert.equal(await page.locator('#clan-section-tabs [data-page]').count(),19);
+   assert.equal(await page.locator('#clan-section-tabs [data-page]').count(),20);
    assert.equal(await page.locator('iframe').count(),0);
    await page.locator('[data-return-tool]').click();
    // Wait beyond the delayed dashboard script completion, not just
@@ -110,7 +110,7 @@ async function main(){
    assert.ok(await page.locator('#panel-backpack').evaluate(el=>el.classList.contains('active')));
    if(width<=900){
      await page.locator('#mobile-nav-toggle').click();
-     assert.equal(await page.locator('#menu-sections button').count(),19);
+     assert.equal(await page.locator('#menu-sections button').count(),20);
      await page.locator('#menu-search').fill('rivals');
      assert.equal(await page.locator('#menu-sections button:visible').count(),1);
      await page.locator('#menu-sections button:visible').click();

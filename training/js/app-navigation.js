@@ -13,7 +13,7 @@
   const root = document.body;
   let currentPanel = 'panel-sensitivity';
   let lastToolkitPanel = 'panel-sensitivity';
-  const clanSections=new Set(['overview','leaderboard','players','modes','full-stats','matches',
+  const clanSections=new Set(['clan','overview','leaderboard','players','modes','full-stats','matches',
     'weapons','season','teammates','compare','awards','analysis','data-tools',
     'help','survival','sources','global','health','roadmap']);
   // Deep links to Combat subsections must activate the Combat tool, not Scope.
@@ -74,7 +74,7 @@
         title.focus({preventScroll:true});
       }
       // On a cold load site.js reads the hash before binding the picker.
-      history.replaceState(null,'',page==='overview'?'/dashboard/':'/dashboard/#'+page);
+      history.replaceState(null,'',page==='clan'?'/dashboard/':'/dashboard/#'+page);
       picker.value = page;
       picker.dispatchEvent(new Event('change'));
       markSection();
@@ -145,6 +145,10 @@
     index.innerHTML = String(currentIndex).padStart(2,'0')+' <i>/</i> '+String(toolCount).padStart(2,'0');
     index.setAttribute('aria-label','Tool '+currentIndex+' of '+toolCount);
     if(options.updateHistory && location.hash !== '#'+id) history.pushState({panel:id},'', id==='panel-clan'?'/dashboard/':'/#'+id);
+    if(id==='panel-clan' && options.updateHistory && picker.value!=='clan'){
+      picker.value='clan';
+      picker.dispatchEvent(new Event('change'));
+    }
     if(options.scroll && changed) window.scrollTo({top:0,behavior:'auto'});
     const wasOpen = root.classList.contains('sidebar-open');
     closeMenu();

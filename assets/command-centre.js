@@ -16,6 +16,8 @@
   var date=s=>s&&Number.isFinite(Date.parse(s))?
     new Date(s).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'Not observed';
   var cohort=()=>state.data?.players||[];
+  var eligibleForBoard=p=>window.ClanEligible?.(p)!==false;
+  var rankedName=p=>html(p.name)+(window.PubgStrikeBadge?.(p)||'');
   function minimum(){return Number($('cc-min-matches').value)||30;}
   function weight(){
     var amount=Number($('cc-team-weight').value)||100;
@@ -24,7 +26,7 @@
   }
   function renderAwards(){
     if(!state.data)return;
-    var awards=E.awards(cohort(),minimum());
+    var awards=E.awards(cohort().filter(eligibleForBoard),minimum());
     $('cc-awards-note').textContent='Official clan only · minimum '+minimum()+
       ' lifetime matches · results use actual saved PUBG statistics';
     $('cc-awards-grid').innerHTML=awards.map((award,i)=>{
@@ -32,7 +34,7 @@
       return '<article class="cc-award"><span class="cc-award-icon">'+
         ['🎯','⚡','🤝','💊','🏆','🛡️'][i]+'</span>'+
         '<h3>'+html(award.title)+'</h3><p class="small muted">'+html(award.metricLabel)+'</p>'+
-        (p?'<strong>'+html(p.name)+'</strong><p>'+dec(p.value,3)+
+        (p?'<strong>'+rankedName(p)+'</strong><p>'+dec(p.value,3)+
           (['winRate','top10Rate'].includes(award.metric)?' ratio':' per match')+
           ' · '+fmt(p.matches)+' matches</p>':
           '<p class="muted">No eligible real data yet</p>')+
@@ -41,14 +43,14 @@
   }
   function renderScores(){
     if(!state.data)return;
-    var ranked=E.score(cohort(),{minMatches:minimum(),weights:weight()});
+    var ranked=E.score(cohort().filter(eligibleForBoard),{minMatches:minimum(),weights:weight()});
     var valid=ranked.filter(p=>p.rating!==null);
     $('cc-score-note').textContent=valid.length+
       ' rated players · estimated 0–100 relative clan percentiles, not an official PUBG rating. '+
       'At least five eligible players and four real metrics are required.';
     $('cc-scores').innerHTML=ranked.map((p,i)=>{
       var rating=p.rating===null?'—':p.rating;
-      return '<tr><td>'+(i+1)+'</td><td>'+html(p.name)+'</td><td>'+html(p.role)+
+      return '<tr><td>'+(i+1)+'</td><td>'+rankedName(p)+'</td><td>'+html(p.role)+
         '</td><td><strong>'+rating+'</strong></td><td>'+html(p.sampleBand)+
         '</td><td>'+p.observedMetrics+'/6</td></tr>';
     }).join('')||'<tr><td colspan="6">No verified players yet</td></tr>';
@@ -79,7 +81,7 @@
       target.innerHTML='';return;
     }
     var rows=E.progress(state.progress.rows);
-    var awards=E.progressAwards(rows,3);
+    var awards=E.progressAwards(rows.filter(eligibleForBoard),3);
     var compared=rows.filter(r=>r.previousAt!==null).length;
     var eligible=awards[0]?.eligiblePlayers||0;
     note.textContent=compared+' verified players have actual snapshot pairs '+
@@ -92,7 +94,7 @@
       return '<article class="cc-award">'+
         '<h3>'+html(item.title)+'</h3>'+
         '<p class="small muted">'+html(item.unit)+'</p>'+
-        (p?'<strong>'+html(p.name)+'</strong><p>'+value+
+        (p?'<strong>'+rankedName(p)+'</strong><p>'+value+
           ' · '+fmt(p.deltaMatches)+' added games</p>'+
           '<small>Observed '+html(date(p.previousAt))+' → '+
           html(date(p.latestAt))+'</small>':

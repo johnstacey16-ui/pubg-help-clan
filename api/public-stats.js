@@ -2,8 +2,8 @@
 const { createClient } = require('@supabase/supabase-js');
 const { shapeWebStats } = require('../lib/web-stats');
 
-// Public read-only view. This function NEVER fetches from PUBG, writes to
-// Supabase, or exposes arbitrary players, email, account IDs or credentials.
+// Public roster view. Only derived season exclusions are cached server-side.
+// No client inputs select accounts or modify saved PUBG statistics.
 module.exports = async (req, res) => {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=120');
@@ -26,11 +26,16 @@ module.exports = async (req, res) => {
         .select('player_id,game_mode_stats').limit(1000)
     ]);
     if (roster.error || players.error || details.error) throw new Error('Database read failed');
+    const botEntries = [];
     const data = shapeWebStats({
+      botEntries,
       roster: roster.data || [],
       players: players.data || [],
       details: details.data || []
     });
+    await require('../lib/player-reports').attachPlayerReports(botEntries);
+    await require('../lib/clan-strikes').applyClanStrikes(db, botEntries);
+    await require('../lib/clan-home').attachSeasonModes(db, botEntries);
     return res.status(200).json(data);
   } catch (error) {
     console.error('Web dashboard snapshot error:', error.message);

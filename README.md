@@ -58,7 +58,7 @@ The two SVGs are original editable design references. Their illustrated numbers 
 | /setup | Admin: save the channel where you run it and create eight permanent dashboard cards |
 | /dashboard setup, refresh, status | Advanced dashboard setup, status and manual refresh |
 | /leaderboard | Rank **official roster** players by saved lifetime kills and progressively import pending names |
-| /roster [page] | View the 55 supplied clan names and import progress |
+| /roster [page] | View the current clan roster and import progress |
 | /clan | Official clan totals and verified member counts |
 | /compare player1 player2 | Compare two Xbox/PSN players using actual saved PUBG statistics |
 | /modes gamertag [mode] | Detailed Solo/Duo/Squad lifetime statistics, including FPP modes |
@@ -79,7 +79,7 @@ The two SVGs are original editable design references. Their illustrated numbers 
 
 ## Official clan vs tracked players
 
-The original 55 supplied names are marked as official clan members in player_import_queue.is_clan_member. Any new user-searched account is tracked and cached, but **not silently promoted to clan membership**. /leaderboard and /clan include only official clan members. /stats, /compare and other player commands work with both groups. Bulk imports focus on official clan names.
+On 29 December 2026 the roster had 34 members (11 Xbox and 23 PlayStation). Read live membership from `player_import_queue.is_clan_member`. Removing a member permanently deletes their queue entry, linked profile, personal stats, caches and sync jobs. Shared match records and private administrative audit entries remain. A later search can create a fresh profile. Any new user-searched account is tracked and cached, but **not silently promoted to clan membership**. /leaderboard and /clan include only official clan members. /stats, /compare and other player commands work with both groups. Bulk imports focus on official clan names.
 
 ## PUBG data and caching
 
@@ -248,7 +248,7 @@ does not imply that opponents are identified as rivals.
 
 ### Expanded saved-player access
 
-All saved Xbox and PlayStation accounts, including people outside the official clan, can use the individual history, match, weapon and teammate views. The 180-day match archive trigger now accepts every saved console player instead of checking clan membership. Official clan totals are deliberately calculated only from the 55-name roster. The private `web_refresh_guard` table and RPC are versioned in `supabase/migrations/` and never accessible to browser-side Supabase credentials.
+All saved Xbox and PlayStation accounts, including people outside the official clan, can use the individual history, match, weapon and teammate views. The 180-day match archive trigger now accepts every saved console player instead of checking clan membership. Official clan totals are deliberately calculated only from the active roster. The private `web_refresh_guard` table and RPC are versioned in `supabase/migrations/` and never accessible to browser-side Supabase credentials.
 
 
 ## Search any console player and refresh from PUBG
@@ -284,7 +284,7 @@ gamertag; it never silently overwrites another console's saved identity.
 Supporting unrelated accounts with identical names is only worth a
 database migration if users actually need it.
 
-**Scope clarification (2026-11-03):** A player's membership in the 55-name official clan is not required for individual profile, history, match, weapon or teammate reads. The only clan-only figures are the official clan overview, roster, mode totals and clan leaderboard. Lifetime PUBG refreshes can be requested through the website with the shared server-side budget.
+**Scope clarification (2026-11-03):** A player's membership in the official clan is not required for individual profile, history, match, weapon or teammate reads. The only clan-only figures are the official clan overview, roster, mode totals and clan leaderboard. Lifetime PUBG refreshes can be requested through the website with the shared server-side budget.
 
 
 ### Console detection update
@@ -650,3 +650,15 @@ API credentials nor the Vercel cron secret is copied into GitHub Actions.
 On GitHub Actions → Collect missing PUBG clan data → Run workflow (main),
 start an on-demand catch-up. Otherwise the scheduled runner starts twice daily.
 The database's own 10-request/65-second limiter always controls upstream calls.
+
+### Optional PubgClans bot scans
+
+Set server-only Vercel variables `PUBGCLANS_USERNAME` and `PUBGCLANS_PASSWORD` to the PubgClans login before deploying. Without both, the feature stays hidden. Enabling it sends saved PUBG account IDs for verified roster members and looked-up players to www.pubgclans.net via authenticated GET /api/getbotstats. The public roster and profiles show scan summaries without exposing IDs or credentials. One strike shows a robot. At three or more the dashboard filters players from current clan rankings. The roster snapshot records the decision under a separate clan:strikes:v1 namespace in the existing server cache, keyed by verified console and account. A cached current PUBG season ID keeps the exclusion active even if strikes drop. An unchanged previous exclusion scan is ignored at rollover. The feed has no season ID, so a fresh scan reporting three or more counts against the current saved season. Without a season index or storage, the dashboard can only apply observed counts or existing cached exclusions. Global rankings and player histories stay unchanged.
+
+Roster snapshots use the existing CDN cache. Each warm function also shares concurrent requests and caches scan results for 15 minutes (one minute on errors). Upstream failures leave regular PUBG stats available.
+
+For verified roster accounts the strike cache keeps one peak per saved console season, including positive counts below three. Old single-season records are read in place. The season is when the dashboard observed a scan, not a verified date for any match. Reports with no scan timestamp and administrative codes of 300 or higher do not establish bot-match history. Counts are never summed across scans or seasons. A peak of three or more in any one season triggers the lifetime context notice. Missing historical scans cannot be reconstructed from aggregate PUBG stats.
+
+### Ban history
+
+The same server-only credentials enable /api/getbanhistory. Verified roster and exact saved player lookups use account IDs in batches of up to 100, sharing the same request limits per batch and cache durations as bot scans. The two reports load independently in parallel. Profiles distinguish a reported Innocent result from missing or unavailable records. Only positive ban reports appear on roster rows. The feed supplies a type and day count, with no dates, reason or current enforcement status. Ban history has no effect on clan rankings or bot strikes.

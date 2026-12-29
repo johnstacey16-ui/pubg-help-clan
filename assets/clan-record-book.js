@@ -58,7 +58,7 @@
  let cache=new Map(),generation=0,ready=false;
  function render(data){
   if(!data||!$('clan-record-metrics'))return;
-  const metrics=summarize(data);
+  const metrics=summarize({...data,records:(data.records||[]).filter(r=>globalThis.ClanEligible?.(r)!==false)});
   const picked=$('clan-record-metric').value;
   const chosen=metrics.find(m=>m.key===picked)||metrics[0];
   $('clan-record-kpis').innerHTML=[
@@ -74,17 +74,17 @@
     '" aria-pressed="'+String(m.key===chosen.key)+'">'+
     '<small>'+esc(m.label)+'</small><strong>'+
     (m.leader?esc(value(m.leader.value,m.unit)):'—')+'</strong>'+
-    '<span>'+(m.leader?esc(m.leader.name):'No positive record')+'</span>'+
+    '<span>'+(m.leader?esc(m.leader.name)+(window.PubgStrikeBadge?.(m.leader)||''):'No positive record')+'</span>'+
     '</button>'
   ).join('');
   $('clan-record-description').textContent='Top five distinct clan players’ best single games for '+
    chosen.label.toLowerCase()+', from the saved '+data.periodDays+
    '-day archive. '+fmt(chosen.observed)+' player-match records contain this official '+
    'statistic (including genuine zeros). This is not a career high or global ranking.';
-  $('clan-record-table').innerHTML=chosen.leaders.map(r=>
-   '<tr><td>'+fmt(r.rank)+'</td>'+
+  $('clan-record-table').innerHTML=chosen.leaders.map((r,i)=>
+   '<tr><td>'+fmt(i+1)+'</td>'+
    '<td><button type="button" class="player-button" data-profile="'+
-   esc(r.name)+'">'+esc(r.name)+'</button><small class="clan-record-platform">'+
+   esc(r.name)+'">'+esc(r.name)+(window.PubgStrikeBadge?.(r)||'')+'</button><small class="clan-record-platform">'+
    (r.platform==='xbox'?'Xbox':'PlayStation')+'</small></td>'+
    '<td><strong>'+esc(value(r.value,chosen.unit))+'</strong></td>'+
    '<td>'+esc(displayMap(r.map))+'</td><td>'+esc(r.mode)+'</td>'+

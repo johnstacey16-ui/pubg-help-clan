@@ -4,9 +4,9 @@
 const assert=require('node:assert/strict');
 const host='https://pubg-help-clan.vercel.app';
 const assets=[
- {path:'/',name:'HELP Clan home',content:'HELP Clan — PUBG Field Toolkit',mime:'text/html'},
- {path:'/dashboard/',name:'Embedded clan dashboard',content:'id="panel-clan"',mime:'text/html'},
- {path:'/training/',name:'HELP training homepage',content:'HELP Clan — PUBG Field Toolkit',mime:'text/html'},
+ {path:'/',name:'DrBeryl762 home',content:'DrBeryl762 — PUBG Field Toolkit',mime:'text/html'},
+ {path:'/dashboard/',name:'Embedded clan dashboard',content:'id="page-clan"',mime:'text/html'},
+ {path:'/training/',name:'DrBeryl762 training homepage',content:'DrBeryl762 — PUBG Field Toolkit',mime:'text/html'},
  {path:'/training/clan-dashboard-scoped.css',name:'scoped dashboard presentation',
   content:'#panel-clan .hero',mime:'text/css'},
  {path:'/training/clan-dashboard-shell.css',name:'shared toolkit shell theme',

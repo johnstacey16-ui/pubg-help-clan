@@ -87,7 +87,7 @@
   }).join('')||'<tr><td colspan="8" class="empty">No weapons match this search.</td></tr>';
   const active=rows.find(item=>item.name===chosen);
   if(!active){$('clan-weapon-leaders').innerHTML='<p class="small muted">Select a weapon to see its verified clan leaders.</p>';return;}
-  const d=active.sources?.[source],leaders=d?.leaders||[];
+  const d=active.sources?.[source],leaders=(d?.leaders||[]).filter(p=>globalThis.ClanEligible?.(p)!==false);
   $('clan-weapon-leaders').innerHTML='<h3>'+escape(active.name)+
    ' · '+escape(source==='total'?'Legacy':source==='official'?'Official':'Competitive')+
    '</h3><p class="small muted">'+fmt(d?.players)+
@@ -97,7 +97,7 @@
     '<div class="scroll-table"><table><thead><tr><th>PLAYER</th><th>CONSOLE</th><th>KILLS</th>'+
     '<th>HEADSHOTS</th><th>KNOCKS</th><th>DAMAGE</th><th>DEFEATS</th>'+
     '<th>LONGEST KILL</th></tr></thead><tbody>'+
-    leaders.map((p,i)=>'<tr><td><strong>'+fmt(i+1)+'. '+escape(p.name)+'</strong></td>'+
+    leaders.map((p,i)=>'<tr><td><strong>'+fmt(i+1)+'. '+escape(p.name)+(window.PubgStrikeBadge?.(p)||'')+'</strong></td>'+
      '<td>'+escape(p.platform==='xbox'?'Xbox':'PlayStation')+'</td>'+
      '<td>'+fmt(p.kills)+'</td><td>'+fmt(p.headshots)+'</td>'+
      '<td>'+fmt(p.knocks)+'</td><td>'+fmt(p.damage,1)+'</td>'+

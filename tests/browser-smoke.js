@@ -11,6 +11,11 @@ const members=Array.from({length:55},(_,i)=>({
 }));
 const fixture={schemaVersion:1,
  players:members.map((p,i)=>({
+  banHistory:i===0?{status:'reported',type:'TemporaryBan',days:3}:{status:'reported',type:'Innocent',days:0},
+  clanSeason:'division.bro.official.console-44',
+  seasonModes:i===54?{}:{squad:{kills:7,damageDealt:300-i},duo:{kills:2},ranked:{currentRankPoint:1234}},
+  strikeHistory:i===0?[{season:'division.bro.official.console-42',strikes:3}]:[],
+  botStats:i<3?{status:'scanned',percent:22,strikes:[1,0,3][i],scannedAt:'2026-12-05T18:32:27Z'}:undefined,
   name:p.name,platform:'xbox',kills:200-i,wins:5+i,matches:120,
   kd:1.5,winRate:10,updatedAt:'2026-11-03T20:00:00Z',
   advanced:{damage:18000+i*100,assists:40,revives:15,top10:25},
@@ -116,7 +121,7 @@ async function run(){
  try{
   browser=await chromium.launch({channel:'chrome',headless:true,
    args:['--no-sandbox','--disable-dev-shm-usage']});
-  for(const width of [1280,390]){
+  for(const width of [390,1280]){
    const errors=[],page=await browser.newPage({viewport:{width,height:850}});
    page.on('pageerror',e=>errors.push(e.message));
    page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});
@@ -129,9 +134,25 @@ async function run(){
    assert.equal(response.status(),200);
    await page.locator('#notice').waitFor({state:'hidden',timeout:12000});
    assert.equal(await page.locator('.clan-nav-group').count(),6,'6 labelled dashboard groups');
-   assert.equal(await page.locator('.clan-nav-group [data-page]').count(),19,'original sections remain available');
-   assert.equal(await page.locator('#clan-page-select option').count(),19);
+   assert.equal(await page.locator('.clan-nav-group [data-page]').count(),20,'original sections remain available');
+   assert.equal(await page.locator('#clan-page-select option').count(),20);
    assert.equal(await page.locator('.overview-shortcut').count(),4);
+   assert.ok(await page.locator('#page-clan').isVisible());
+   assert.equal(await page.locator('#home-body tr').count(),55);
+   assert.equal(await page.locator('#home-body .bot-strike').count(),2);
+   assert.match(await page.locator('#home-period').innerText(),/Season 44/);
+   assert.equal(await page.locator('#home-body tr:first-child td:nth-child(3)').innerText(),'7');
+   assert.equal(await page.locator('#home-body tr:last-child td:nth-child(3)').innerText(),'—');
+   await page.locator('#home-modes [data-mode="ranked"]').click();
+   assert.match(await page.locator('#home-body tr:first-child').innerText(),/1,234/);
+   await page.locator('#home-filter').fill('member 03');
+   assert.equal(await page.locator('#home-body tr').count(),1);
+   await page.locator('#home-modes [data-mode="duo"]').click();
+   assert.match(await page.locator('#home-period').innerText(),/duo/i);
+   await page.locator('#home-filter').fill('');
+   await page.locator('#home-heading [data-sort="kills"]').click();
+   assert.equal(await page.locator('#home-body tr').count(),55);
+   if(width===1280)await click(page,'overview');
    if(width===390){
     assert.equal(await page.locator('.clan-page-picker').isVisible(),true);
     await page.locator('#clan-page-select').selectOption('matches');
@@ -180,6 +201,19 @@ async function run(){
     await click(page,tab);
    await click(page,'players');
    assert.equal(await page.locator('#roster-table tr').count(),20);
+   const robot=page.locator('#roster-table [data-profile="Member 01"] .bot-strike');
+   assert.equal(await page.locator('#roster-table .bot-strike').count(),2);
+   assert.equal(await page.locator('#ranking-table [data-profile="Member 01"] .bot-strike').count(),1);
+   assert.equal(await page.locator('#ranking-table [data-profile="Member 03"], #top-five [data-profile="Member 03"]').count(),0);
+   assert.match(await page.locator('#roster-table').innerText(),/excluded from clan leaderboards for the rest of this season/);
+   assert.equal(await robot.count(),1);
+   assert.equal(await robot.getAttribute('aria-label'),'1 bot strike');
+   assert.equal(await page.locator('#roster-table .ban-history').count(),1);
+   await robot.click();
+   assert.match(await page.locator('#profile-body .ban-history').innerText(),/Temporary ban · 3 days reported/);
+   assert.equal(await page.locator('#profile-name').innerText(),'Member 01 🤖');
+   assert.match(await page.locator('#profile-body .bot-history-warning').innerText(),/Season 42 .3 strikes/);
+   await page.locator('#profile-close').click();
    await page.locator('#roster-next').click();
    assert.match(await page.locator('#roster-page-label').innerText(),/Page 2 of 3/);
    await click(page,'awards');
@@ -214,7 +248,7 @@ async function run(){
    assert.equal(await page.locator('#match-player').inputValue(),'Member 01');
    assert.equal(await page.locator('#personal-rivals-panel').isVisible(),true);
    assert.deepEqual(errors,[],'Browser console errors at '+width+'px');
-   console.log('CHROME PASS: '+width+'px; 19 tabs, saved player links, roster, awards, health, dictionary, survival');
+   console.log('CHROME PASS: '+width+'px; 20 tabs, saved player links, roster, awards, health, dictionary, survival');
    await page.close();
   }
   console.log('REAL CHROME SMOKE PASS; only local synthetic API fixtures');
