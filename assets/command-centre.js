@@ -140,8 +140,9 @@
   async function getProgress(force){
     var days=state.progressDays;
     if(state.progressBusy&&state.progressLoadingDays===days&&!force)return;
-    if(state.progressDone&&!force&&state.progress?.windowDays===days)return;
+    if(state.progressDone&&!force&&state.progress?.windowDays===days&&Date.now()-state.progressCache.get(days)?.cachedAt<90000)return;
     var cached=state.progressCache.get(days);
+    if(force)reads.delete(days);
     if(!force&&cached&&Date.now()-cached.cachedAt<90000){
       state.progress=cached.data;state.progressBusy=false;state.progressDone=true;
       renderProgress();renderMomentum();return;
@@ -151,13 +152,7 @@
     state.progressBusy=true;state.progressDone=false;
     state.progress=null;renderProgress();renderMomentum();
     try{
-      var response=await fetch('/api/public-progress?days='+days,
-        {cache:'no-store',headers:{Accept:'application/json'}});
-      if(!response.ok)throw Error('Observed progress HTTP '+response.status);
-      var result=await response.json();
-      if(result.schemaVersion!==1||result.kind!=='observed-progress'||
-        result.windowDays!==days||!Array.isArray(result.rows))
-        throw Error('Unexpected observed progress history');
+      var result=await interval(days);
       if(token!==state.progressRequest)return;
       state.progress=result;state.progressDone=true;state.progressError=false;
       state.progressCache.set(days,{data:result,cachedAt:Date.now()});
@@ -495,9 +490,7 @@
     }
     return box;
   }
-  function seasonAwards(model){
-    const box=mount('season-podium',$('cc-awards-note'));
-    if(!box)return;
+  function podium(model){
     const pool=model.scored.filter(r=>r.eligible);
     const awards=[
       ['🏆 Overall Leader','trustedVal','rating',r=>r.displayScore],
@@ -508,10 +501,19 @@
       ['🎖 Most Consistent','t10R','top 10 rate',r=>dec(r.t10R,1)+'%'],
       ['📉 Largest Rolling Bot% Decrease','delta','bot exposure',r=>fmt(r.before)+'% → '+fmt(r.wBot)+'%']
     ];
+    return awards.map(([title,k,label,format])=>{
+      const decrease=k==='delta',waiting=k==='trustedVal'&&!model.refOk;
+      const winner=waiting?null:pool.filter(r=>isNum(r[k])&&(!decrease||r.delta<0))
+        .sort((a,b)=>(decrease?1:-1)*(a[k]-b[k])||b.R-a.R)[0];
+      return {title,label,format,decrease,waiting,winner};
+    });
+  }
+  function seasonAwards(model){
+    const box=mount('season-podium',$('cc-awards-note'));
+    if(!box)return;
+    const pool=model.scored.filter(r=>r.eligible);
     box.innerHTML='<h2>Season awards · Squad TPP</h2><p class="small">'+pool.length+' qualify · 15+ rounds, full stats, a scan within 7 days at ≤12%, no season exclusion or reported ban.</p>'+
-      '<div class="cc-awards-grid">'+awards.map(([title,k,label,format])=>{
-        const decrease=k==='delta',waiting=k==='trustedVal'&&!model.refOk;
-        const w=pool.filter(r=>isNum(r[k])&&(!decrease||r.delta<0)).sort((a,b)=>(decrease?1:-1)*(a[k]-b[k])||b.R-a.R)[0];
+      '<div class="cc-awards-grid">'+podium(model).map(({title,label,format,decrease,waiting,winner:w})=>{
         return '<article class="cc-award"><h3>'+title+'</h3>'+
           (waiting?'Rating pool '+model.count+'/15':w?profile(w.p)+'<p>'+format(w)+' · '+label+'</p><small>'+w.R+' rounds · '+w.roleIcon+' '+w.role+'</small>':
             decrease?'No decrease across two scans on this device':'No eligible players')+'</article>';
@@ -548,6 +550,12 @@
     }
     box.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>choose(b.dataset.group));
     choose('All');
+    if(home){
+      const link=document.createElement('button');
+      link.type='button';link.className='secondary';link.textContent='Clan health & player reports →';
+      link.onclick=()=>document.querySelector('[data-page="analysis"]')?.click();
+      box.append(link);
+    }
   }
   function scatter(box,rows){
     const pts=rows.filter(r=>r.wBot!==null&&isNum(r.kPR));
@@ -573,11 +581,203 @@
       dot.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show(pts[i]);}};
     });
   }
+  // Use only stored observations. Share in-flight requests and discard stale views.
+  const reads=new Map();
+  function historyRead(key,url,valid){
+    const old=reads.get(key);
+    if(old&&Date.now()-old.time<90000)return old.promise;
+    const entry={time:Date.now()};
+    entry.promise=fetch(url,{headers:{Accept:'application/json'}}).then(async response=>{
+      if(!response.ok)throw Error('History unavailable');
+      const body=await response.json();
+      if(body.schemaVersion!==1||!valid(body))throw Error('Invalid history');
+      return body;
+    }).catch(error=>{if(reads.get(key)===entry)reads.delete(key);throw error;});
+    reads.set(key,entry);
+    return entry.promise;
+  }
+  const interval=days=>historyRead(days,'/api/public-progress?days='+days,
+    body=>body.kind==='observed-progress'&&body.windowDays===days&&Array.isArray(body.rows));
+  const dayMs=86400000;
+  function period(end,start){
+    if(!end||!start)return null;
+    const days=(Date.parse(end.at)-Date.parse(start.at))/dayMs;
+    if(!(days>=2.998&&days<=11.002))return null;
+    const keys=['matches','kills','wins'];
+    if(keys.some(k=>!isNum(end[k])||!isNum(start[k])||end[k]<start[k]))return null;
+    const matches=end.matches-start.matches,kills=end.kills-start.kills,wins=end.wins-start.wins;
+    if(wins>matches||(!matches&&kills))return null;
+    return {days,matches,kills,wins,kpr:matches?kills/matches:null,pace:matches/days};
+  }
+  const point=(row,prefix)=>({at:row[prefix+'At'],matches:row[prefix+'Matches'],
+    kills:row[prefix+'Kills'],wins:row[prefix+'Wins']});
+  function weeklyRows(model,week,fortnight){
+    const index=data=>new Map((data?.rows||[]).map(row=>[identity(row),row]));
+    const recent=index(week),older=index(fortnight);
+    const rows=model.scored.map(r=>{
+      const key=identity(r.p),a=recent.get(key),b=older.get(key);
+      if(!a)return {...r};
+      const end=point(a,'latest'),mid=point(a,'previous');
+      const age=(Date.now()-Date.parse(end.at))/dayMs;
+      if(!(age>=-0.01&&age<=3))return {...r,stale:true};
+      const sample=period(end,mid);
+      const now=sample&&sample.days>=5.999&&sample.days<=9.001?sample:null;
+      const prior=now&&b&&a.latestAt===b.latestAt?period(mid,point(b,'previous')):null;
+      const change=now?.matches>=3&&prior?.matches>=3?now.kpr-prior.kpr:null;
+      return {...r,now,prior,change,start:mid.at,end:end.at};
+    });
+    const ranked=rows.filter(r=>r.eligible&&isNum(r.change));
+    const rank=(r,k)=>1+ranked.filter(other=>other[k].kpr>r[k].kpr).length;
+    for(const r of ranked){r.rank=rank(r,'now');r.lastRank=rank(r,'prior');}
+    return rows;
+  }
+  const signed=v=>isNum(v)?(v>0?'+':'')+dec(v):'—';
+  const spanText=t=>t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—';
+  function report(r,rows){
+    const facts=[['Damage / round','dmgPR'],['Kills / round','kPR'],['Win %','winR'],
+      ['Top 10 %','t10R'],['Revives / round','revR'],['Kills + assists / round','aggIdx']];
+    const metrics=facts.map(([name,k])=>{
+      const others=rows.filter(x=>x!==r&&x.eligible).map(x=>x[k]).filter(isNum);
+      return {name,value:r[k],pct:others.length>=3&&isNum(r[k])?pctRank(others,r[k]):null};
+    });
+    const sorted=metrics.filter(m=>m.pct!==null).sort((a,b)=>b.pct-a.pct);
+    const insight=sorted.length<2?'More eligible peers needed for a comparison.':
+      sorted[0].pct===sorted.at(-1).pct?'Even percentile profile.':
+      'Strongest area · '+sorted[0].name+'　Focus area · '+sorted.at(-1).name;
+    return '<h3>'+profile(r.p)+' · '+r.roleIcon+' '+r.role+'</h3><p>'+r.tier+' · '+fmt(r.R)+' rounds · Rating '+fmt(r.displayScore)+'</p>'+
+      '<p>'+insight+'</p><p class="small muted">Season Squad TPP · Percentiles against eligible teammates</p>'+
+      metrics.map(m=>'<p class="small">'+m.name+' · <strong>'+dec(m.value)+'</strong> '+
+        (m.pct===null?'':'<progress max="100" value="'+m.pct+'"></progress> '+m.pct+' / 100')+'</p>').join('')+
+      '<h3>All modes · Recent form</h3>'+(r.now?'<p>'+spanText(r.start)+' – '+spanText(r.end)+' · '+r.now.matches+' matches · '+r.now.kills+' kills · '+r.now.wins+' wins</p>'+
+      '<p>Previous → latest K/Rd · '+dec(r.prior?.kpr)+' → '+dec(r.now.kpr)+' · Change '+signed(r.change)+'</p>':
+      '<p>'+(r.stale?'Latest snapshot is more than three days old.':'Waiting for two usable snapshots.')+'</p>')+
+      '<p class="small">'+(r.eligible?'Eligible for season awards':r.reasons.join(' · '))+'</p>';
+  }
+  function paintHealth(box,rows,error){
+    const tracked=rows.filter(r=>r.now),paired=tracked.filter(r=>r.prior);
+    const active=tracked.filter(r=>r.now.matches>0);
+    const sum=(list,get)=>list.reduce((total,r)=>total+get(r),0);
+    const rates=k=>sum(paired,r=>r[k].pace);
+    const pace=rates('now'),past=rates('prior');
+    const total=sum(tracked,r=>r.now.matches);
+    const count=t=>rows.filter(r=>r.tier===t).length;
+    const pool=rows.filter(r=>r.eligible);
+    const ranked=rows.filter(r=>r.rank).sort((a,b)=>a.rank-b.rank);
+    const falling=paired.filter(r=>r.prior.matches>=5&&r.now.pace<=r.prior.pace/2);
+    const rising=ranked.filter(r=>r.change>=0.25&&r.now.matches>=5&&r.prior.matches>=5);
+    const note=error?'<p role="status">Some history is unavailable. Season reports still work.</p>':'';
+    const cards=[['Played recently',active.length+' / '+tracked.length],['Player matches',fmt(total)],
+      ['Eligible this season',pool.length+' / '+rows.length],['Core',count('Core')],
+      ['Matches per day',paired.length?dec(pace,1):'—'],['Daily change',paired.length?signed(pace-past):'—']];
+    const names=(list,describe)=>list.map(r=>'<p>'+profile(r.p)+' · '+describe(r)+'</p>').join('')||'<p class="small muted">No qualifying observations.</p>';
+    box.innerHTML='<h2>Clan health</h2>'+note+'<p class="small">All modes · '+tracked.length+' of '+rows.length+' verified players have fresh 6–9 day comparisons. Daily change compares the same '+paired.length+' players across adjacent periods.</p>'+
+      '<div class="cc-awards-grid">'+cards.map(([l,v])=>'<article class="cc-award"><small>'+l+'</small><strong>'+v+'</strong></article>').join('')+'</div>'+
+      '<h3>Participation trend</h3>'+['prior','now'].map((k,i)=>'<p>'+(i?'Latest':'Previous')+' · '+paired.filter(r=>r[k].matches>0).length+' / '+paired.length+' active '+
+        (paired.length?'<progress max="'+paired.length+'" value="'+paired.filter(r=>r[k].matches>0).length+'"></progress>':'')+'</p>').join('')+
+      '<h3>Emerging players</h3><p class="small muted">K/Rd up at least 0.25 with five or more matches in each period.</p>'+
+      names(rising,r=>signed(r.change)+' K/Rd')+
+      '<h3>Activity down by half or more</h3><p class="small muted">At least five previous matches. Compares matches per day.</p>'+
+      names(falling,r=>dec(r.prior.pace,1)+' → '+dec(r.now.pace,1)+' per day')+
+      '<h3>Weekly movement</h3><p class="small muted">All-mode K/Rd among the same season-eligible players with 3+ matches in both periods. Ties share rank. The first period spans 3–11 days depending on collection dates.</p>'+
+      '<div class="scroll-table"><table><thead><tr><th>Player</th><th>Rank</th><th>Move</th><th>K/Rd</th><th>Change</th><th>Matches</th><th>Wins</th></tr></thead><tbody>'+
+      ranked.map(r=>'<tr><td>'+profile(r.p)+'</td><td>'+r.lastRank+' → '+r.rank+'</td><td>'+(r.rank===r.lastRank?'—':(r.rank<r.lastRank?'↑':'↓')+Math.abs(r.rank-r.lastRank))+'</td><td>'+dec(r.now.kpr)+'</td><td>'+signed(r.change)+'</td><td>'+r.now.matches+'</td><td>'+r.now.wins+'</td></tr>').join('')+
+      '</tbody></table></div>'+(ranked.length?'':'<p>Waiting for comparable periods.</p>')+
+      '<h2>Player report cards</h2><label>Player <select data-report>'+rows.map((r,i)=>'<option value="'+i+'">'+html(r.p.name)+' · '+html(r.p.platform)+'</option>').join('')+'</select></label><div data-card></div>';
+    const selector=box.querySelector('[data-report]');
+    selector.style.maxWidth='100%';
+    selector.onchange=()=>{box.querySelector('[data-card]').innerHTML=rows.length?report(rows[selector.value],rows):'No verified players yet.';};
+    selector.onchange();
+  }
+  const archiveKey='ccc:season-leaders:v1';
+  function archive(model){
+    const ids=new Set(model.scored.map(r=>r.p.clanSeason));
+    const season=[...ids][0];
+    if(ids.size!==1||!season||!model.scored.some(r=>r.eligible))return;
+    const leaders=podium(model).filter(a=>a.winner).map(a=>({
+      title:a.title,name:a.winner.p.name,platform:a.winner.p.platform,value:a.format(a.winner)
+    }));
+    try{
+      const previous=JSON.parse(localStorage.getItem(archiveKey)||'[]');
+      const stamp=new Date().toISOString();
+      const records=[{season,stamp,leaders},...previous.filter(item=>
+        item.season!==season||item.stamp.slice(0,10)!==stamp.slice(0,10))];
+      localStorage.setItem(archiveKey,JSON.stringify(records.slice(0,365)));
+    }catch{ /* History remains optional on devices without persistent storage. */ }
+  }
+  function leaderHistory(records){
+    try{
+      if(!records.length)return '<p>Waiting for the first eligible award leaders.</p>';
+      return '<label>Observed on this device <select data-snapshot>'+records.map((r,i)=>
+        '<option value="'+i+'">'+html(r.season)+' · '+html(date(r.stamp))+'</option>').join('')+
+        '</select></label><div data-leaders></div>';
+    }catch{return '<p>Device history unavailable.</p>';}
+  }
+  function historyPanel(model){
+    const box=mount('season-records',$('season-podium'));
+    if(!box)return;
+    let records=[];
+    try{
+      const saved=JSON.parse(localStorage.getItem(archiveKey)||'[]');
+      if(Array.isArray(saved))records=saved.filter(item=>item?.season&&Array.isArray(item.leaders));
+    }catch{records=null;}
+    box.innerHTML='<details><summary>Season history · Rankings and award leaders</summary>'+
+      '<h3>Observed award leaders</h3><p class="small muted">Latest qualifying snapshot per UTC day on this device, up to 365 snapshots. These are provisional standings. Earlier winners cannot be reconstructed from totals alone.</p>'+
+      leaderHistory(records)+'<h3>Saved season rankings</h3><div data-ranks>Loading saved results…</div></details>';
+    const select=box.querySelector('[data-snapshot]');
+    if(select){
+      select.style.maxWidth='100%';
+      select.onchange=()=>{box.querySelector('[data-leaders]').innerHTML=records[select.value].leaders.map(a=>
+        '<p>'+html(a.title)+' · <strong>'+html(a.name)+'</strong> ('+html(a.platform)+') · '+html(a.value)+'</p>').join('');};
+      select.onchange();
+    }
+    const details=box.querySelector('details'),target=box.querySelector('[data-ranks]');
+    details.ontoggle=async()=>{
+      if(!details.open)return;
+      try{
+        const data=await historyRead('seasons','/api/public-season-leaderboard?type=season&mode=squad',
+          d=>d.type==='season'&&d.mode==='squad'&&Array.isArray(d.entries)&&Array.isArray(d.seasons));
+        if(!data.seasons.length){target.textContent='No saved Squad TPP seasons yet.';return;}
+        const members=new Map(model.scored.map(r=>[identity(r.p),r]));
+        target.innerHTML='<p class="small">Squad TPP · Latest saved result per member. Past weekly eligibility is unavailable. Known season exclusions are omitted.</p>'+
+          '<label>Season <select data-season>'+data.seasons.map((s,i)=>'<option value="'+i+'">'+html(s)+'</option>').join('')+'</select></label> '+
+          '<label>Rank by <select data-stat><option value="kills">Kills</option><option value="wins">Wins</option><option value="matches">Rounds</option><option value="damage">Damage</option><option value="rate">K/Rd</option></select></label><div class="scroll-table"></div>';
+        const season=target.querySelector('[data-season]'),stat=target.querySelector('[data-stat]');
+        const paint=()=>{
+          const id=data.seasons[season.value];
+          const list=data.entries.filter(row=>{
+            const r=members.get(identity(row));
+            if(!r||row.seasonId!==id)return false;
+            if(r.p.clanSeason===id)return !r.isBotFarmer&&!(r.wBot>12);
+            return !r.p.strikeHistory?.some(h=>h.season===id&&h.strikes>=3);
+          }).map(row=>({...row,score:stat.value==='rate'?
+            (row.matches>0&&isNum(row.kills)?row.kills/row.matches:null):row[stat.value]}))
+            .filter(row=>isNum(row.score)).sort((a,b)=>b.score-a.score);
+          target.querySelector('.scroll-table').innerHTML=list.length?
+            '<table><thead><tr><th>Rank</th><th>Player</th><th>'+html(stat.selectedOptions[0].textContent)+'</th><th>Saved</th></tr></thead><tbody>'+
+            list.map(row=>'<tr><td>'+(1+list.findIndex(x=>x.score===row.score))+'</td><td>'+profile(row)+'</td><td>'+fmt(row.score)+'</td><td>'+html(date(row.capturedAt))+'</td></tr>').join('')+
+            '</tbody></table>':'No saved values for this selection.';
+        };
+        season.onchange=stat.onchange=paint;paint();
+      }catch{target.textContent='History unavailable. Close and reopen to retry.';}
+    };
+  }
+  let healthRequest=0;
+  async function health(model){
+    const box=mount('clan-health',document.querySelector('#page-analysis .page-head + .card'));
+    if(!box)return;
+    const request=++healthRequest;
+    box.innerHTML='<h2>Clan health</h2><p>Reading saved comparisons…</p>';
+    const [a,b]=await Promise.allSettled([interval(7),interval(14)]);
+    if(request!==healthRequest)return;
+    paintHealth(box,weeklyRows(model,a.value,b.value),!a.value||!b.value);
+  }
   function render(page,data){
     state.data=data;
-    if(data?.roster?.entries&&['players','clan','awards'].includes(page)){
+    if(data?.roster?.entries&&['players','clan','awards','analysis'].includes(page)){
       const model=seasonRows(data);
-      if(page==='awards')seasonAwards(model);
+      archive(model);
+      if(page==='awards'){seasonAwards(model);historyPanel(model);}
+      else if(page==='analysis')void health(model);
       else summary(model,page==='clan');
     }
     if(page==='awards'){renderAwards();renderMomentum();void getProgress(false);}
