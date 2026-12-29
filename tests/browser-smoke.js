@@ -11,7 +11,7 @@ const members=Array.from({length:55},(_,i)=>({
 }));
 const fixture={schemaVersion:1,
  players:members.map((p,i)=>({
-  botStats:i<2?{status:'scanned',percent:22,strikes:1-i,scannedAt:'2026-12-05T18:32:27Z'}:undefined,
+  botStats:i<3?{status:'scanned',percent:22,strikes:[1,0,3][i],scannedAt:'2026-12-05T18:32:27Z'}:undefined,
   name:p.name,platform:'xbox',kills:200-i,wins:5+i,matches:120,
   kd:1.5,winRate:10,updatedAt:'2026-11-03T20:00:00Z',
   advanced:{damage:18000+i*100,assists:40,revives:15,top10:25},
@@ -181,9 +181,13 @@ async function run(){
     await click(page,tab);
    await click(page,'players');
    assert.equal(await page.locator('#roster-table tr').count(),20);
-   const robot=page.locator('#roster-table .bot-strike');
+   const robot=page.locator('#roster-table [data-profile="Member 01"] .bot-strike');
+   assert.equal(await page.locator('#roster-table .bot-strike').count(),2);
+   assert.equal(await page.locator('#ranking-table [data-profile="Member 01"] .bot-strike').count(),1);
+   assert.equal(await page.locator('#ranking-table [data-profile="Member 03"], #top-five [data-profile="Member 03"]').count(),0);
+   assert.match(await page.locator('#roster-table').innerText(),/excluded from clan leaderboards for the rest of this season/);
    assert.equal(await robot.count(),1);
-   assert.equal(await robot.getAttribute('aria-label'),'PubgClans · 1 bot strike');
+   assert.equal(await robot.getAttribute('aria-label'),'1 bot strike');
    await robot.click();
    assert.equal(await page.locator('#profile-name').innerText(),'Member 01 🤖');
    await page.locator('#profile-close').click();

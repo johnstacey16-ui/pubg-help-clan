@@ -37,3 +37,40 @@ test('missing credentials, errors and omitted accounts never imply zero bots', a
     assert.deepEqual(e.player.botStats,{status:status===404?'untracked':'unavailable'});
   }
 });
+
+test('clan exclusions last until the saved console season changes', async () => {
+  const { applyClanStrikes } = require('../lib/clan-strikes');
+  const cache = new Map();
+  const season = id => cache.set('pubg:v1:xbox/seasons',{
+    data:[{id,attributes:{isCurrentSeason:true}}]
+  });
+  const db = {from(table){
+    assert.equal(table,'pubg_endpoint_cache');
+    return {
+      select(){return this;},
+      in(field,keys){
+        return {data:keys.filter(k=>cache.has(k)).map(k=>({cache_key:k,payload:cache.get(k)}))};
+      },
+      upsert(rows){
+        for(const row of rows)cache.set(row.cache_key,row.payload);
+        return {};
+      }
+    };
+  }};
+  async function scan(strikes,scannedAt='2026-12-05T18:32:27Z',platform='xbox'){
+    const player={platform,botStats:{strikes,scannedAt}};
+    await applyClanStrikes(db,[{id:'account.abc',player}]);
+    assert.doesNotMatch(JSON.stringify(player),/account\.abc/);
+    return player;
+  }
+  season('season.1');
+  assert.ok(!(await scan(2)).clanExcluded);
+  assert.ok((await scan(3)).clanExcluded);
+  assert.ok((await scan(0)).clanExcluded);
+  assert.ok((await scan(undefined)).clanExcluded);
+  assert.ok(!(await scan(0,null,'psn')).clanExcluded);
+  season('season.2');
+  assert.ok((await scan(3)).previousSeasonScan);
+  assert.ok(!(await scan(0)).clanExcluded);
+  assert.ok((await scan(3,'2026-12-29T18:00:00Z')).clanExcluded);
+});

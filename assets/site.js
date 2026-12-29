@@ -206,14 +206,28 @@
       el.style.height=el.dataset.height+'px';
     });
   }
+  function rosterMember(row) {
+    if(!row?.platform||!row.name)return null;
+    return data?.players?.find(p=>p.platform===row.platform &&
+      p.name.toLowerCase()===row.name.toLowerCase());
+  }
+  function clanEligible(row) {
+    var member=rosterMember(row)||row;
+    return !member.clanExcluded && (member.previousSeasonScan || !(member.botStats?.strikes>=3));
+  }
+  window.ClanEligible=clanEligible;
   function strikeBadge(player) {
+    if(!player)return "";
+    var member=rosterMember(player);
+    if(member?.previousSeasonScan||player?.previousSeasonScan)return '';
     var count=player?.botStats?.strikes;
+    if((member?.clanExcluded||player?.clanExcluded) && !(count>=3))count=3;
     if(!Number.isSafeInteger(count)||count<1)return '';
-    var label='PubgClans · '+count+' bot strike'+(count===1?'':'s');
+    var label=count>=3?'3+ bot strikes · Excluded from clan leaderboards for the rest of this season':count+' bot strike'+(count===1?'':'s');
     return '&nbsp;<span class="bot-strike" role="img" aria-label="'+label+'" title="'+label+'">🤖</span>';
   }
   window.PubgStrikeBadge=function(row){
-    return row.platform?strikeBadge(findPlayer(row.name,row.platform)):'';
+    return row.platform?strikeBadge(rosterMember(row)):'';
   };
   function playerLink(p) {
     return '<button class="player-button" type="button" data-profile="' + escapeHtml(p.name) +
@@ -235,7 +249,7 @@
     $('xbox-count').textContent = fmt(data.platforms.xbox);
     $('ps-count').textContent = fmt(data.platforms.psn);
     chart('overview-chart', data.modeTotals, data.modeOrder);
-    $('top-five').innerHTML = data.players.slice(0,5).map(function (p,i) {
+    $('top-five').innerHTML = data.players.filter(clanEligible).slice(0,5).map(function (p,i) {
       return '<div class="leader-row"><span class="rank">' + String(i+1).padStart(2,'0') + '</span>' +
         '<div class="leader-player"><strong>' + playerLink(p) + '</strong><small>' +
         (p.platform === 'xbox' ? 'Xbox' : 'PlayStation') + ' · ' + fmt(p.wins) + ' wins</small></div>' +
@@ -253,7 +267,7 @@
     if (!data) return;
     var platform = $('leader-console').value;
     var key = $('sort').value;
-    var players = data.players.filter(function (p) { return platform === 'all' || platform === p.platform; });
+    var players = data.players.filter(function (p) { return clanEligible(p) && (platform === 'all' || platform === p.platform); });
     players.sort(function (a,b) {
       var av=rankingMetric(a,key),bv=rankingMetric(b,key);
       return Number(bv==null?-1:bv)-Number(av==null?-1:av)||b.kills-a.kills;
@@ -268,21 +282,18 @@
     }).join('') || '<tr><td class="empty" colspan="8">No players for this filter.</td></tr>';
   }
   function botSummary(player, detailed) {
-    var stats=player?.botStats;
-    if(!stats)return '';
-    var text='Scan unavailable';
-    if(stats.status==='untracked')text='Player not tracked';
-    if(stats.status==='never'||stats.status==='scanned'){
-      text=stats.status==='never'?'Never scanned':stats.percent+'% bots';
-      text+=' · '+stats.strikes+(stats.strikes===1?' strike':' strikes');
-      if(stats.strikes>=300)text+=' · Admin exclusion';
-      else if(stats.strikes>=3)text+=' · Excluded from PubgClans rankings';
-      if(detailed&&stats.scannedAt)text+=' · Scanned '+new Date(stats.scannedAt).toUTCString();
-    }
-    return '<div class="small muted">PubgClans · '+escapeHtml(text)+'</div>'+
-      (detailed?'<details class="small"><summary>How bot scans work</summary>'+
-      '<p>Average bot percentage in TPP squad games among the last 20 matches. A scanned 0% can also mean no qualifying games.</p>'+
-      '<p>A scan adds one strike for a squad game above 80% bots or three for a casual squad game. PubgClans excludes players at 3 strikes. At 300 or more, an admin excluded them. This dashboard keeps its own rankings.</p></details>':'');
+    if(!player)return '';
+    var member=rosterMember(player);
+    var notice=member&&!clanEligible(member)?
+      '<div class="small"><strong>3 or more bot strikes. You’re excluded from clan leaderboards for the rest of this season.</strong></div>':'';
+    if(!detailed)return notice;
+    var stats=player.botStats;
+    if(!stats||player.previousSeasonScan)return notice;
+    var text=stats.status==='scanned'?stats.percent+'% bots · Scanned '+new Date(stats.scannedAt).toUTCString():
+      stats.status==='never'?'Never scanned':stats.status==='untracked'?'Player not tracked':'Scan unavailable';
+    return notice+'<div class="small muted">'+escapeHtml(text)+'</div>'+
+      '<details class="small"><summary>How bot scans work</summary>'+
+      '<p>Bot percentage covers TPP squad games in the last 20 matches. A scan adds one strike for a squad game above 80% bots or three for a casual squad game. Three strikes exclude you from clan leaderboards for the rest of the season.</p></details>';
   }
   function renderRoster() {
     if (!data) return;
@@ -633,7 +644,8 @@
       matches:'Matches',damage:'Damage'};
     $('season-board-metric-label').textContent=(labels[metric]||metric).toUpperCase();
     var all=(Array.isArray(source?.entries)?source.entries:[])
-      .filter(function(r){return r.seasonId===chosen;});
+      .filter(function(r){var active=rosterMember(r)?.clanSeason||seasons[0];
+        return r.seasonId===chosen&&(chosen!==active||clanEligible(r));});
     var ranked=all.filter(function(r){
       return r[metric]!==null&&r[metric]!==undefined&&
         Number.isFinite(Number(r[metric]));
@@ -649,6 +661,7 @@
       'No saved '+kind+' observations for this game mode yet. Refresh individual players from PUBG to populate genuine results.';
     $('season-board-table').innerHTML=ranked.map(function(r,i){
       return '<tr><td>'+(i+1)+'</td><td><strong>'+escapeHtml(r.name)+
+        (chosen===(rosterMember(r)?.clanSeason||seasons[0])?window.PubgStrikeBadge(r):'')+
         '</strong></td><td>'+(r.platform==='xbox'?'Xbox':'PlayStation')+
         '</td><td><strong class="mint">'+seasonNumber(r[metric])+
         '</strong></td><td>'+(kind==='ranked'?
@@ -868,6 +881,8 @@
   function openProfile(name, fromLink, platform='auto') {
     var p=findPlayer(name,platform);if(!p)return;
     profilePlatform=p.platform;
+    var member=rosterMember(p);
+    if(member)p={...p,clanExcluded:!clanEligible(member),previousSeasonScan:member.previousSeasonScan};
     $('profile-name').dataset.name=p.name;
     $('profile-name').textContent=p.name;
     if(strikeBadge(p))$('profile-name').insertAdjacentHTML('beforeend',strikeBadge(p));

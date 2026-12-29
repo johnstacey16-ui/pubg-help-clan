@@ -86,7 +86,7 @@
     const needle=String(search||'').trim().toLowerCase();
     const minimum=Math.max(1,threshold(min)??3),coverage=Math.min(100,threshold(minCoverage)??0);
     const requirements=[['killsPerGame',threshold(minKills)],['damagePerGame',threshold(minDamage)],['winRate',threshold(minWinRate)]];
-    return orderRows(rows.filter(r=>r.games>=minimum&&(!platform||r.platform===platform)&&
+    return orderRows(rows.filter(r=>globalThis.ClanEligible?.(r)!==false&&r.games>=minimum&&(!platform||r.platform===platform)&&
       (!needle||r.name.toLowerCase().includes(needle))&&
       requirements.every(([key,n])=>n===null||(integer(r[key])!==null&&r[key]>=n))&&
       (!coverage||observedFor(r,sort)*100>=coverage*r.games)&&
