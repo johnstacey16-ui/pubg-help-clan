@@ -104,7 +104,7 @@ test('season selector keeps strike observations separate from other seasons and 
   ],'ranked',[{season:prior,strikes:3}]);
   const select=elements['season-history-season'];
   const summary=elements['season-history-summary'];
-  assert.match(select.innerHTML,/Season 42 🤖/);
+  assert.match(select.innerHTML,/Season 42 🤖 3 strikes · Excluded that season/);
   assert.doesNotMatch(select.innerHTML,/Season 43 🤖/);
   assert.doesNotMatch(summary.innerHTML,/🤖/);
   select.value=prior;

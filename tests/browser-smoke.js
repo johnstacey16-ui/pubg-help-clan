@@ -15,7 +15,7 @@ const fixture={schemaVersion:1,
   clanSeason:'division.bro.official.console-44',
   seasonModes:i===54?{}:{squad:{kills:7,damageDealt:300-i},duo:{kills:2},ranked:{currentRankPoint:1234}},
   strikeHistory:i===0?[{season:'division.bro.official.console-42',strikes:3}]:[],
-  botStats:i<3?{status:'scanned',percent:22,strikes:[1,0,3][i],scannedAt:'2026-12-05T18:32:27Z'}:undefined,
+  botStats:i<4?{status:'scanned',percent:22,strikes:[1,0,3,2][i],scannedAt:'2026-12-05T18:32:27Z'}:undefined,
   name:p.name,platform:'xbox',kills:200-i,wins:5+i,matches:120,
   kd:1.5,winRate:10,updatedAt:'2026-11-03T20:00:00Z',
   advanced:{damage:18000+i*100,assists:40,revives:15,top10:25},
@@ -139,7 +139,7 @@ async function run(){
    assert.equal(await page.locator('.overview-shortcut').count(),4);
    assert.ok(await page.locator('#page-clan').isVisible());
    assert.equal(await page.locator('#home-body tr').count(),55);
-   assert.equal(await page.locator('#home-body .bot-strike').count(),2);
+   assert.equal(await page.locator('#home-body .bot-strike').count(),3);
    assert.match(await page.locator('#home-period').innerText(),/Season 44/);
    assert.equal(await page.locator('#home-body tr:first-child td:nth-child(3)').innerText(),'7');
    assert.equal(await page.locator('#home-body tr:last-child td:nth-child(3)').innerText(),'—');
@@ -202,17 +202,25 @@ async function run(){
    await click(page,'players');
    assert.equal(await page.locator('#roster-table tr').count(),20);
    const robot=page.locator('#roster-table [data-profile="Member 01"] .bot-strike');
-   assert.equal(await page.locator('#roster-table .bot-strike').count(),2);
+   assert.equal(await page.locator('#roster-table .bot-strike').count(),3);
    assert.equal(await page.locator('#ranking-table [data-profile="Member 01"] .bot-strike').count(),1);
    assert.equal(await page.locator('#ranking-table [data-profile="Member 03"], #top-five [data-profile="Member 03"]').count(),0);
    assert.match(await page.locator('#roster-table').innerText(),/excluded from clan leaderboards for the rest of this season/);
+   for(const [id,expected] of [['01','🤖 1 strike'],['02',''],['03','🤖 3 strikes · Excluded'],['04','🤖 2 strikes']]){
+    for(const host of ['#home-body','#roster-table']){
+     const badge=page.locator(host+' [data-profile="Member '+id+'"] .bot-strike');
+     assert.deepEqual(await badge.allTextContents(),expected?[expected]:[]);
+    }
+   }
+   assert.match(await page.locator('#home-body .strike-excluded').innerText(),/Excluded/i);
+   assert.match(await page.locator('#roster-table [data-profile="Member 03"] .bot-strike').getAttribute('aria-label'),/Excluded from clan leaderboards for the rest of this season/);
    assert.equal(await robot.count(),1);
    assert.equal(await robot.getAttribute('aria-label'),'1 bot strike');
    assert.equal(await page.locator('#roster-table .ban-history').count(),1);
    await robot.click();
    assert.match(await page.locator('#profile-body .ban-history').innerText(),/Temporary ban · 3 days reported/);
-   assert.equal(await page.locator('#profile-name').innerText(),'Member 01 🤖');
-   assert.match(await page.locator('#profile-body .bot-history-warning').innerText(),/Season 42 .3 strikes/);
+   assert.equal(await page.locator('#profile-name').innerText(),'Member 01 🤖 1 strike');
+   assert.match(await page.locator('#profile-body .bot-history-warning').innerText(),/Season 42 .🤖 3 strikes/);
    await page.locator('#profile-close').click();
    await page.locator('#roster-next').click();
    assert.match(await page.locator('#roster-page-label').innerText(),/Page 2 of 3/);
