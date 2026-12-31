@@ -47,7 +47,7 @@
 @media(max-width:680px){
  #page-clan th:first-child {box-sizing:border-box;min-width:145px;width:145px;max-width:145px}
  #page-clan th:first-child .player-button {max-width:101px;text-align:left;vertical-align:middle}
- #panel-clan:has(#page-clan:not([hidden])) .clan-shortcuts {display:none}
+ 
 }
 
 #page-clan .home-rules {background:#101c30;border-bottom:1px solid #283650;color:#dae3f5;font:14px/1.5 Arial,sans-serif}

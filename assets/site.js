@@ -1236,8 +1236,9 @@
     }catch(error){}
   }
   var sharedViews={form:'match-lab',rivals:'rivalries',scout:'scouting'};
-  var startSection=(pagePicker?.options ? Array.from(pagePicker.options).some(o=>o.value===hash) :
-    Array.from(document.querySelectorAll('.page')).some(el=>el.id==='page-'+hash))?hash:'clan';
+  var startSection=pagePicker?.options?.length ?
+    (Array.from(pagePicker.options).some(o=>o.value===hash)?hash:'clan') :
+    (['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health'].includes(hash)?hash:'clan');
   go(sharedName?'overview':matchSharedName?sharedViews[matchSharedView]:startSection,Boolean(sharedName||matchSharedName));
   reload().then(async function(){
     if(matchSharedName){
