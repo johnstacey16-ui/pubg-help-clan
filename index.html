@@ -103,7 +103,6 @@
         <span class="clan-nav-group-label">Help & status</span>
         <button class="nav-link" type="button" data-page="help"><span>?</span> Analytics guide</button>
         <button class="nav-link" type="button" data-page="health"><span>◉</span> Data health</button>
-        <button class="nav-link" type="button" data-page="roadmap"><span>◎</span> Roadmap</button>
       </div>
     </nav>
     <div class="side-bottom"><b><span class="dot"></span> SUPABASE CACHE</b><p>One clan. One shared database. Xbox and PlayStation.</p><span class="chip">XBOX</span><span class="chip">PLAYSTATION</span></div>
@@ -116,7 +115,7 @@
         <optgroup label="Match analysis"><option value="matches">⚑ Match intelligence</option></optgroup>
         <optgroup label="Rankings & awards"><option value="leaderboard">🏆 Leaderboards</option><option value="season">🏆 Season & ranked</option><option value="awards">🥇 Clan awards</option><option value="global">◎ Official regional ranks</option></optgroup>
         <optgroup label="Data & insights"><option value="analysis">◈ Deep analysis</option><option value="sources">▤ PUBG data library</option><option value="data-tools">⇩ Data tools</option></optgroup>
-        <optgroup label="Help & status"><option value="help">? Analytics guide</option><option value="health">◉ Data health</option><option value="roadmap">◎ Roadmap</option></optgroup>
+        <optgroup label="Help & status"><option value="help">? Analytics guide</option><option value="health">◉ Data health</option></optgroup>
       </select></label>
     <p id="notice" role="status" aria-live="polite" class="notice">Loading saved PUBG statistics…</p>
     <section class="page" id="page-clan" aria-labelledby="home-title">
@@ -133,7 +132,6 @@
             <p><strong>Which matches count?</strong></p>
             <ul>
               <li>We check your last 20 matches each week.</li>
-              <li>Only third-person (TPP) Squad matches count. We ignore Solo, Duo and all FPP matches.</li>
             </ul>
             <p><strong>Weekly bot percentage · Resets each week</strong></p>
             <ul>
@@ -143,7 +141,7 @@
             </ul>
             <p><strong>Seasonal bot strikes · Reset when a new season starts</strong></p>
             <ul>
-              <li><strong>1 strike</strong> — You get one strike if the weekly scan finds one or more non-casual TPP Squad matches with over 80% bots.</li>
+              <li><strong>1 strike</strong> — You get one strike if the weekly scan finds one or more matches with over 80% bots.</li>
               <li><strong>2 strikes</strong> — You get a second strike if another weekly scan finds the same issue. The first two strikes are warnings.</li>
               <li><strong>3 or more strikes</strong> — The 🤖 icon appears beside your name. You lose eligibility for leaderboards and awards <b>for the rest of the season</b>, even if your weekly average falls to 12% or below.</li>
               <li><strong>Casual TPP Squad</strong> — A single match gives you 3 strikes immediately when detected.</li>
@@ -1159,7 +1157,6 @@
         <p class="small muted">Expired entries are not deleted by this panel and may remain available as clearly labelled stale fallbacks elsewhere.</p>
       </div>
     </section>
-    <section class="page" id="page-roadmap" hidden><div class="page-head"><p class="eyebrow">THE DEVELOPMENT PLAN</p><h1>What's <em>next.</em></h1><p>Tracked in GitHub: no claiming features are done before their acceptance checks.</p></div><div class="roadmap-grid"><article class="card panel"><span class="mint">FOUNDATION</span><h3>First working web app</h3><p>Responsive website, saved-data API, roster, leaderboard, modes, comparisons.</p></article><article class="card panel"><span class="lavender">PHASE TWO</span><h3>Profiles and discovery</h3><p>Advanced statistics, real historical snapshots, shareable player profiles.</p></article><article class="card panel"><span class="lavender">PHASE THREE</span><h3>Match, weapon and opponent analysis</h3><p>Real match records, combat events, rivals, weapon mastery and ranked histories. No replay visualizations.</p></article><article class="card panel"><span class="lavender">PHASE FOUR</span><h3>Protected refresh and release</h3><p>Admin web controls, Discord integration, browser regression and Xbox checks.</p></article></div><div class="card panel"><h3>Saved visual references & roadmap</h3><p>The original vector example pictures are versioned in GitHub.</p><div class="links"><a href="/design/overview-reference.svg" target="_blank" rel="noopener noreferrer">Overview reference ↗</a><a href="/design/leaderboard-reference.svg" target="_blank" rel="noopener noreferrer">Leaderboard reference ↗</a><a href="https://github.com/johnstacey16-ui/Pubg-clan-bot/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">Full checklist ↗</a></div></div></section>
     <footer>CONSOLE//CLAN INTELLIGENCE <span>Xbox + PlayStation · Saved official PUBG data</span><span>Same Discord bot · Same Supabase database</span></footer>
   </main></div>
 </div>

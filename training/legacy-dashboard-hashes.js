@@ -8,7 +8,7 @@
   var hash=window.location.hash.slice(1);
   var pages=new Set(['clan','overview','leaderboard','players','modes','matches',
     'weapons','season','teammates','compare','awards','analysis','data-tools',
-    'help','survival','sources','global','health','roadmap']);
+    'help','survival','sources','global','health']);
   if(hash.startsWith('player/')||pages.has(hash))
     window.location.replace('/dashboard/'+window.location.hash);
 })();

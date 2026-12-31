@@ -542,7 +542,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <optgroup label="Match analysis"><option value="matches">⚑ Match intelligence</option></optgroup>
         <optgroup label="Rankings & awards"><option value="leaderboard">🏆 Leaderboards</option><option value="season">🏆 Season & ranked</option><option value="awards">🥇 Clan awards</option><option value="global">◎ Official regional ranks</option></optgroup>
         <optgroup label="Data & insights"><option value="analysis">◈ Deep analysis</option><option value="sources">▤ PUBG data library</option><option value="data-tools">⇩ Data tools</option></optgroup>
-        <optgroup label="Help & status"><option value="help">? Analytics guide</option><option value="health">◉ Data health</option><option value="roadmap">◎ Roadmap</option></optgroup>
+        <optgroup label="Help & status"><option value="help">? Analytics guide</option><option value="health">◉ Data health</option></optgroup>
       </select></label>
   <nav class="phone-only clan-shortcuts" aria-label="Quick access">
     <button type="button" data-section="overview">Search</button>
@@ -587,7 +587,6 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <span class="clan-nav-group-label">Help & status</span>
         <button class="nav-link" type="button" data-page="help"><span>?</span> Analytics guide</button>
         <button class="nav-link" type="button" data-page="health"><span>◉</span> Data health</button>
-        <button class="nav-link" type="button" data-page="roadmap"><span>◎</span> Roadmap</button>
       </div>
     </nav>
   <div id="content" class="clan-dashboard-content">
@@ -607,7 +606,6 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
             <p><strong>Which matches count?</strong></p>
             <ul>
               <li>We check your last 20 matches each week.</li>
-              <li>Only third-person (TPP) Squad matches count. We ignore Solo, Duo and all FPP matches.</li>
             </ul>
             <p><strong>Weekly bot percentage · Resets each week</strong></p>
             <ul>
@@ -617,7 +615,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
             </ul>
             <p><strong>Seasonal bot strikes · Reset when a new season starts</strong></p>
             <ul>
-              <li><strong>1 strike</strong> — You get one strike if the weekly scan finds one or more non-casual TPP Squad matches with over 80% bots.</li>
+              <li><strong>1 strike</strong> — You get one strike if the weekly scan finds one or more matches with over 80% bots.</li>
               <li><strong>2 strikes</strong> — You get a second strike if another weekly scan finds the same issue. The first two strikes are warnings.</li>
               <li><strong>3 or more strikes</strong> — The 🤖 icon appears beside your name. You lose eligibility for leaderboards and awards <b>for the rest of the season</b>, even if your weekly average falls to 12% or below.</li>
               <li><strong>Casual TPP Squad</strong> — A single match gives you 3 strikes immediately when detected.</li>
@@ -1633,7 +1631,6 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         <p class="small muted">Expired entries are not deleted by this panel and may remain available as clearly labelled stale fallbacks elsewhere.</p>
       </div>
     </section>
-    <section class="page" id="page-roadmap" hidden><div class="page-head"><p class="eyebrow">THE DEVELOPMENT PLAN</p><h1>What's <em>next.</em></h1><p>Tracked in GitHub: no claiming features are done before their acceptance checks.</p></div><div class="roadmap-grid"><article class="card panel"><span class="mint">FOUNDATION</span><h3>First working web app</h3><p>Responsive website, saved-data API, roster, leaderboard, modes, comparisons.</p></article><article class="card panel"><span class="lavender">PHASE TWO</span><h3>Profiles and discovery</h3><p>Advanced statistics, real historical snapshots, shareable player profiles.</p></article><article class="card panel"><span class="lavender">PHASE THREE</span><h3>Match, weapon and opponent analysis</h3><p>Real match records, combat events, rivals, weapon mastery and ranked histories. No replay visualizations.</p></article><article class="card panel"><span class="lavender">PHASE FOUR</span><h3>Protected refresh and release</h3><p>Admin web controls, Discord integration, browser regression and Xbox checks.</p></article></div><div class="card panel"><h3>Saved visual references & roadmap</h3><p>The original vector example pictures are versioned in GitHub.</p><div class="links"><a href="/design/overview-reference.svg" target="_blank" rel="noopener noreferrer">Overview reference ↗</a><a href="/design/leaderboard-reference.svg" target="_blank" rel="noopener noreferrer">Leaderboard reference ↗</a><a href="https://github.com/johnstacey16-ui/Pubg-clan-bot/blob/main/ROADMAP.md" target="_blank" rel="noopener noreferrer">Full checklist ↗</a></div></div></section>
     <footer>CONSOLE//CLAN INTELLIGENCE <span>Xbox + PlayStation · Saved official PUBG data</span><span>Same Discord bot · Same Supabase database</span></footer>
 
   </div>
@@ -1852,7 +1849,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   <div class="eyebrow">Combat · Recoil</div>
   <h1>Per-Shot Recoil Analyzer</h1>
   <p class="sub">Explore recoil build-up, compare stance and attachment effects, and fire independent simulated sprays using weapon-specific reference curves.</p>
-  <p class="recoil-coverage">27 weapons with reference curves · Existing toolkit values take precedence where sources differ. <a href="https://www.pubgintel.com/pubg-per-shot-analyzer" target="_blank" rel="noopener noreferrer">PUBGIntel reference</a></p>
+  <p class="recoil-coverage">27 weapons with reference curves · Existing toolkit values take precedence where sources differ.</p>
   <div class="card">
     <div class="section-h">Weapon &amp; firing setup</div>
     <div class="toolbar">
@@ -2222,7 +2219,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   <section id="dg_hit_area" class="dg-section" aria-labelledby="dg_area_title"><p class="dg-kicker">02 / WHERE THE BULLET LANDS</p><h2 id="dg_area_title">Hit Area Modifier</h2><p>Each of the thirteen precise body regions has its own hit-area factor. These factors stay the same across the listed classes; class and gear modifiers are applied separately. Left and right limbs share the same values.</p><div class="dg-area-layout"><div id="dg_area_model"></div><div><div id="dg_area_table"></div><p class="dg-source-note">100% means ×1.00; 110% means ×1.10. This layer alone does not represent final damage. The neutral training mannequin uses the same anatomical regions as the interactive map. Leader lines are diagram references, rather than an exact PUBG collision mesh.</p></div></div></section>
   <section id="dg_weapon_class" class="dg-section" aria-labelledby="dg_class_title"><p class="dg-kicker">03 / WHAT YOU FIRE</p><h2 id="dg_class_title">Weapon Class Modifier</h2><p>Compare all seven class profiles. SMGs give more weight to limb hits; sniper rifles give more weight to head and torso hits. These models show only the class factor, before hit-area and gear effects.</p><p class="helptext">Class defaults are shown here. Weapon-specific exceptions still apply in the live calculation: Dragunov uses ×2.80 for head and neck instead of the DMR default ×2.35. LMG pelvis and torso factors differ.</p><div id="dg_class_models" class="dg-model-grid"></div></section>
   <section id="dg_combined" class="dg-section" aria-labelledby="dg_combined_title"><p class="dg-kicker">04 / THE COMPLETE MULTIPLIER</p><h2 id="dg_combined_title">Combined Multipliers: Weapon Class, Hit Area &amp; Gear</h2><p>Class × hit area × armour remaining. Change the helmet and vest to compare protection across every class. Distance is excluded from this view.</p><div class="dg-gear-controls"><div class="field"><label for="dg_helmet">Guide helmet</label><select id="dg_helmet"><option value="0">None</option><option value="1">Level 1</option><option value="2" selected>Level 2</option><option value="3">Level 3</option></select></div><div class="field"><label for="dg_vest">Guide vest</label><select id="dg_vest"><option value="0">None</option><option value="1">Level 1</option><option value="2" selected>Level 2</option><option value="3">Level 3</option></select></div><button type="button" id="dg_copy_gear">Use Combat Lab gear</button></div><p id="dg_gear_context" class="workspace-context" aria-live="polite"></p><div id="dg_combined_models" class="dg-model-grid"></div></section>
-  <p class="dg-source-note">The guide exposes the same multiplier data used by our damage engine. <a href="https://pubgstatistics.com/weapons" target="_blank" rel="noopener noreferrer">PUBGStatistics reference</a>. Armour factors assume intact standard gear: Level 1 ×0.70, Level 2 ×0.60, Level 3 ×0.45. Helmets apply to head/neck, vests to torso/pelvis, and limbs stay unprotected. Class diagrams show class defaults rather than every weapon exception. Shotgun multipliers are per-pellet factors, not guaranteed whole-shell damage.</p>
+  <p class="dg-source-note">The guide exposes the same multiplier data used by our damage engine. Armour factors assume intact standard gear: Level 1 ×0.70, Level 2 ×0.60, Level 3 ×0.45. Helmets apply to head/neck, vests to torso/pelvis, and limbs stay unprotected. Class diagrams show class defaults rather than every weapon exception. Shotgun multipliers are per-pellet factors, not guaranteed whole-shell damage.</p>
 </section>
 
   <p id="combat-selected-context" class="workspace-context" role="status"></p>

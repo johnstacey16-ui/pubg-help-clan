@@ -152,7 +152,7 @@
   }
 
   function go(page, preserveHash) {
-    if (['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'].indexOf(page) === -1) return;
+    if (['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health'].indexOf(page) === -1) return;
     current = page;
     if(data && page==='clan')refreshReturningRoster();
     document.querySelectorAll('.page').forEach(function (el) { el.hidden = el.id !== 'page-' + page; });
@@ -166,7 +166,7 @@
     document.querySelectorAll('.clan-nav-group').forEach(function(group){
       group.classList.toggle('has-active',!!group.querySelector('.nav-link.active'));
     });
-    $('crumb').textContent = {clan:'Clan home',overview:'Overview',leaderboard:'Leaderboards',players:'Player roster',modes:'Game modes','full-stats':'Complete player stats',compare:'Compare',matches:'Match intelligence',weapons:'Weapon mastery',season:'Season & ranked',teammates:'Teammate insights',awards:'Clan awards',analysis:'Deep analysis','data-tools':'Data workbench',help:'Analytics guide',survival:'Survival mastery',sources:'PUBG data library',global:'Official regional ranks',health:'Data health',roadmap:'Roadmap'}[page];
+    $('crumb').textContent = {clan:'Clan home',overview:'Overview',leaderboard:'Leaderboards',players:'Player roster',modes:'Game modes','full-stats':'Complete player stats',compare:'Compare',matches:'Match intelligence',weapons:'Weapon mastery',season:'Season & ranked',teammates:'Teammate insights',awards:'Clan awards',analysis:'Deep analysis','data-tools':'Data workbench',help:'Analytics guide',survival:'Survival mastery',sources:'PUBG data library',global:'Official regional ranks',health:'Data health'}[page];
     // The dashboard is lazy-loaded inside the shared HELP toolkit. It can
     // finish booting after a user has already returned to another tool.
     // Never hijack a toolkit tool URL or its scroll position in that case.
@@ -1206,7 +1206,7 @@
       } else sharedName=decodeURIComponent(path);
     }catch(error){}
   }
-  go(sharedName?'overview':matchSharedName?'matches':(['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'].includes(hash)?hash:'clan'),Boolean(sharedName||matchSharedName));
+  go(sharedName?'overview':matchSharedName?'matches':(['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health'].includes(hash)?hash:'clan'),Boolean(sharedName||matchSharedName));
   reload().then(async function(){
     if(matchSharedName){
       var linked=findPlayer(matchSharedName);
