@@ -1,195 +1,182 @@
-
-// HELP Clan workspace navigation. Calculator scripts and existing content remain unchanged.
+// Navigation owns URLs and visibility. Calculator engines stay mounted.
 (function(){
   'use strict';
-  const panelIds = ["panel-clan","panel-sensitivity","panel-combat","panel-hit-zone","panel-recoil2","panel-attach","panel-backpack"];
-  const navButtons = Array.from(document.querySelectorAll('#app-toolnav [data-open-panel]'));
-  // Seven real workspaces share the toolkit's sidebar and topbar.
-  const toolCount=panelIds.length;
-  const toggle = document.getElementById('mobile-nav-toggle');
-  const scrim = document.getElementById('sidebar-scrim');
-  const title = document.getElementById('active-tool-heading');
-  const index = document.getElementById('active-tool-index');
-  const root = document.body;
-  let currentPanel = 'panel-sensitivity';
-  let lastToolkitPanel = 'panel-sensitivity';
-  const clanSections=new Set(['clan','overview','leaderboard','players','modes','full-stats','matches',
-    'weapons','season','teammates','compare','awards','analysis','data-tools',
-    'help','survival','sources','global','health','roadmap']);
-  // Deep links to Combat subsections must activate the Combat tool, not Scope.
-  const combatAnchors=new Set(['combat-database','compare-weapons','how-thresholds-work','armor-guide']);
-  const sensitivityAnchors=new Set(['sensitivity-panel-scope','sensitivity-panel-vert','sensitivity-panel-res','current-sensitivities']);
-  const labAnchors=new Set(['panel-range','panel-ttk','damage-guide','dg_calculation','dg_hit_area','dg_weapon_class','dg_combined']);
-  const isAnchor=id=>combatAnchors.has(id)||sensitivityAnchors.has(id)||labAnchors.has(id);
-  function panelForHash(id){
-    const target = panelIds.includes(id) ? id : panelIds[0];
-    if(id.startsWith('player/')||clanSections.has(id))return 'panel-clan';
-    return combatAnchors.has(id)?'panel-combat':labAnchors.has(id)?'panel-hit-zone':sensitivityAnchors.has(id)?'panel-sensitivity':target;
-  }
-  function scrollCombatAnchor(id){
-    if(!isAnchor(id))return;
-    const anchor=document.getElementById(id);
-    if(anchor && typeof anchor.scrollIntoView==='function')
-      anchor.scrollIntoView({behavior:id==='damage-guide'||id.startsWith('dg_')?'instant':'auto',block:'start'});
-  }
-
-  const main = document.getElementById('app-main');
-  const search = document.getElementById('menu-search');
-  const closeButton = document.getElementById('menu-close');
-  const sections = document.getElementById('menu-sections');
-  const picker = document.getElementById('clan-page-select');
-  const scrollArea = document.querySelector('.sidebar-scroll');
-  const crumb = document.getElementById('crumb');
-
-  // Use the same grouping and names as the dashboard's native picker.
-  for (const group of picker.querySelectorAll('optgroup')) {
-    const block = document.createElement('section');
-    const heading = document.createElement('h3');
-    heading.textContent = group.label === 'Home' ? 'Clan dashboard' : group.label;
+  const get=id=>document.getElementById(id);
+  const all=selector=>Array.from(document.querySelectorAll(selector));
+  const tools=all('#app-toolnav [data-route]');
+  const picker=get('clan-page-select'), sections=get('menu-sections');
+  const search=get('menu-search'), toggle=get('mobile-nav-toggle');
+  const main=get('app-main'), title=get('active-tool-heading');
+  const clan='panel-clan', home='panel-sensitivity';
+  const anchors={
+    'panel-combat':['recoil-bias','combat-database','compare-weapons','how-thresholds-work','armor-guide'],
+    'panel-sensitivity':['pixel-speed','variable-zoom','sensitivity-panel-scope','sensitivity-panel-vert','sensitivity-panel-res'],
+    'damage-guide':['dg_calculation','dg_hit_area','dg_weapon_class','dg_combined'],
+    'panel-recoil2':['rc-curves','rc-attachments','rc_chart','rc-spray','rc-values']
+  };
+  let route='', lastTool=home;
+  const clanPage=id=>Array.from(picker.options).some(o=>o.value===id);
+  for(const group of picker.querySelectorAll('optgroup')){
+    const block=document.createElement('details'), heading=document.createElement('summary');
+    block.className='field-group';
+    heading.textContent=group.label;
     block.append(heading);
-    for (const option of group.children) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.section = option.value;
-      button.textContent = option.value === 'overview' ? 'Overview & player search' : option.text.trim().replace(/^\S+\s+/, '');
+    for(const option of group.children){
+      const button=document.createElement('button');
+      button.type='button';
+      button.dataset.section=option.value;
+      button.textContent=option.text;
       block.append(button);
     }
     sections.append(block);
   }
-  const links = Array.from(document.querySelectorAll('#menu-sections button, .clan-shortcuts button'));
-  function markSection(){
-    const active = currentPanel === 'panel-clan';
+  const groups=all('.field-group');
+  const links=all('[data-section]');
+  function expand(group){
+    for(const item of groups)item.open=item===group;
+  }
+  for(const group of groups){
+    group.querySelector('summary').addEventListener('click',event=>{
+      event.preventDefault();
+      expand(group.open?null:group);
+    });
+  }
+  function mark(){
     for(const link of links){
-      if(active && link.dataset.section === picker.value) link.setAttribute('aria-current','page');
+      if(route===clan && link.dataset.section===picker.value)link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
+    const target=route===clan?sections.querySelector('[aria-current]'):get('app-toolnav').querySelector('[aria-current]');
+    if(!search.value)expand(target?.closest('details'));
   }
-  new MutationObserver(markSection).observe(crumb,{childList:true});
-  for(const link of links){
-    link.addEventListener('click',()=>{
-      const page = link.dataset.section;
-      if(currentPanel !== 'panel-clan') selectPanel('panel-clan',{updateHistory:true,scroll:true,focus:true});
-      else {
-        closeMenu();
-        title.focus({preventScroll:true});
-      }
-      // On a cold load site.js reads the hash before binding the picker.
-      history.replaceState(null,'',page==='clan'?'/dashboard/':'/dashboard/#'+page);
-      picker.value = page;
-      picker.dispatchEvent(new Event('change'));
-      markSection();
-    });
-  }
-  const aliases = {
-    overview:'search gamertag xbox psn', players:'members roster',
-    matches:'lobbies rivals rivalries form activity scouting sessions',
-    leaderboard:'rankings', 'panel-hit-zone':'damage ttk range',
-    'panel-sensitivity':'scope ads vertical', 'panel-backpack':'inventory'
+  new MutationObserver(mark).observe(get('crumb'),{childList:true});
+  const aliases={
+    'panel-sensitivity':'scope ads pixel speed zoom vertical resolution',
+    'panel-combat':'combat db bias armour', 'panel-backpack':'inventory gear loadout',
+    'panel-hit-zone':'combat lab hit zones','panel-recoil2':'spray curves',
+    'player-profile':'search gamertag xbox psn',players:'members',matches:'form',
+    leaderboard:'rankings',intel:'telemetry',rivalries:'rivals',lobbies:'lobby'
   };
   function filterMenu(){
-    const query = search.value.trim().toLowerCase();
-    const items = [...navButtons, ...sections.querySelectorAll('button')];
-    let count = 0;
-    for(const item of items){
-      const key = item.dataset.section || item.dataset.openPanel;
-      const label = item.textContent+' '+(aliases[key] || '');
-      item.hidden = !label.toLowerCase().includes(query);
-      if(!item.hidden) count++;
+    const query=search.value.trim().toLowerCase();
+    let count=0;
+    for(const group of groups){
+      const label=group.querySelector('summary').textContent;
+      let found=false;
+      for(const button of group.querySelectorAll('button')){
+        const key=button.dataset.route||button.dataset.section;
+        button.hidden=![label,button.textContent,aliases[key]].join(' ').toLowerCase().includes(query);
+        if(!button.hidden){found=true;count++;}
+      }
+      group.hidden=!found;
+      if(query)group.open=found;
     }
-    document.getElementById('app-toolnav').hidden = navButtons.every(item=>item.hidden);
-    for(const block of sections.children) block.hidden = !block.querySelector('button:not([hidden])');
-    document.getElementById('menu-status').textContent = !query ? '' :
-      count ? count+' found' : 'No results. Try “matches” or “scope”.';
-    scrollArea.scrollTop = 0;
+    if(!query)mark();
+    get('menu-status').textContent=!query?'':count?count+' found':'No results. Try “matches” or “scope”.';
+    document.querySelector('.sidebar-scroll').scrollTop=0;
   }
   search.addEventListener('input',filterMenu);
-  closeButton.addEventListener('click',closeMenu);
+  function menu(open,more=false){
+    document.body.classList.toggle('sidebar-open',open);
+    main.inert=open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open?'Close toolkit navigation':'Open toolkit navigation');
+    if(!open){search.value='';filterMenu();}
+    (open?get('menu-close'):toggle).focus({preventScroll:true});
+    if(more){
+      const area=document.querySelector('.sidebar-scroll');
+      area.scrollTop+=sections.getBoundingClientRect().top-area.getBoundingClientRect().top;
+    }
+  }
+  const isOpen=()=>document.body.classList.contains('sidebar-open');
+  toggle.addEventListener('click',()=>menu(!isOpen()));
+  get('more-clan').addEventListener('click',()=>menu(true,true));
+  for(const id of ['menu-close','sidebar-scrim'])get(id).addEventListener('click',()=>menu(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen())menu(false);});
+  window.addEventListener('resize',()=>{if(innerWidth>900&&isOpen())menu(false);});
 
-  function closeMenu(){
-    if(!root.classList.contains('sidebar-open')) return;
-    main.inert = false;
-    search.value = '';
-    filterMenu();
-    toggle.focus({preventScroll:true});
-    root.classList.remove('sidebar-open');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Open toolkit navigation');
+  function selectPanel(key){
+    const button=tools.find(b=>b.dataset.route===key);
+    const id=button.dataset.openPanel;
+    route=key;
+    if(key!==clan)lastTool=key;
+    document.body.dataset.tool=key;
+    for(const panel of all('.hub-main')){
+      panel.classList.toggle('active',panel.id===id);
+      panel.setAttribute('aria-hidden',String(panel.id!==id));
+    }
+    for(const item of tools){
+      item.classList.toggle('active',item===button);
+      if(item===button)item.setAttribute('aria-current','page');
+      else item.removeAttribute('aria-current');
+    }
+    const label=button.querySelector('.nav-tool-name');
+    title.textContent=window.HelpLanguage?.english(label)||label.textContent;
+    const index=get('active-tool-index'), number=tools.indexOf(button)+1;
+    index.textContent=String(number).padStart(2,'0')+' / '+tools.length;
+    index.setAttribute('aria-label','Tool '+number+' of '+tools.length);
+    document.dispatchEvent(new CustomEvent('help:panel-changed',{detail:{id,route:key}}));
   }
-  function openMenu(){
-    root.classList.add('sidebar-open');
-    main.inert = true;
-    closeButton.focus({preventScroll:true});
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-label', 'Close toolkit navigation');
+  function reveal(hash){
+    if(hash==='recoil-bias'){
+      document.querySelector('[data-combat-view="handling"][aria-pressed="false"]')?.click();
+      const column=all('#wTable .colheader th').find(th=>(window.HelpLanguage?.english(th)||th.textContent).includes('H.Bias'));
+      (column||get('combat-database'))?.scrollIntoView({block:'center',inline:'center'});
+    }else get(hash)?.scrollIntoView({block:'start'});
   }
-  function selectPanel(id, options = {}){
-    if(!panelIds.includes(id)) return false;
-    const changed = id !== currentPanel;
-    currentPanel = id;
-    markSection();
-    if(id!=='panel-clan')lastToolkitPanel=id;
-    document.querySelectorAll('.hub-main').forEach(panel=>{
-      const active = panel.id === id;
-      panel.classList.toggle('active', active);
-      panel.setAttribute('aria-hidden', String(!active));
-    });
-    navButtons.forEach(button=>{
-      const active = button.dataset.openPanel === id;
-      button.classList.toggle('active', active);
-      if(active) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
-    });
-    const button = navButtons.find(item=>item.dataset.openPanel===id);
-    const label=button?.querySelector('.nav-tool-name');
-    title.textContent = label ? (window.HelpLanguage?.english(label)||label.textContent).trim() : '';
-    const currentIndex = panelIds.indexOf(id)+1;
-    index.innerHTML = String(currentIndex).padStart(2,'0')+' <i>/</i> '+String(toolCount).padStart(2,'0');
-    index.setAttribute('aria-label','Tool '+currentIndex+' of '+toolCount);
-    if(options.updateHistory && location.hash !== '#'+id) history.pushState({panel:id},'', id==='panel-clan'?'/dashboard/':'/#'+id);
-    if(id==='panel-clan' && options.updateHistory && picker.value!=='clan'){
-      picker.value='clan';
+  function followHash(){
+    const hash=location.hash.slice(1);
+    const shared=/^(matches\/)?player\//.test(hash);
+    const page=clanPage(hash)?hash:'clan';
+    const anchor=Object.keys(anchors).find(key=>anchors[key].includes(hash));
+    const next=anchor||tools.find(b=>b.dataset.route===hash)?.dataset.route||
+      (shared||clanPage(hash)||location.pathname.startsWith('/dashboard')?clan:home);
+    if(route!==next)selectPanel(next);
+    const profile=get('profile');
+    if(!shared&&profile?.open)profile.close();
+    if(next===clan&&!shared&&picker.value!==page){
+      picker.value=page;
       picker.dispatchEvent(new Event('change'));
     }
-    if(options.scroll && changed) window.scrollTo({top:0,behavior:'auto'});
-    const wasOpen = root.classList.contains('sidebar-open');
-    closeMenu();
-    if(wasOpen && options.focus) title.focus({preventScroll:true});
-    document.dispatchEvent(new CustomEvent('help:panel-changed',{detail:{id}}));
-    return true;
+    mark();
+    if(anchor)requestAnimationFrame(()=>reveal(hash));
+    else if(!shared)window.scrollTo(0,0);
   }
-  navButtons.forEach(button=>{
-    button.addEventListener('click',()=>selectPanel(button.dataset.openPanel,{updateHistory:true,scroll:true,focus:true}));
-  });
-  document.querySelectorAll('[data-return-tool]').forEach(link=>{
-    link.addEventListener('click',event=>{
-      event.preventDefault();
-      selectPanel(lastToolkitPanel,{updateHistory:true,scroll:true,focus:true});
-    });
-  });
-  toggle.addEventListener('click',()=>root.classList.contains('sidebar-open') ? closeMenu() : openMenu());
-  scrim.addEventListener('click',closeMenu);
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape' && root.classList.contains('sidebar-open')) {
-      closeMenu();
-      toggle.focus();
+  function navigate(key){
+    const url=key===clan||key==='clan'?'/dashboard/':clanPage(key)?'/dashboard/#'+key:'/#'+key;
+    if(location.pathname+location.search+location.hash!==url)history.pushState(null,'',url);
+    if(isOpen())menu(false);
+    followHash();
+    title.focus({preventScroll:true});
+  }
+  for(const button of [...tools,...links]){
+    button.addEventListener('click',()=>navigate(button.dataset.route||button.dataset.section));
+  }
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const key=link.hash.slice(1);
+    if(link.hasAttribute('data-return-tool')){event.preventDefault();navigate(lastTool);}
+    else if(link.origin===location.origin && (Object.values(anchors).flat().includes(key)||tools.some(b=>b.dataset.route===key))){
+      event.preventDefault();navigate(key);
     }
   });
-  window.addEventListener('resize',()=>{ if(window.innerWidth>900) closeMenu(); },{passive:true});
-  function followHash(){
-    const id=decodeURIComponent(location.hash.slice(1));
-    const target=id?panelForHash(id):
-      location.pathname.startsWith('/dashboard')?'panel-clan':'panel-sensitivity';
-    if(target!==currentPanel)selectPanel(target,{scroll:!isAnchor(id)});
-    if(isAnchor(id))scrollCombatAnchor(id);
-  }
+  const copy=get('copy-view');
+  let timer;
+  copy.addEventListener('click',async()=>{
+    const url=location.origin+location.pathname+location.hash;
+    try{
+      await navigator.clipboard.writeText(url);
+      copy.textContent='Link copied';
+      clearTimeout(timer);
+      timer=setTimeout(()=>{copy.textContent='Copy link';},1800);
+    }catch{window.prompt('Copy this link',url);}
+  });
   window.addEventListener('popstate',followHash);
   window.addEventListener('hashchange',followHash);
-  const initialHash=decodeURIComponent(location.hash.slice(1));
-  selectPanel(initialHash?panelForHash(initialHash):
-    location.pathname.startsWith('/dashboard')?'panel-clan':'panel-sensitivity');
-  // DB subsection targets are generated by the next script. Scroll on load.
+  followHash();
   window.addEventListener('load',()=>{
-    const id=decodeURIComponent(location.hash.slice(1));
-    if(isAnchor(id))scrollCombatAnchor(id);
+    const hash=location.hash.slice(1);
+    if(Object.values(anchors).flat().includes(hash))reveal(hash);
   });
 })();

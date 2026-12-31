@@ -151,9 +151,19 @@
     }
   }
 
+  var visibleSection = '', lastMatchChoice = null, lastTeammate, lastSeasonPlayer;
   function go(page, preserveHash) {
+    var switcher=$('clan-page-select');
+    var section=page;
+    var option=switcher && switcher.options && Array.from(switcher.options).find(function(o){return o.value===section;});
+    if(option && option.dataset?.parent)page=option.dataset.parent;
+    var samePage=visibleSection && current===page;
     if (['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health'].indexOf(page) === -1) return;
     current = page;
+    visibleSection=section;
+    var workspace=$('panel-clan');
+    if(workspace)workspace.dataset.view=section;
+    if(section==='intel' && $('telemetry-opt-in'))$('telemetry-opt-in').open=true;
     if(data && page==='clan')refreshReturningRoster();
     document.querySelectorAll('.page').forEach(function (el) { el.hidden = el.id !== 'page-' + page; });
     document.querySelectorAll('[data-page]').forEach(function (el) {
@@ -161,12 +171,11 @@
       if (el.dataset.page === page) el.setAttribute('aria-current','page');
       else el.removeAttribute('aria-current');
     });
-    var switcher=$('clan-page-select');
-    if(switcher)switcher.value=page;
+    if(switcher)switcher.value=section;
     document.querySelectorAll('.clan-nav-group').forEach(function(group){
       group.classList.toggle('has-active',!!group.querySelector('.nav-link.active'));
     });
-    $('crumb').textContent = {clan:'Clan home',overview:'Overview',leaderboard:'Leaderboards',players:'Player roster',modes:'Game modes','full-stats':'Complete player stats',compare:'Compare',matches:'Match intelligence',weapons:'Weapon mastery',season:'Season & ranked',teammates:'Teammate insights',awards:'Clan awards',analysis:'Deep analysis','data-tools':'Data workbench',help:'Analytics guide',survival:'Survival mastery',sources:'PUBG data library',global:'Official regional ranks',health:'Data health'}[page];
+    $('crumb').textContent = option?.dataset?.parent ? option.text : {clan:'Clan home',overview:'Overview',leaderboard:'Leaderboards',players:'Player roster',modes:'Game modes','full-stats':'Complete player stats',compare:'Compare',matches:'Match intelligence',weapons:'Weapon mastery',season:'Season & ranked',teammates:'Teammate insights',awards:'Clan awards',analysis:'Deep analysis','data-tools':'Data workbench',help:'Analytics guide',survival:'Survival mastery',sources:'PUBG data library',global:'Official regional ranks',health:'Data health'}[page];
     // The dashboard is lazy-loaded inside the shared HELP toolkit. It can
     // finish booting after a user has already returned to another tool.
     // Never hijack a toolkit tool URL or its scroll position in that case.
@@ -174,12 +183,18 @@
     var isActiveClan=!clanPanel||typeof clanPanel.classList?.contains!=='function'||
       clanPanel.classList.contains('active');
     try {
-      if(!preserveHash&&isActiveClan)
-        history.replaceState(null,'',page==='clan'?'/dashboard/':'/dashboard/#'+page);
+      if(!preserveHash&&isActiveClan){
+        var destination=section==='clan'?'/dashboard/':'/dashboard/#'+section;
+        if(location.pathname+location.hash!==destination)history.pushState(null,'',destination);
+      }
     } catch (e) {}
     if(isActiveClan)window.scrollTo(0,0);
+    if(samePage && (page==='analysis'||page==='awards'||page==='overview'))return;
+    if(samePage && page==='teammates' && lastTeammate===insightNames.teammates)return;
+    if(samePage && page==='season' && lastSeasonPlayer===seasonName)return;
     if(page==='matches'){
-      if(data)loadCachedMatches();
+      if(data && lastMatchChoice!==matchName)loadCachedMatches();
+      if(samePage)return;
       window.ClanMatchBoard?.load();
       window.ClanActivityPulse?.load();
     }
@@ -495,6 +510,7 @@
   async function loadCachedMatches() {
     var choice=matchName,p=findPlayer(choice);
     if(!p)return;
+    lastMatchChoice=choice;
     var request=++matchRequest,name=p.name;
     matchArchive=null;archiveControls('Reading saved match history…');
     $('match-note').textContent='Reading saved console match data for '+name+'…';
@@ -520,6 +536,7 @@
         (result.archivedCount?' · '+result.archivedCount+' archived':'');
     }catch(error){
       if(request!==matchRequest)return;
+      lastMatchChoice=null;
       archiveControls('Saved matches unavailable. Try reloading.');
       $('match-note').textContent='Saved match data is temporarily unavailable.';
       $('match-results').innerHTML='<p class="match-empty">The website could not read saved match records. Try Reload saved matches.</p>';
@@ -576,6 +593,7 @@
   async function loadInsight(kind) {
     var choice=insightNames[kind],p=findPlayer(choice);
     if(!p)return;
+    if(kind==='teammates')lastTeammate=choice;
     var name=p.name,request=++insightRequests[kind];
     if(kind==='weapons'){insightCache.weapons=null;renderWeaponInsights();}
     $(kind+'-note').textContent='Reading saved '+(kind==='weapons'?'weapon mastery':'squad')+' data for '+name+'…';
@@ -775,6 +793,7 @@
   async function loadSeason() {
     var choice=seasonName,p=findPlayer(choice);
     if(!p)return;
+    lastSeasonPlayer=choice;
     var name=p.name,type=$('season-type').value,request=++seasonRequest;
     $('season-note').textContent='Reading saved '+type+' data for '+name+'…';
     $('season-results').innerHTML='';
@@ -1046,13 +1065,22 @@
   var pagePicker=$('clan-page-select');
   if(pagePicker)pagePicker.addEventListener('change',function(){go(pagePicker.value);});
   // Shortcut and in-page navigation share stable IDs and never alter stored match data.
+  // Existing links select a saved match before the newly focused view scrolls.
+  if($('panel-clan')){
+    $('personal-rivals-analyse')?.addEventListener('click',function(){go('intel');},true);
+    $('match-results')?.addEventListener('click',function(event){
+      if(event.target.closest?.('[data-lobby-match]'))go('lobbies');
+    },true);
+  }
   var jumpTargets=['match-performance-panel','personal-rivals-panel','clan-pulse-panel',
     'clan-board-panel','lobby-panel','scout-panel'];
   document.querySelectorAll('[data-match-jump]').forEach(function(button){
     button.addEventListener('click',function(){
       var id=button.dataset.matchJump;
       if(jumpTargets.indexOf(id)===-1)return;
-      if(current!=='matches')go('matches');
+      go({'match-performance-panel':'match-lab','personal-rivals-panel':'rivalries',
+        'clan-pulse-panel':'activity','clan-board-panel':'clan-matches',
+        'lobby-panel':'lobbies','scout-panel':'scouting'}[id]);
       var section=document.getElementById(id);
       if(section)section.scrollIntoView({block:'start'});
     });
@@ -1085,7 +1113,7 @@
   $('profile-close').addEventListener('click',function () { $('profile').close(); });
   $('profile').addEventListener('close',function(){
     profileRequest++;
-    if(location.hash.startsWith('#player/')) history.replaceState(null,'',current==='clan'?'/dashboard/':'/dashboard/#'+current);
+    if(location.hash.startsWith('#player/')) history.replaceState(null,'',visibleSection==='clan'?'/dashboard/':'/dashboard/#'+visibleSection);
   });
   $('share-profile').addEventListener('click',async function(){
     var name=$('profile-name').dataset.name;
@@ -1206,7 +1234,9 @@
       } else sharedName=decodeURIComponent(path);
     }catch(error){}
   }
-  go(sharedName?'overview':matchSharedName?'matches':(['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health'].includes(hash)?hash:'clan'),Boolean(sharedName||matchSharedName));
+  var sharedViews={form:'match-lab',rivals:'rivalries',scout:'scouting'};
+  var startSection=pagePicker?.options && Array.from(pagePicker.options).some(o=>o.value===hash)?hash:'clan';
+  go(sharedName?'overview':matchSharedName?sharedViews[matchSharedView]:startSection,Boolean(sharedName||matchSharedName));
   reload().then(async function(){
     if(matchSharedName){
       var linked=findPlayer(matchSharedName);

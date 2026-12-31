@@ -431,6 +431,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
 <script defer src="/assets/pubgTerms.js"></script>
 <script defer src="/assets/pubgPhrases.js"></script>
 <script defer src="/assets/languages.js"></script>
+<link rel="stylesheet" href="/training/field-navigation.css">
 </head>
 <body>
 <div id="app-shell">
@@ -452,47 +453,68 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
     <div class="sidebar-scroll">
       <p class="sidebar-kicker"><span class="kicker-rule"></span> THE TOOLKIT</p>
       <nav id="app-toolnav" aria-label="Toolkit tools">
-        <div class="nav-tool-group">
-  <div class="nav-group-label"><span>01</span>ALL TOOLS</div>
-  <button class="nav-tool unified-clan-entry" type="button" data-open-panel="panel-clan" aria-controls="panel-clan" aria-label="Open Clan Dashboard">
-    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
-    <span class="nav-tool-name">Clan Dashboard</span>
-    <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-  </button>
-  <button class="nav-tool active" type="button" data-open-panel="panel-sensitivity" aria-controls="panel-sensitivity" aria-current="page">
+<details class="field-group"><summary>Sensitivity</summary>
+<button class="nav-tool" type="button" data-route="panel-sensitivity" data-open-panel="panel-sensitivity" aria-controls="panel-sensitivity">
     <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#111f2c"/><circle cx="16" cy="17" r="2.5" fill="#111f2c"/></svg></span>
-    <span class="nav-tool-name">Sensitivity Studio</span>
+    <span class="nav-tool-name">Sensitivity Calculator</span>
     <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
   </button>
-  <button class="nav-tool" type="button" data-open-panel="panel-combat" aria-controls="panel-combat">
+<button class="nav-tool" type="button" data-route="current-sensitivities" data-open-panel="panel-sensitivity" aria-controls="panel-sensitivity">
+    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="#111f2c"/><circle cx="16" cy="17" r="2.5" fill="#111f2c"/></svg></span>
+    <span class="nav-tool-name">Sensitivity Checker</span>
+    <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+  </button></details>
+<details class="field-group"><summary>Weapons &amp; Combat</summary>
+<button class="nav-tool" type="button" data-route="panel-combat" data-open-panel="panel-combat" aria-controls="panel-combat">
     <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></span>
-    <span class="nav-tool-name">Combat DB</span>
+    <span class="nav-tool-name">Weapon Database</span>
     <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
   </button>
-<button class="nav-tool" type="button" data-open-panel="panel-hit-zone" aria-controls="panel-hit-zone">
+<button class="nav-tool" type="button" data-route="panel-ttk" data-open-panel="panel-hit-zone" aria-controls="panel-hit-zone">
     <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2.3"/><path d="M10 7h4l2 6-2 7M10 7l-2 6 2 7M12 9v9M6 11l3-2m9 2-3-2"/></svg></span>
-    <span class="nav-tool-name">Combat Lab</span>
+    <span class="nav-tool-name">Weapon Comparison &amp; TTK</span>
     <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
   </button>
-  <button class="nav-tool" type="button" data-open-panel="panel-recoil2" aria-controls="panel-recoil2">
+<button class="nav-tool" type="button" data-route="panel-recoil2" data-open-panel="panel-recoil2" aria-controls="panel-recoil2">
     <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h3l3-7 4 12 3-7h5"/></svg></span>
     <span class="nav-tool-name">Recoil Analyzer</span>
     <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
   </button>
-  <button class="nav-tool" type="button" data-open-panel="panel-attach" aria-controls="panel-attach">
+<button class="nav-tool" type="button" data-route="panel-attach" data-open-panel="panel-attach" aria-controls="panel-attach">
     <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v4M17 3v4M4 7h16v13H4z"/><path d="M8 13h8m-4-4v8"/></svg></span>
     <span class="nav-tool-name">Attachments</span>
     <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-  </button>
-  <button class="nav-tool" type="button" data-open-panel="panel-backpack" aria-controls="panel-backpack">
-    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V4a3 3 0 0 1 6 0v2M9 11h6M5 15h14"/></svg></span>
-    <span class="nav-tool-name">Tactical Loadout &amp; Gear</span>
+  </button></details>
+<details class="field-group"><summary>Damage &amp; Ballistics</summary>
+<button class="nav-tool" type="button" data-route="panel-hit-zone" data-open-panel="panel-hit-zone" aria-controls="panel-hit-zone">
+    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2.3"/><path d="M10 7h4l2 6-2 7M10 7l-2 6 2 7M12 9v9M6 11l3-2m9 2-3-2"/></svg></span>
+    <span class="nav-tool-name">Damage Calculator</span>
     <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
   </button>
-</div>
-
-      </nav>
-      <nav id="menu-sections" class="phone-only" aria-label="Clan sections"></nav>
+<button class="nav-tool" type="button" data-route="damage-guide" data-open-panel="panel-hit-zone" aria-controls="panel-hit-zone">
+    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2.3"/><path d="M10 7h4l2 6-2 7M10 7l-2 6 2 7M12 9v9M6 11l3-2m9 2-3-2"/></svg></span>
+    <span class="nav-tool-name">Damage Explained</span>
+    <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+<button class="nav-tool" type="button" data-route="panel-range" data-open-panel="panel-hit-zone" aria-controls="panel-hit-zone">
+    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2.3"/><path d="M10 7h4l2 6-2 7M10 7l-2 6 2 7M12 9v9M6 11l3-2m9 2-3-2"/></svg></span>
+    <span class="nav-tool-name">Range &amp; Ballistics</span>
+    <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+  </button></details>
+<details class="field-group"><summary>Equipment</summary>
+<button class="nav-tool" type="button" data-route="panel-backpack" data-open-panel="panel-backpack" aria-controls="panel-backpack">
+    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="6" width="14" height="15" rx="3"/><path d="M9 6V4a3 3 0 0 1 6 0v2M9 11h6M5 15h14"/></svg></span>
+    <span class="nav-tool-name">Backpack Calculator</span>
+    <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+  </button></details>
+<details class="field-group"><summary>Community</summary>
+<button class="nav-tool unified-clan-entry" type="button" data-route="panel-clan" data-open-panel="panel-clan" aria-controls="panel-clan" aria-label="Open Clan Dashboard">
+    <span class="nav-tool-icon"><svg class="nav-tool-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+    <span class="nav-tool-name">Clan Dashboard</span>
+    <svg class="nav-tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+  </button></details>
+</nav>
+      <nav id="menu-sections" class="phone-only" aria-label="Clan sections"><h3>Clan Dashboard</h3></nav>
     </div>
     <div class="sidebar-footer">
       <div class="sidebar-footer-mark"><span class="sidebar-live-dot"></span> FIELD SYSTEM ONLINE</div>
@@ -508,7 +530,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
         </button>
         <div class="topbar-heading">
           <div class="topbar-breadcrumb">DrBeryl762 <span>/</span> FIELD TOOLKIT</div>
-          <div class="topbar-title" id="active-tool-heading" tabindex="-1">Sensitivity Studio</div>
+          <div class="topbar-title" id="active-tool-heading" tabindex="-1">Sensitivity Calculator</div>
         </div>
       </div>
       <div class="topbar-brand" aria-label="DrBeryl762">
@@ -517,15 +539,16 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       </div>
       <div class="topbar-actions">
         <span class="topbar-online"><span></span> TOOLS ONLINE</span>
-        <span class="topbar-index" id="active-tool-index" aria-label="Tool 2 of 7">02 <i>/</i> 07</span>
+        <span class="topbar-index" id="active-tool-index" aria-label="Tool 1 of 11">01 <i>/</i> 11</span>
       </div>
     </header>
     <main id="app-workspace" aria-label="Toolkit workspace">
+    <button id="copy-view" type="button" aria-live="polite">Copy link</button>
 <!-- Clan Dashboard lives inside the DrBeryl762 Toolkit, not in an iframe. -->
 <div id="panel-clan" class="hub-main clan-workspace" aria-hidden="true">
   <div class="clan-tool-header">
     <div class="clan-tool-heading">
-      <p class="clan-kicker">01 / DrBeryl762 · LIVE PUBG INTELLIGENCE</p>
+      <p class="clan-kicker">11 / DrBeryl762 · LIVE PUBG INTELLIGENCE</p>
       <h1>CLAN <span>DASHBOARD</span></h1>
       <p class="clan-intro">Real console statistics, player search, roster, leaderboards, matches and combat analysis — all inside the toolkit.</p>
       <p class="clan-section-current">Viewing / <strong id="crumb">Clan home</strong></p>
@@ -535,60 +558,57 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       <button type="button" class="clan-reload" id="reload">↻ RELOAD SAVED STATS</button>
     </div>
   </div>
-  <div class="clan-tool-subnav-label">CLAN DATA &amp; API TOOLS <span>SELECT A SECTION</span></div>
+  
       <label class="clan-page-picker" for="clan-page-select"><span>Dashboard section</span><select id="clan-page-select" aria-label="Jump to dashboard section">
-        <optgroup label="Home"><option value="clan">◈ Clan home</option><option value="overview">◫ Overview</option></optgroup>
-        <optgroup label="Players & teams"><option value="players">♙ Player roster</option><option value="full-stats">▦ Lifetime stats</option><option value="modes">▥ Game modes</option><option value="weapons">⌖ Weapon mastery</option><option value="survival">♧ Survival mastery</option><option value="teammates">♟ Teammate insights</option><option value="compare">⚔ Compare players</option></optgroup>
-        <optgroup label="Match analysis"><option value="matches">⚑ Match intelligence</option></optgroup>
-        <optgroup label="Rankings & awards"><option value="leaderboard">🏆 Leaderboards</option><option value="season">🏆 Season & ranked</option><option value="awards">🥇 Clan awards</option><option value="global">◎ Official regional ranks</option></optgroup>
-        <optgroup label="Data & insights"><option value="analysis">◈ Deep analysis</option><option value="sources">▤ PUBG data library</option><option value="data-tools">⇩ Data tools</option></optgroup>
-        <optgroup label="Help & status"><option value="help">? Analytics guide</option><option value="health">◉ Data health</option></optgroup>
-      </select></label>
+<optgroup label="Clan">
+<option value="clan" data-parent="clan">Clan Home</option>
+<option value="overview" data-parent="overview">Clan Overview</option>
+<option value="players" data-parent="players">Player Roster</option>
+<option value="activity" data-parent="matches">Clan Activity</option>
+<option value="records" data-parent="awards">Clan Records</option></optgroup>
+<optgroup label="Player Statistics">
+<option value="player-profile" data-parent="overview">Player Profile</option>
+<option value="full-stats" data-parent="full-stats">Lifetime Stats</option>
+<option value="season" data-parent="season">Season &amp; Ranked</option>
+<option value="modes" data-parent="modes">Game Modes</option>
+<option value="weapons" data-parent="weapons">Weapon Mastery</option>
+<option value="survival" data-parent="survival">Survival Mastery</option></optgroup>
+<optgroup label="Comparisons &amp; Teams">
+<option value="compare" data-parent="compare">Compare Players</option>
+<option value="rivalries" data-parent="matches">Personal Rivalries</option>
+<option value="teammates" data-parent="teammates">Teammate Insights</option>
+<option value="chemistry" data-parent="teammates">Squad Chemistry</option>
+<option value="squads" data-parent="matches">Squad Combinations</option></optgroup>
+<optgroup label="Match Centre">
+<option value="matches" data-parent="matches">Match History</option>
+<option value="match-lab" data-parent="matches">Match Performance Lab</option>
+<option value="lobbies" data-parent="matches">Lobby Scoreboards</option>
+<option value="scouting" data-parent="matches">Opponent Scouting</option>
+<option value="intel" data-parent="matches">Combat Intelligence</option></optgroup>
+<optgroup label="Competition">
+<option value="leaderboard" data-parent="leaderboard">Clan Leaderboards</option>
+<option value="awards" data-parent="awards">Clan Awards</option>
+<option value="historical" data-parent="season">Historical Leaderboards</option>
+<option value="global" data-parent="global">Official Regional Rankings</option>
+<option value="clan-matches" data-parent="matches">Clan Match Rankings</option></optgroup>
+<optgroup label="Advanced Analytics">
+<option value="analysis" data-parent="analysis">Deep Analysis</option>
+<option value="ratings" data-parent="analysis">Player Ratings</option>
+<option value="trends" data-parent="analysis">Performance Trends</option></optgroup>
+<optgroup label="Data &amp; Support">
+<option value="sources" data-parent="sources">PUBG Data Library</option>
+<option value="data-tools" data-parent="data-tools">Data Tools</option>
+<option value="health" data-parent="health">Data Health</option>
+<option value="help" data-parent="help">Analytics Guide</option></optgroup>
+</select></label>
   <nav class="phone-only clan-shortcuts" aria-label="Quick access">
-    <button type="button" data-section="overview">Search</button>
+    <button type="button" data-section="clan">Home</button>
     <button type="button" data-section="players">Roster</button>
+    <button type="button" data-section="leaderboard">Rankings</button>
     <button type="button" data-section="matches">Matches</button>
-    <button type="button" data-section="leaderboard">Ranks</button>
+    <button type="button" id="more-clan" aria-controls="app-sidebar">More</button>
   </nav>
-  <nav id="clan-section-tabs" class="clan-section-tabs" aria-label="Clan Dashboard sections">
-      <div class="clan-nav-group" role="group" aria-label="Home">
-        <span class="clan-nav-group-label">Home</span>
-        <button class="nav-link active" type="button" data-page="clan"><span>◈</span> Clan home</button>
-        <button class="nav-link" type="button" data-page="overview"><span>◫</span> Overview</button>
-      </div>
-      <div class="clan-nav-group" role="group" aria-label="Players & teams">
-        <span class="clan-nav-group-label">Players & teams</span>
-        <button class="nav-link" type="button" data-page="players"><span>♙</span> Player roster</button>
-        <button class="nav-link" type="button" data-page="full-stats"><span>▦</span> Lifetime stats</button>
-        <button class="nav-link" type="button" data-page="modes"><span>▥</span> Game modes</button>
-        <button class="nav-link" type="button" data-page="weapons"><span>⌖</span> Weapon mastery</button>
-        <button class="nav-link" type="button" data-page="survival"><span>♧</span> Survival mastery</button>
-        <button class="nav-link" type="button" data-page="teammates"><span>♟</span> Teammate insights</button>
-        <button class="nav-link" type="button" data-page="compare"><span>⚔</span> Compare players</button>
-      </div>
-      <div class="clan-nav-group" role="group" aria-label="Match analysis">
-        <span class="clan-nav-group-label">Match analysis</span>
-        <button class="nav-link" type="button" data-page="matches"><span>⚑</span> Match intelligence</button>
-      </div>
-      <div class="clan-nav-group" role="group" aria-label="Rankings & awards">
-        <span class="clan-nav-group-label">Rankings & awards</span>
-        <button class="nav-link" type="button" data-page="leaderboard"><span>🏆</span> Leaderboards</button>
-        <button class="nav-link" type="button" data-page="season"><span>🏆</span> Season & ranked</button>
-        <button class="nav-link" type="button" data-page="awards"><span>🥇</span> Clan awards</button>
-        <button class="nav-link" type="button" data-page="global"><span>◎</span> Official regional ranks</button>
-      </div>
-      <div class="clan-nav-group" role="group" aria-label="Data & insights">
-        <span class="clan-nav-group-label">Data & insights</span>
-        <button class="nav-link" type="button" data-page="analysis"><span>◈</span> Deep analysis</button>
-        <button class="nav-link" type="button" data-page="sources"><span>▤</span> PUBG data library</button>
-        <button class="nav-link" type="button" data-page="data-tools"><span>⇩</span> Data tools</button>
-      </div>
-      <div class="clan-nav-group" role="group" aria-label="Help & status">
-        <span class="clan-nav-group-label">Help & status</span>
-        <button class="nav-link" type="button" data-page="help"><span>?</span> Analytics guide</button>
-        <button class="nav-link" type="button" data-page="health"><span>◉</span> Data health</button>
-      </div>
-    </nav>
+  
   <div id="content" class="clan-dashboard-content">
 
     <p id="notice" role="status" aria-live="polite" class="notice">Loading saved PUBG statistics…</p>
@@ -643,7 +663,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       </div>
     </section>
     <section class="page" id="page-overview" hidden>
-      <div class="hero"><div><p class="eyebrow">◢ XBOX + PLAYSTATION. EVERY PLAYER.</p><h1>Console <em>intelligence.</em></h1><p>Search and refresh any PUBG console player. Your clan's achievements and rankings stay together below.</p><div class="hero-actions"><button type="button" class="primary" data-go="leaderboard">Explore rankings ↗</button><button type="button" class="secondary" data-go="players">Browse roster →</button><a class="secondary toolkit-hero-link" href="/#panel-sensitivity">Open Sensitivity Studio ↗</a></div></div><div class="hero-mark" aria-hidden="true"><div class="ring"></div><b>C<span>//</span>C</b><small>DATA · INSIGHT · PERFORMANCE</small></div></div>
+      <div class="hero"><div><p class="eyebrow">◢ XBOX + PLAYSTATION. EVERY PLAYER.</p><h1>Console <em>intelligence.</em></h1><p>Review clan totals, top performers and roster coverage.</p><div class="hero-actions"><button type="button" class="primary" data-go="player-profile">Find a player</button><button type="button" class="primary" data-go="leaderboard">Explore rankings ↗</button><button type="button" class="secondary" data-go="players">Browse roster →</button><a class="secondary toolkit-hero-link" href="/#panel-sensitivity">Open Sensitivity Studio ↗</a></div></div><div class="hero-mark" aria-hidden="true"><div class="ring"></div><b>C<span>//</span>C</b><small>DATA · INSIGHT · PERFORMANCE</small></div></div>
       <section class="card panel console-lookup" aria-labelledby="player-search-title">
         <div class="panel-heading"><div><p class="eyebrow subtle">ANY XBOX OR PLAYSTATION PLAYER</p>
           <h2 id="player-search-title">Find a player. Refresh their stats.</h2></div>
@@ -722,6 +742,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       </div>
     </section>
     <section class="page" id="page-matches" hidden>
+      <nav class="field-links" aria-label="Match views"><button type="button" data-go="matches">History</button><button type="button" data-go="match-lab">Performance</button><button type="button" data-go="rivalries">Rivalries</button><button type="button" data-go="lobbies">Lobbies</button><button type="button" data-go="scouting">Scouting</button><button type="button" data-go="intel">Combat</button></nav>
       <div class="page-head"><p class="eyebrow">CACHED MATCH ANALYSIS</p><h1>Match <em>intelligence.</em></h1><p>Explore map, mode, placement and squad performance from archived matches saved for up to 180 days. Compare real observed reports and recorded PUBG combat events, including match-local opponent encounters.</p></div>
             <nav class="match-jump-nav" aria-label="Match intelligence quick navigation">
         <span class="match-jump-intro">Explore matches</span>
@@ -916,7 +937,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           </select></label>
           <button class="secondary" id="clan-pulse-reload" type="button">↻ Reload saved activity</button>
         </div>
-        <p class="small muted" id="clan-pulse-status" aria-live="polite">Open Match Intelligence to load actual clan activity.</p>
+        <p class="small muted" id="clan-pulse-status" aria-live="polite">Reading saved clan activity…</p>
         <div id="clan-pulse-kpis" class="clan-pulse-kpis" aria-label="Observed clan activity totals"></div>
         <p id="clan-pulse-coverage" class="small muted" aria-live="polite"></p>
         <div class="clan-pulse-visual" aria-label="Selectable saved clan activity chart">
@@ -982,7 +1003,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <label>Ranking metric coverage <select id="clan-board-coverage"><option value="0">Any coverage</option><option value="50">At least 50%</option><option value="75">At least 75%</option><option value="100">100%</option></select></label>
           <button class="secondary" type="button" id="clan-board-clear">Clear advanced filters</button>
         </div>
-        <p class="small muted" id="clan-board-status" aria-live="polite">Open Match Intelligence to load saved clan history.</p>
+        <p class="small muted" id="clan-board-status" aria-live="polite">Reading saved clan match history…</p>
         <div class="clan-board-kpis" id="clan-board-kpis" aria-label="Saved clan history coverage"></div>
         <p class="small muted" id="clan-board-note" aria-live="polite">Rates and rankings include only observed PUBG match records, not career totals.</p>
         <div class="scroll-table"><table><thead><tr>
@@ -1092,7 +1113,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <label>Find visible name <input type="search" id="scout-search" maxlength="100" placeholder="Search returned names…" autocomplete="off"></label>
           <button class="secondary" type="button" id="scout-export" disabled>↓ Export shown CSV</button>
         </div>
-        <p id="scout-status" class="small muted" aria-live="polite">Select a player in Match Intelligence to read opponents recorded in saved official lobbies.</p>
+        <p id="scout-status" class="small muted" aria-live="polite">Choose a saved player above to read opponents recorded in saved official lobbies.</p>
         <div id="scout-summary" class="scout-summary" aria-label="Opponent source coverage"></div>
         <p id="scout-count" class="small muted" aria-live="polite">No opponent groups loaded.</p>
         <div class="scroll-table"><table><thead><tr>
@@ -1252,6 +1273,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
     </section>
 
     <section class="page" id="page-season" hidden>
+      <nav class="field-links" aria-label="Season views"><button type="button" data-go="season">Season &amp; ranked</button><button type="button" data-go="historical">Historical leaderboards</button></nav>
       <div class="page-head"><p class="eyebrow">CURRENT PUBG SEASON</p>
         <h1>Season <em>& ranked.</em></h1>
         <p>Real saved current-season PUBG performance and ranked tiers. Refresh on demand using the shared API budget.</p></div>
@@ -1321,6 +1343,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       </div>
     </section>
     <section class="page" id="page-teammates" hidden>
+      <nav class="field-links" aria-label="Team views"><button type="button" data-go="teammates">Teammate insights</button><button type="button" data-go="chemistry">Squad chemistry</button><button type="button" data-go="squads">Squad combinations</button></nav>
       <div class="page-head"><p class="eyebrow">SQUAD CONNECTIONS</p><h1>Teammate <em>insights.</em></h1>
         <p>Compare real matches with recurring squad partners, observed wins and team kill contribution. Lightweight saved data only: no replay or large telemetry download.</p></div>
       <div class="card panel">
@@ -1429,7 +1452,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
           <label>Explore match record <select id="clan-record-metric"></select></label>
           <button class="secondary" type="button" id="clan-record-reload">↻ Reload saved records</button>
         </div>
-        <p class="small muted" id="clan-record-status" aria-live="polite">Open Awards to load verified archived match achievements.</p>
+        <p class="small muted" id="clan-record-status" aria-live="polite">Open Clan Records to load verified archived match achievements.</p>
         <div class="clan-record-kpis" id="clan-record-kpis" aria-label="Real archived match coverage"></div>
         <div class="clan-record-metrics" id="clan-record-metrics" aria-label="Ten observed PUBG match record categories"></div>
         <p class="small muted" id="clan-record-description" aria-live="polite">Choose a record category to see its observed winners and sample coverage.</p>
@@ -1441,9 +1464,10 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       </section>
     </section>
     <section class="page" id="page-analysis" hidden>
+      <nav class="field-links" aria-label="Analysis views"><button type="button" data-go="ratings">Player ratings</button><button type="button" data-go="trends">Performance trends</button></nav>
       <div class="page-head"><p class="eyebrow">PERFORMANCE INTELLIGENCE</p>
         <h1>Deep <em>analysis.</em></h1>
-        <p>Role classification, optional unofficial performance ratings, trusted data checks and real history comparisons. Adapted from the old command centre with no imported bot accusations.</p></div>
+        <p>Review scoring assumptions and saved data quality.</p></div>
       <div class="card panel">
         <div class="panel-heading"><div><h2>What-if scoring policy</h2>
           <p class="small muted">Adjust analysis without changing official PUBG statistics or stored clan data.</p></div><span class="chip">LOCAL SIMULATION</span></div>
@@ -1654,7 +1678,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   </div>
   <div class="hero-hint">Every weapon is shown below — search or filter by class to narrow it down</div>
   <nav class="quicknav">
-    <a href="#compare-weapons">↓ Compare weapons</a>
+    <a href="/#recoil-bias">↓ Recoil bias</a><a href="/#panel-ttk">↓ Comparison &amp; TTK</a><a href="#compare-weapons">↓ Compare weapons</a>
     <a href="#armor-guide">↓ Armour &amp; durability guide</a>
   </nav>
     </div>
@@ -1709,9 +1733,10 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       <div class="card-title"><span class="n">01</span> Scope Sensitivity Matcher</div>
       <p class="card-sub">Matches actual screen turn-rate (pixel speed) across scopes, since equal menu sensitivity values do <b>not</b> produce equal turn speed &mdash; each scope has its own A/B constants. Set the scope you like, and get matched values for every other scope.</p>
       <div class="visual-inline-preview" id="visual-scope-preview" aria-label="Reference optic appearance"><img id="visual-scope-image" src="assets/optic-red-dot.svg" width="320" height="200" loading="eager" fetchpriority="low" decoding="async" alt="PUBG Red Dot sight"><div><span class="visual-media-kicker">OPTIC · PUBG ARTWORK</span><strong id="visual-scope-label" aria-live="polite">1x Red Dot</strong><small>PUBG / KRAFTON artwork. Scope conversion uses the existing sensitivity maths.</small></div></div><fieldset class="visual-one-x-variants" id="visual-one-x-variants" hidden aria-label="Illustrative 1x sight style; sensitivity values are unchanged"><legend>1x sight appearance only — same sensitivity calculation</legend><button type="button" class="visual-optic-variant" data-visual-optic="reddot" aria-pressed="true">Red Dot</button><button type="button" class="visual-optic-variant" data-visual-optic="holo" aria-pressed="false">Holographic</button><button type="button" class="visual-optic-variant" data-visual-optic="iron" aria-pressed="false">Iron sights</button></fieldset>
-      <section class="sensitivity-howto" aria-label="How to use the sensitivity matcher">
+      <nav class="field-links" aria-label="Sensitivity tools"><a href="/#pixel-speed">Pixel speed</a><a href="/#variable-zoom">6x &amp; 8x zoom</a><a href="/#current-sensitivities">Check my settings</a></nav>
+      <section id="pixel-speed" class="sensitivity-howto" aria-label="How to use the sensitivity matcher">
         <h2>Find a setting you like, then match the others</h2>
-        <ol><li>In PUBG, choose an aiming mode or scope that feels comfortable. Enter that mode and its current sensitivity below.</li><li>The reference speed is calculated in px/s. Copy the matched sensitivities into your game settings to give the other scopes the same calculated speed.</li><li>Or enter all your current settings in the speed checker below. See which aiming modes are fastest and slowest, and how large the mismatch is.</li><li>Test your changes in Training Mode. Use the vertical multiplier section below if you also change your preferred ADS sensitivity; use the resolution section when changing aspect ratio.</li></ol>
+        <ol><li>In PUBG, choose an aiming mode or scope that feels comfortable. Enter that mode and its current sensitivity below.</li><li>The reference speed is calculated in px/s. Copy the matched sensitivities into your game settings to give the other scopes the same calculated speed.</li><li>Or enter all your current settings in the <a href="/#current-sensitivities">Sensitivity Checker</a>. See which aiming modes are fastest and slowest, and how large the mismatch is.</li><li>Test your changes in Training Mode. Use the vertical multiplier section below if you also change your preferred ADS sensitivity; use the resolution section when changing aspect ratio.</li></ol>
       </section>
       <div class="grid">
         <div class="field"><label for="px_scope">Reference scope</label>
@@ -1740,6 +1765,11 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       </table>
       </div>
       <div class="note">Confirm calculated sensitivity values in-game. Out of range means the scope cannot reach the exact match within the supplied calibration range.</div>
+      <section class="sensitivity-howto" id="variable-zoom">
+        <h2>Matching variable zoom on the 6x and 8x</h2>
+        <p>Use one reference speed for the 3x, 4x, 6x and 8x rows. Copy each matched value into its own scope setting. In Training Mode, track the same target at full, middle and minimum zoom. Check for speed changes as you zoom out, especially after rounding a value.</p>
+        <a href="/#current-sensitivities">Compare your current settings</a>
+      </section>
       <section id="current-sensitivities" class="current-sensitivity-checker" aria-labelledby="current-sensitivity-title">
         <h2 id="current-sensitivity-title">Check all your current sensitivities</h2>
         <p>Enter your current in-game sensitivities (0–20). Compare the speeds below to see how mismatched your settings are. The largest difference is the gap between your fastest and slowest entered aiming modes. Blank or invalid entries are excluded.</p>
@@ -1865,15 +1895,16 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
     <div id="rc_missing" class="recoil-evidence-note" role="status" aria-live="polite"></div>
   </div>
 
+  <nav class="field-links" aria-label="Recoil tools"><a href="/#rc-curves">Curves</a><a href="/#rc-attachments">Attachments</a><a href="/#rc_chart">Build-up</a><a href="/#rc-spray">Spray simulator</a><a href="/#rc-values">Shot values</a></nav>
   <section id="rc_analyzer" aria-label="Per-shot analysis">
-    <div class="card">
+    <div class="card" id="rc-curves">
       <h2 class="section-h">Weapon curve data</h2>
       <div class="field" id="rc_rate_field" hidden><label for="rc_rate">Fire rate</label><select id="rc_rate"></select></div>
       <div id="rc_metadata" class="recoil-metadata"></div>
       <p id="rc_rate_note" class="helptext" hidden></p>
       <div id="rc_patch"></div>
     </div>
-    <div class="card">
+    <div class="card" id="rc-attachments">
       <h2 class="section-h">Stance &amp; attachments</h2>
       <p id="rc_stance_summary" class="helptext"></p>
       <div id="rc_stance_buttons" class="workspace-segments" role="group" aria-label="Recoil stance"></div>
@@ -1889,7 +1920,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       <div class="recoil-table-scroll" tabindex="0" role="region" aria-label="Ten-shot recoil stages"><table id="rc_stage_table"></table></div>
       <p id="rc_estimate_note" class="helptext">EST means one or both curves have ended; their final values are held.</p>
     </div>
-    <div class="card">
+    <div class="card" id="rc-spray">
       <h2 class="section-h">Visual spray simulator</h2>
       <div id="rc_sim_metadata" class="recoil-metadata"></div>
       <p class="helptext">Each Fire rolls a new random spray with the selected stance and attachments. The first bullet starts at the crosshair; recoil moves the following bullet. These are simulated positions in curve units, not measured screen pixels or guaranteed impacts. Five colours let you compare independent sprays.</p>
@@ -1898,7 +1929,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
       <canvas id="rc_sim_canvas" width="960" height="600" role="img" aria-label="Randomized spray paths, overlaid in up to five colours"></canvas>
       <p class="helptext">The view keeps the same scale when attachments or stance change. After five sprays, Fire starts a new set. Changing the setup clears the previous set.</p>
     </div>
-    <div class="card">
+    <div class="card" id="rc-values">
       <h2 class="section-h">Every shot’s curve values</h2>
       <button type="button" id="rc_export">Download per-shot CSV</button>
       <div class="recoil-table-scroll" tabindex="0" role="region" aria-label="Numeric per-shot recoil values"><table id="rc_shot_table"></table></div>
@@ -2038,8 +2069,8 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
 <div id="panel-hit-zone" class="hub-main" aria-hidden="true">
   <div class="wrap">
     <div class="eyebrow">Combat · Damage, range &amp; time to kill</div>
-    <h1>Combat Lab</h1>
-    <p class="sub">Choose one loadout and recorded distance. Switch the model between damage, hits to kill, heatmap and TTK. Select a body zone to update the range and timing results below.</p>
+    <h1>Damage Calculator</h1>
+    <p class="sub">Choose one loadout and recorded distance. Switch the model between damage, hits to kill, heatmap and TTK. Select a body zone to update Range &amp; Ballistics and Weapon Comparison &amp; TTK.</p>
     <nav class="dg-jumps" aria-label="Explore damage mechanics"><a href="#dg_calculation">Damage calculation ↓</a><a href="#dg_hit_area">Hit area ↓</a><a href="#dg_weapon_class">Weapon class ↓</a><a href="#dg_combined">Combined multipliers ↓</a></nav>
     <div class="hz-workspace">
       <div class="hz-tools">
@@ -2228,7 +2259,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   <div class="eyebrow">Combat · Effective Range</div>
   <h2>Range &amp; ballistics</h2>
   <p class="sub">Check damage and range at recorded distances. Shotguns also show a best-case minimum shell count, assuming every pellet hits.</p>
-  <div class="card combat-engine-controls" hidden>
+  <div class="card combat-engine-controls">
     <div class="section-h">Setup</div>
     <div class="toolbar">
       <div class="field"><label for="rg_weapon">Weapon</label><select id="rg_weapon"></select></div>
@@ -2305,7 +2336,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--hu
   <div class="eyebrow">Combat · Time To Kill</div>
   <h2>Time to kill &amp; weapon comparison</h2>
   <p class="sub">Compare damage, hits to kill and time to kill at recorded distances. Missing values show No data.</p>
-  <div class="card combat-engine-controls" hidden>
+  <div class="card combat-engine-controls">
     <div class="section-h">Setup</div>
     <div class="toolbar">
       <div class="field"><label for="tk_weapon">Weapon</label><select id="tk_weapon"></select></div>
