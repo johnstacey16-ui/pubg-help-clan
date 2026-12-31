@@ -701,6 +701,7 @@ PT.DAMAGE_GUIDE=Object.freeze({
     update();
   });
   ["tk_cmpA","tk_cmpB","tk_cmpC"].forEach(id=>$(id).addEventListener("change",renderCompare));
+  fillHitboxSelect($("tk_hitbox"),$("tk_detailed").checked);
   update();
 })();
 
