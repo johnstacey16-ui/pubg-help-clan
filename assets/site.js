@@ -157,6 +157,7 @@
     var section=page;
     var option=switcher && switcher.options && Array.from(switcher.options).find(function(o){return o.value===section;});
     if(option && option.dataset?.parent)page=option.dataset.parent;
+    else if(!option && ['match-lab','rivalries','scouting','activity','clan-matches','lobbies'].includes(page))section=page='matches';
     var samePage=visibleSection && current===page;
     if (['clan','overview','leaderboard','players','modes','full-stats','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health'].indexOf(page) === -1) return;
     current = page;
@@ -1235,7 +1236,8 @@
     }catch(error){}
   }
   var sharedViews={form:'match-lab',rivals:'rivalries',scout:'scouting'};
-  var startSection=pagePicker?.options && Array.from(pagePicker.options).some(o=>o.value===hash)?hash:'clan';
+  var startSection=(pagePicker?.options ? Array.from(pagePicker.options).some(o=>o.value===hash) :
+    Array.from(document.querySelectorAll('.page')).some(el=>el.id==='page-'+hash))?hash:'clan';
   go(sharedName?'overview':matchSharedName?sharedViews[matchSharedView]:startSection,Boolean(sharedName||matchSharedName));
   reload().then(async function(){
     if(matchSharedName){

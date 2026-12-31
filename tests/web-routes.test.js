@@ -31,9 +31,10 @@ test('website and all existing bot endpoints share a single Vercel deployment',(
 });
 test('static web app assets and original reference pictures are present',()=>{
  const index=read('training/index.html');
+ assert.doesNotMatch(index,/id="page-roadmap"/);
  assert.match(index,/clan-dashboard-scoped\.css/);
  assert.match(read('training/js/clan-dashboard-loader.js'),/\/assets\/site\.js/);
- for(const page of ['overview','leaderboard','players','modes','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','roadmap'])
+ for(const page of ['overview','leaderboard','players','modes','matches','weapons','season','teammates','compare','awards','analysis','data-tools','help','survival','sources','global','health','full-stats','clan'])
    assert.ok(index.includes('id="page-'+page+'"'),page);
  for(const f of ['assets/site.css','assets/site.js','assets/brand.svg',
   'design/overview-reference.svg','design/leaderboard-reference.svg','ROADMAP.md'])

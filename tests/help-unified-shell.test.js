@@ -2,17 +2,18 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-test('Clan Dashboard is a real first tool inside the original HELP Toolkit shell',()=>{
+test('Clan Dashboard is a community tool inside the original HELP Toolkit shell',()=>{
  const routes=JSON.parse(read('vercel.json')).routes;
  assert.equal(routes.find(x=>x.src==='/')?.dest,'/training/index.html');
  assert.equal(routes.find(x=>x.src==='/dashboard/')?.dest,'/training/index.html');
  const html=read('training/index.html');
  const nav=html.slice(html.indexOf('<nav id="app-toolnav"'),html.indexOf('</nav>',html.indexOf('<nav id="app-toolnav"')));
- assert.ok(nav.indexOf('data-open-panel="panel-clan"')<nav.indexOf('data-open-panel="panel-sensitivity"'));
+ assert.ok(nav.indexOf('data-route="panel-clan"')>nav.indexOf('data-route="panel-sensitivity"'));
+ assert.match(nav,/<summary>Community<\/summary>/);
  assert.match(html,/id="panel-clan" class="hub-main clan-workspace"/);
  assert.match(html,/data-return-tool aria-label="Back to Toolkit"/);
- assert.match(html,/id="clan-section-tabs"/);
- assert.equal((html.match(/class="page"/g)||[]).length,20);
+ assert.match(html,/id="menu-sections"/);
+ assert.equal((html.match(/class="page"/g)||[]).length,19);
  assert.match(html,/<base href="\/training\/"/);
  assert.doesNotMatch(html,/<iframe\b/);
  assert.doesNotMatch(html,/class="command-centre-bridge"/);
@@ -25,10 +26,10 @@ test('dashboard scripts load lazily inside the same DOM',()=>{
    'telemetry-view.js','survival-view.js','cache-health.js'])
    assert.ok(loader.includes('/assets/'+script),script);
  const nav=read('training/js/app-navigation.js');
- assert.match(nav,/lastToolkitPanel/);
- assert.match(nav,/selectPanel\(lastToolkitPanel/);
+ assert.match(nav,/lastTool/);
+ assert.match(nav,/navigate\(lastTool/);
  assert.match(nav,/location\.pathname\.startsWith\('\/dashboard'\)/);
- assert.match(nav,/id\.startsWith\('player\/'\)/);
+ assert.ok(nav.includes('player\\//.test(hash)'));
 });
 test('legacy player and match links target toolkit dashboard without a redirect loop',()=>{
  const script=read('training/legacy-dashboard-hashes.js');

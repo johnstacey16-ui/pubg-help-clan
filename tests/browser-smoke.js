@@ -108,13 +108,14 @@ const server=http.createServer(async(req,res)=>{
  }catch(error){reply(res,404,{error:'Asset unavailable'});}
 });
 async function click(page,name){
- if(page.viewportSize().width<=900){
-   await page.locator('#mobile-nav-toggle').click();
-   await page.locator('#menu-sections [data-section="'+name+'"]').click();
- }else{
-   await page.locator('[data-page="'+name+'"]').click();
- }
- await page.locator('#page-'+name).waitFor({state:'visible',timeout:5000});
+ if(page.viewportSize().width<=900)await page.locator('#mobile-nav-toggle').click();
+ const link=page.locator('#menu-sections [data-section="'+name+'"]');
+ const group=link.locator('..');
+ if(!await group.evaluate(el=>el.open))await group.locator('summary').click();
+ await link.click();
+ const parent=await page.locator('#clan-page-select option[value="'+name+'"]').getAttribute('data-parent');
+ await page.locator('#page-'+parent).waitFor({state:'visible',timeout:5000});
+ assert.equal(await page.locator('#panel-clan').getAttribute('data-view'),name);
 }
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -149,9 +150,9 @@ async function run(){
     waitUntil:'networkidle'});
    assert.equal(response.status(),200);
    await page.locator('#notice').waitFor({state:'hidden',timeout:12000});
-   assert.equal(await page.locator('.clan-nav-group').count(),6,'6 labelled dashboard groups');
-   assert.equal(await page.locator('.clan-nav-group [data-page]').count(),20,'original sections remain available');
-   assert.equal(await page.locator('#clan-page-select option').count(),20);
+   assert.equal(await page.locator('#menu-sections details').count(),7,'7 labelled dashboard groups');
+   assert.equal(await page.locator('#menu-sections [data-section]').count(),33,'original sections remain available');
+   assert.equal(await page.locator('#clan-page-select option').count(),33);
    assert.equal(await page.locator('.overview-shortcut').count(),4);
    assert.ok(await page.locator('#page-clan').isVisible());
    assert.deepEqual(requests,['v2','fresh']);
@@ -183,11 +184,11 @@ async function run(){
    assert.equal(await page.locator('#home-body tr').count(),55);
    if(width===1280)await click(page,'overview');
    if(width===390){
-    assert.equal(await page.locator('.clan-page-picker').isVisible(),true);
-    await page.locator('#clan-page-select').selectOption('matches');
+    assert.equal(await page.locator('.clan-shortcuts').isVisible(),true);
+    await page.locator('.clan-shortcuts [data-section="matches"]').click();
     await page.locator('#page-matches').waitFor({state:'visible'});
-    assert.equal(await page.locator('#crumb').textContent(),'Match intelligence');
-    await page.locator('#clan-page-select').selectOption('overview');
+    assert.equal(await page.locator('#crumb').textContent(),'Match History');
+    await click(page,'overview');
     await page.locator('#page-overview').waitFor({state:'visible'});
    }
    await page.locator('.overview-shortcut[data-match-jump="match-performance-panel"]').click();
@@ -208,7 +209,7 @@ async function run(){
        .compareDocumentPosition(document.getElementById('clan-pulse-panel'))&
       Node.DOCUMENT_POSITION_FOLLOWING));
    assert.equal(playerFirst,true,'player form must precede clan reports');
-   await page.locator('.match-jump-nav [data-match-jump="personal-rivals-panel"]').click();
+   await page.locator('#page-matches [data-go="rivalries"]').click();
    assert.equal(await page.locator('#personal-rivals-panel').isVisible(),true);
    await click(page,'overview');
    await page.locator('.overview-shortcut[data-match-jump="clan-board-panel"]').click();
@@ -224,9 +225,7 @@ async function run(){
    const barHeight=await page.locator('#overview-chart .bar-actual').first()
     .evaluate(el=>parseFloat(getComputedStyle(el).height));
    assert.ok(barHeight>2,'Chart bars must render at real numeric heights under strict CSP');
-   for(const tab of ['overview','leaderboard','players','modes','full-stats','matches',
-    'weapons','season','teammates','compare','awards','analysis',
-    'data-tools','help','survival','sources','global','health','roadmap'])
+   for(const tab of await page.locator('#clan-page-select option').evaluateAll(nodes=>nodes.map(n=>n.value)))
     await click(page,tab);
    await click(page,'players');
    assert.equal(await page.locator('#roster-table tr').count(),20);
@@ -298,8 +297,8 @@ async function run(){
    await page.locator('#notice').waitFor({state:'hidden',timeout:12000});
    assert.equal(await page.locator('html').getAttribute('lang'),'yue-Hant');
    assert.equal(await languages.locator('[aria-pressed=true]').textContent(),'廣東話');
-   for(const id of ['panel-sensitivity','panel-combat','panel-hit-zone','panel-recoil2','panel-attach','panel-backpack','panel-clan']){
-     await page.locator('[data-open-panel="'+id+'"]').first().evaluate(n=>n.click());
+   for(const id of ['panel-sensitivity','current-sensitivities','panel-combat','panel-ttk','panel-range','damage-guide','panel-hit-zone','panel-recoil2','panel-attach','panel-backpack','panel-clan']){
+     await page.locator('[data-route="'+id+'"]').first().evaluate(n=>n.click());
      assert.ok(await languages.isVisible());
      await switchTo('zh-Hans');
      assert.match(await page.locator('#active-tool-heading').textContent(),/[一-龥]/);
@@ -322,7 +321,7 @@ async function run(){
    assert.equal(await page.locator('#match-player').inputValue(),'Member 01');
    assert.equal(await page.locator('#personal-rivals-panel').isVisible(),true);
    assert.deepEqual(errors,[],'Browser console errors at '+width+'px');
-   console.log('CHROME PASS: '+width+'px; 20 tabs, saved player links, roster, awards, health, dictionary, survival');
+   console.log('CHROME PASS: '+width+'px; 33 views, saved player links, roster, awards, health, dictionary, survival');
    await page.close();
   }
   console.log('REAL CHROME SMOKE PASS; only local synthetic API fixtures');
