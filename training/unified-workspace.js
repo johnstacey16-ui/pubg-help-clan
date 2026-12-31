@@ -48,7 +48,7 @@ const context=get('combat-selected-context');
 function describeSelection(){
  const zone=lab.querySelector('[data-hit-zone][aria-pressed=true]');
  const label=zone?.getAttribute('aria-label')?.split(':')[0]||'Chest';
- context.textContent=get('hz_weapon').value+' · '+get('hz_distance').value+' m · '+label+' · Helmet '+get('hz_helmet').value+' / Vest '+get('hz_vest').value+' · Range and TTK below use this selection.';
+ context.textContent=get('hz_weapon').value+' · '+get('hz_distance').value+' m · '+label+' · Helmet '+get('hz_helmet').value+' / Vest '+get('hz_vest').value+' · Range and TTK share this selection.';
 }
 for(const id of ['hz_weapon','hz_distance','hz_helmet','hz_vest','hz_mode'])get(id).addEventListener('change',describeSelection);
 for(const zone of lab.querySelectorAll('[data-hit-zone]')){

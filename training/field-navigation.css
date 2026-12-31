@@ -1,0 +1,66 @@
+/* Keep inputs mounted across related views so changing tools preserves a loadout. */
+#app-sidebar #menu-sections {display:block;margin-top:18px}
+#menu-sections h3 {margin:0;text-transform:uppercase;display:block;color:#e9bc77;font:700 11px/2 monospace;letter-spacing:.12em}
+#app-sidebar .field-group {border:0;border-bottom:1px solid #293746;border-radius:0;background:none;margin:0;padding:0 0 3px}
+#app-sidebar .field-group summary {display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:44px;font:600 14px/1.35 system-ui;color:#ccd9e5;list-style:none;padding:5px 4px}
+.field-group summary::-webkit-details-marker {display:none}
+.field-group summary::after {content:"+";font:18px monospace;color:#95aabe}
+.field-group[open] summary::after {content:"−"}
+#app-sidebar .field-group[open] summary {color:#efc789}
+#app-sidebar .field-group [hidden],#app-sidebar .field-group[hidden]{display:none!important}
+#app-sidebar #menu-sections button {display:block;width:100%;text-align:left;font:500 14px/1.35 system-ui;padding:10px 12px;color:#d4e1ef;border:1px solid transparent;background:transparent;border-radius:7px;cursor:pointer;min-height:44px}
+#app-sidebar #menu-sections button:is(:hover,[aria-current]) {color:#ffda99;background:#202e3e;border-color:#695538}
+#app-toolnav .nav-tool-name {white-space:normal;line-height:1.3}
+#app-sidebar .sidebar-scroll {overflow-y:auto;min-height:0}
+#panel-clan .clan-page-picker {display:none!important}
+.field-links {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}
+.field-links a,#panel-clan .field-links button,#copy-view {color:#ffda99;background:#192636;border:1px solid #536175;border-radius:7px;padding:10px 13px;font:600 13px/1.35 system-ui;text-decoration:none;cursor:pointer}
+.field-links a:hover,#copy-view:hover {border-color:#efc789}
+#copy-view {display:block;margin:12px 16px 0 auto}
+#panel-clan .clan-section-current {display:block}
+body:not([data-tool="current-sensitivities"]) #current-sensitivities,
+body[data-tool="current-sensitivities"] #panel-sensitivity>.wrap>:not([data-panel="scope"]),
+body[data-tool="current-sensitivities"] [data-panel="scope"]>.card>:not(#current-sensitivities),
+body[data-tool="panel-hit-zone"] :is(#panel-range,#panel-ttk,#damage-guide),
+body[data-tool="panel-range"] #panel-hit-zone>.wrap>:not(#panel-range),
+body[data-tool="panel-ttk"] #panel-hit-zone>.wrap>:not(#panel-ttk),
+body[data-tool="damage-guide"] #panel-hit-zone>.wrap>:not(#damage-guide) {display:none!important}
+#panel-clan[data-view] .match-jump-nav,
+#panel-clan[data-view] #page-matches>.page-head,
+#panel-clan[data-view="player-profile"] #page-overview>:not(.console-lookup),
+#panel-clan[data-view="overview"] .console-lookup,
+#panel-clan[data-view="records"] #page-awards>:not(.clan-record-panel),
+#panel-clan[data-view="awards"] .clan-record-panel,
+#panel-clan[data-view="historical"] #page-season>.page-head,
+#panel-clan[data-view="historical"] #page-season>.card>:not(.season-leaderboard),
+#panel-clan[data-view="season"] .season-leaderboard,
+#panel-clan[data-view="teammates"] .squad-chem-layout,
+#panel-clan[data-view="chemistry"] #page-teammates>.page-head,
+#panel-clan[data-view="chemistry"] #page-teammates .scroll-table,
+#panel-clan[data-view="analysis"] #page-analysis>.card:has(#cc-progress,#cc-scores),
+#panel-clan[data-view="ratings"] #page-analysis>:not(:has(#cc-scores,#cc-min-matches)),
+#panel-clan[data-view="trends"] #page-analysis>:not(:has(#cc-progress)),
+#panel-clan[data-view]:not([data-view="rivalries"]) #personal-rivals-panel,
+#panel-clan[data-view]:not([data-view="activity"]) #clan-pulse-panel,
+#panel-clan[data-view]:not([data-view="clan-matches"]) #clan-board-panel,
+#panel-clan[data-view]:not([data-view="squads"]) #clan-squad-panel,
+#panel-clan[data-view]:not([data-view="lobbies"]) #lobby-panel,
+#panel-clan[data-view]:not([data-view="scouting"]) #scout-panel,
+#panel-clan[data-view]:not([data-view="intel"]) #telemetry-opt-in,
+#panel-clan:is([data-view="activity"],[data-view="clan-matches"],[data-view="squads"]) #match-performance-panel,
+#panel-clan[data-view]:not([data-view="matches"],[data-view="match-lab"]) #match-performance-panel>section,
+#panel-clan[data-view="matches"] #match-performance-panel>section>:is(.recent-form,.match-lab-grid,.match-lab-trend-title,#match-trend,.panel-heading,.panel-heading+p),
+#panel-clan[data-view="match-lab"] #match-performance-panel>section>#match-trend~* {display:none!important}
+@media(max-width:900px){
+  #panel-clan .clan-shortcuts {position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#0c1521;border-top:1px solid #38495c;margin:0;gap:2px;padding:5px 4px calc(5px + env(safe-area-inset-bottom));z-index:93}
+  #panel-clan .clan-shortcuts button {padding:4px 0;min-width:0;min-height:46px;font:600 clamp(11px,3vw,14px)/1.2 system-ui}
+  #panel-clan .clan-shortcuts button[aria-current] {color:#ffda99;border-color:#bc945c}
+  #panel-clan.active {padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  body.sidebar-open #panel-clan .clan-shortcuts {visibility:hidden}
+  html:has(#panel-clan.active){scroll-padding-bottom:76px}
+}
+#panel-hit-zone .combat-result-section {margin:0;padding:0;border:0}
+#panel-clan .field-links {margin:8px 0 16px}
+#panel-clan .field-links button:hover {border-color:#ffda99}
+#panel-clan[data-view="analysis"] #page-analysis>.card:has(#cc-min-matches){display:none!important}
+#variable-zoom a,.sensitivity-howto a{color:#ffda99;text-decoration:underline}

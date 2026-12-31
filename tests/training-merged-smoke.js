@@ -61,19 +61,23 @@ async function main(){
    // At mobile widths the sidebar is deliberately off-canvas until opened.
    await page.waitForSelector('#app-toolnav [data-open-panel="panel-clan"]',{state:'attached'});
    assert.match(await page.title(),/^DrBeryl762 — PUBG Field Toolkit/);
-   assert.equal(await page.locator('#app-toolnav [data-open-panel]').count(),7);
-   assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 2 of 7');
+   assert.equal(await page.locator('#app-toolnav [data-open-panel]').count(),11);
+   assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 1 of 11');
    assert.match(await page.locator('#site-masthead').textContent(),/DrBeryl762/);
    for(const id of panels){
     await page.evaluate(panel=>{
-     const btn=document.querySelector('#app-toolnav [data-open-panel="'+panel+'"]');
+     const btn=document.querySelector('#app-toolnav [data-route="'+panel+'"]');
      if(!btn)throw Error('Missing toolkit navigation '+panel);
      btn.click();
     },id);
     assert.ok(await page.locator('#'+id).evaluate(el=>el.classList.contains('active')),
      'Navigation failed for '+id+' at '+width);
    }
-   assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 7 of 7');
+   assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 10 of 11');
+   for(const [route,target] of [['current-sensitivities','#current-sensitivities'],['damage-guide','#dg_combined'],['panel-range','#rg_range'],['panel-ttk','#tk_cmpA'],['panel-backpack','#panel-backpack']]){
+     await page.locator('[data-route="'+route+'"]').evaluate(button=>button.click());
+     assert.ok(await page.locator(target).isVisible(),route+' at '+width);
+   }
    const image=await page.request.get(base+'/training/assets/damage-training-mannequin.svg');
    assert.equal(image.status(),200);
    assert.match(await image.text(),/<svg/);
@@ -96,11 +100,12 @@ async function main(){
      await new Promise(resolve=>setTimeout(resolve,850));
      await route.continue();
    });
+   await page.locator('#app-toolnav details:has(.unified-clan-entry) summary').click();
    await page.locator('#app-toolnav .unified-clan-entry').click();
    await page.waitForURL(base+'/dashboard/');
    assert.ok(await page.locator('#panel-clan').evaluate(el=>el.classList.contains('active')));
-   assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 1 of 7');
-   assert.equal(await page.locator('#clan-section-tabs [data-page]').count(),20);
+   assert.equal(await page.locator('#active-tool-index').getAttribute('aria-label'),'Tool 11 of 11');
+   assert.equal(await page.locator('#menu-sections [data-section]').count(),33);
    assert.equal(await page.locator('iframe').count(),0);
    await page.locator('[data-return-tool]').click();
    // Wait beyond the delayed dashboard script completion, not just
@@ -110,14 +115,16 @@ async function main(){
    assert.ok(await page.locator('#panel-backpack').evaluate(el=>el.classList.contains('active')));
    if(width<=900){
      await page.locator('#mobile-nav-toggle').click();
-     assert.equal(await page.locator('#menu-sections button').count(),20);
+     assert.equal(await page.locator('#menu-sections button').count(),33);
      await page.locator('#menu-search').fill('rivals');
      assert.equal(await page.locator('#menu-sections button:visible').count(),1);
      await page.locator('#menu-sections button:visible').click();
      await page.locator('#page-matches').waitFor({state:'visible'});
-     assert.equal(await page.locator('#clan-page-select').inputValue(),'matches');
+     assert.equal(await page.locator('#clan-page-select').inputValue(),'rivalries');
      assert.equal(await page.locator('#mobile-nav-toggle').getAttribute('aria-expanded'),'false');
-     await page.locator('.clan-shortcuts [data-section="overview"]').click();
+     await page.locator('#more-clan').click();
+     await page.locator('#menu-search').fill('gamertag');
+     await page.locator('#menu-sections [data-section="player-profile"]').click();
      await page.locator('#console-gamertag').waitFor({state:'visible'});
      await page.locator('#mobile-nav-toggle').click();
      assert.equal(await page.locator('#menu-search').inputValue(),'');

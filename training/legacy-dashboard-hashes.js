@@ -6,9 +6,7 @@
   if(typeof window==='undefined'||!window.location)return;
   if(window.location.pathname==='/dashboard/'||window.location.pathname==='/dashboard')return;
   var hash=window.location.hash.slice(1);
-  var pages=new Set(['clan','overview','leaderboard','players','modes','matches',
-    'weapons','season','teammates','compare','awards','analysis','data-tools',
-    'help','survival','sources','global','health']);
-  if(hash.startsWith('player/')||pages.has(hash))
+  var pages=new Set(["clan","overview","players","activity","records","player-profile","full-stats","season","modes","weapons","survival","compare","rivalries","teammates","chemistry","squads","matches","match-lab","lobbies","scouting","intel","leaderboard","awards","historical","global","clan-matches","analysis","ratings","trends","sources","data-tools","health","help"]);
+  if(hash.startsWith('matches/player/')||hash.startsWith('player/')||pages.has(hash))
     window.location.replace('/dashboard/'+window.location.hash);
 })();

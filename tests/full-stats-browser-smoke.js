@@ -391,8 +391,9 @@ async function run(){
    assert.equal(response.status(),200);
    await page.locator('#notice').waitFor({state:'hidden',timeout:12000});
    assert.equal(await page.locator('.clan-nav-group').count(),6,'6 labelled dashboard groups');
-   assert.equal(await page.locator('.clan-nav-group [data-page]').count(),20,'clan home and all original sections remain available');
-   assert.equal(await page.locator('#clan-page-select option').count(),20);
+   assert.equal(await page.locator('.clan-nav-group [data-page]').count(),19,'all 19 standalone sections remain available');
+   assert.equal(await page.locator('#clan-page-select option').count(),19);
+   assert.equal(await page.locator('[data-page="roadmap"],#page-roadmap').count(),0);
    assert.equal(await page.locator('.overview-shortcut').count(),4);
    assert.equal(await page.locator('#page-clan').isVisible(),true);
    assert.equal(await page.locator('#home-period').textContent(),'Season 42 · squad TPP');
